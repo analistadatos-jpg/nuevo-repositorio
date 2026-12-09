@@ -37,7 +37,6 @@
       overflow-x: hidden;
     }
 
-    /* Scrollbar estilizado para tablas y contenedores */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -112,10 +111,9 @@
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-  <!-- Contenedor principal -->
   <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
 
-    <!-- Banner de notificación no intrusivo (reemplaza alert/confirm) -->
+    <!-- Banner de notificación no intrusivo -->
     <div id="toastBanner" class="fixed bottom-5 right-5 z-50 max-w-md w-[calc(100vw-2.5rem)] hidden">
       <div id="toastCard" class="rounded-xl border px-4 py-3 shadow-2xl backdrop-blur-md flex items-start gap-3">
         <span id="toastIcon" class="mt-0.5 text-lg font-bold"></span>
@@ -127,11 +125,11 @@
       </div>
     </div>
 
-    <!-- Modal de confirmación en UI (reemplaza window.confirm) -->
+    <!-- Modal de confirmación en UI -->
     <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
       <div class="glass-panel max-w-md w-full rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3">
-          <span class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 flex items-center justify-center font-bold text-lg">!</span>
+          <span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 flex items-center justify-center font-bold text-lg">!</span>
           <div>
             <h3 id="confirmTitle" class="text-base font-bold text-white">Confirmar acción</h3>
             <p id="confirmDesc" class="text-xs text-slate-400 mt-0.5">Esta acción modificará tus datos locales.</p>
@@ -139,7 +137,33 @@
         </div>
         <div class="flex justify-end gap-2.5 pt-2">
           <button id="confirmCancelBtn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-sm">Cancelar</button>
-          <button id="confirmAcceptBtn" type="button" class="bg-rose-600 hover:bg-rose-500 text-white font-semibold px-4 py-2 rounded-xl text-sm transition">Confirmar</button>
+          <button id="confirmAcceptBtn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 rounded-xl text-sm transition">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Respaldo Rápido JSON (Copiar / Pegar entre equipos) -->
+    <div id="jsonModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <div class="glass-panel max-w-2xl w-full rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-white">Respaldo Rápido JSON (Transferencia entre equipos)</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Copia este JSON en un equipo y pégalo aquí en otro equipo para llevar tus medidas sin archivos.</p>
+          </div>
+          <button id="closeJsonModalBtn" type="button" class="btn-secondary px-2.5 py-1 rounded-lg text-xs">✕</button>
+        </div>
+
+        <textarea id="quickJsonTextarea" rows="9" class="input-field font-mono text-xs leading-relaxed" placeholder="Pega aquí un JSON exportado de AntropoLab..."></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="copyQuickJsonBtn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+            <span>📋</span> Copiar JSON actual
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="applyQuickJsonBtn" type="button" class="btn-primary px-4 py-2 rounded-xl text-xs flex items-center gap-1.5">
+              <span>📥</span> Cargar JSON pegado
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -148,9 +172,9 @@
     <header class="glass-panel rounded-2xl p-4 sm:p-6">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="space-y-1.5">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            100% Almacenamiento Local · Privacidad Total
+            Acceso público listo para GitHub Pages · Datos locales por navegador
           </div>
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/20">
@@ -159,7 +183,7 @@
             <div>
               <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
                 AntropoLab
-                <span class="text-xs font-mono uppercase px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">v2.1</span>
+                <span class="text-xs font-mono uppercase px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">v2.2</span>
               </h1>
               <p class="text-xs sm:text-sm text-slate-400">
                 Laboratorio antropométrico y control de composición corporal con análisis de deltas y comparación multi-registro.
@@ -171,7 +195,10 @@
         <!-- Controles rápidos de gestión de datos -->
         <div class="flex flex-wrap items-center gap-2">
           <button id="btnLoadSample" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
-            <span>🧪</span> Cargar datos de ejemplo
+            <span>🧪</span> Añadir datos de ejemplo
+          </button>
+          <button id="btnQuickJson" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+            <span>📋</span> Copiar / Pegar JSON
           </button>
           <button id="btnExportJson" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
             <span>⬇️</span> Exportar JSON
@@ -206,7 +233,7 @@
           </span>
         </div>
         <div class="text-slate-400">
-          Última sincronización local: <span id="summaryStorageStatus" class="text-emerald-400 font-medium">Listo en navegador</span>
+          Almacenamiento local: <span id="summaryStorageStatus" class="text-emerald-400 font-medium">Listo en navegador</span>
         </div>
       </div>
     </header>
@@ -273,7 +300,6 @@
           </form>
         </div>
 
-        <!-- Nota metodológica rápida de estandarización -->
         <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 text-xs text-slate-300 space-y-1.5">
           <p class="font-semibold text-emerald-300 flex items-center gap-1.5">
             <span>📏</span> Protocolo sugerido de cinta antropométrica
@@ -297,7 +323,6 @@
             <p class="text-xs text-slate-400 mt-0.5">Registra tus circunferencias y peso con fecha, notas y medidas complementarias opcionales.</p>
           </div>
 
-          <!-- Toggle Bíceps: simple (cm) vs Izquierdo/Derecho -->
           <div class="flex items-center gap-2 bg-slate-900/95 border border-slate-700/80 rounded-xl p-1 self-start sm:self-auto">
             <button id="bicepModeSingle" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
               Bíceps (cm)
@@ -311,7 +336,6 @@
         <form id="measurementForm" class="space-y-5">
           <input type="hidden" id="editingRecordId" value="" />
 
-          <!-- Fecha y hora de toma -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label for="measureDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Fecha de medición</label>
@@ -332,9 +356,7 @@
             </div>
           </div>
 
-          <!-- Perímetros principales solicitados -->
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
-            <!-- Bíceps (modo único o modo izq/der) -->
             <div id="bicepSingleContainer">
               <label for="measureBicep" class="block text-xs font-semibold text-slate-300 mb-1.5">Bíceps (cm)</label>
               <input id="measureBicep" type="number" min="10" max="90" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 35.0" />
@@ -372,7 +394,6 @@
             </div>
           </div>
 
-          <!-- Desplegable de circunferencias adicionales -->
           <div class="rounded-xl bg-slate-900/65 border border-slate-800/90 p-3.5">
             <button id="btnToggleExtraMeasures" type="button" class="w-full flex items-center justify-between text-xs font-semibold text-cyan-300 hover:text-cyan-200 transition">
               <span class="flex items-center gap-2">
@@ -399,7 +420,6 @@
             </div>
           </div>
 
-          <!-- Notas y acciones del formulario -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
             <div class="md:col-span-8">
               <label for="measureNotes" class="block text-xs font-semibold text-slate-300 mb-1.5">Notas de sesión / observaciones</label>
@@ -432,12 +452,9 @@
         </div>
       </div>
 
-      <!-- Tarjetas de métricas principales con deltas -->
       <div id="kpiMetricsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
 
-      <!-- Tarjetas de índices compuestos y estimación de grasa corporal -->
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        <!-- IMC -->
         <div class="glass-panel rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">IMC (Índice de Masa Corporal)</span>
@@ -452,7 +469,6 @@
           </p>
         </div>
 
-        <!-- ICC (Cintura / Cadera) -->
         <div class="glass-panel rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">ICC · Cintura / Cadera</span>
@@ -467,7 +483,6 @@
           </p>
         </div>
 
-        <!-- ICA (Cintura / Altura) -->
         <div class="glass-panel rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">ICA · Cintura / Altura</span>
@@ -482,7 +497,6 @@
           </p>
         </div>
 
-        <!-- Estimación % Grasa Corporal -->
         <div class="glass-panel rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Est. % Grasa Corporal</span>
@@ -498,7 +512,6 @@
         </div>
       </div>
 
-      <!-- Aviso metodológico sobre estimaciones -->
       <div class="rounded-xl bg-amber-500/8 border border-amber-500/25 px-4 py-3 text-xs text-amber-200/90 leading-relaxed">
         <strong>Nota metodológica:</strong> Los índices IMC, ICC, ICA y las fórmulas de estimación de grasa corporal (Marina de EE. UU. y Deurenberg) son <strong>aproximaciones matemáticas</strong> basadas en cinta métrica y datos básicos. No sustituyen una evaluación clínica, cineantropometría ISAK ni estudios de referencia como DEXA.
       </div>
@@ -506,7 +519,6 @@
 
     <!-- Fila 3: Gráficas Interactivas de Evolución y Comparación Directa -->
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-      <!-- Gráfica de evolución en el tiempo (6 cols) -->
       <div class="xl:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -535,7 +547,7 @@
 
         <div class="relative rounded-xl bg-slate-950/85 border border-slate-800/90 p-3">
           <svg id="trendChartSvg" viewBox="0 0 680 310" class="w-full h-[270px] sm:h-[300px] select-none touch-manipulation" role="img" aria-label="Gráfica de evolución en el tiempo"></svg>
-          <div id="trendTooltip" class="hidden pointer-events-none absolute z-20 rounded-xl bg-slate-900/95 border border-emerald-500/40 px-3 py-2 text-xs shadow-xl"></div>
+          <div id="trendTooltip" class="hidden pointer-events-none fixed sm:absolute z-30 rounded-xl bg-slate-900/95 border border-emerald-500/40 px-3 py-2 text-xs shadow-xl max-w-[230px]"></div>
         </div>
 
         <div id="trendLegend" class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
@@ -544,7 +556,6 @@
         </div>
       </div>
 
-      <!-- Gráfica de comparación directa entre dos registros (6 cols) -->
       <div class="xl:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -562,7 +573,6 @@
           </div>
         </div>
 
-        <!-- Selectores de Registro A (Base) y Registro B (Comparado) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="compareEntryA" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Registro A (Referencia)</label>
@@ -574,7 +584,6 @@
           </div>
         </div>
 
-        <!-- Selector de vista: Barras agrupadas vs Diferencia neta (Delta) -->
         <div class="flex items-center justify-between gap-2">
           <div class="inline-flex rounded-xl bg-slate-900 border border-slate-800 p-1 text-xs">
             <button id="compareModeGrouped" type="button" class="px-3 py-1 rounded-lg font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/35">
@@ -592,7 +601,7 @@
 
         <div class="relative rounded-xl bg-slate-950/85 border border-slate-800/90 p-3">
           <svg id="compareChartSvg" viewBox="0 0 680 310" class="w-full h-[250px] sm:h-[270px] select-none touch-manipulation" role="img" aria-label="Gráfica de comparación entre registros"></svg>
-          <div id="compareTooltip" class="hidden pointer-events-none absolute z-20 rounded-xl bg-slate-900/95 border border-cyan-500/40 px-3 py-2 text-xs shadow-xl"></div>
+          <div id="compareTooltip" class="hidden pointer-events-none fixed sm:absolute z-30 rounded-xl bg-slate-900/95 border border-cyan-500/40 px-3 py-2 text-xs shadow-xl max-w-[230px]"></div>
         </div>
       </div>
     </section>
@@ -622,7 +631,7 @@
       </div>
     </section>
 
-    <!-- Fila 4: Historial completo de mediciones con búsqueda, edición y borrado -->
+    <!-- Fila 4: Historial completo de mediciones -->
     <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
@@ -662,37 +671,28 @@
       </div>
     </section>
 
-    <!-- Pie de página -->
     <footer class="text-center text-xs text-slate-500 pb-4">
-      AntropoLab · Datos almacenados exclusivamente en <code class="text-slate-400">localStorage</code> de este navegador. Exporta copias en JSON o CSV cuando desees respaldar tu historial.
+      AntropoLab · Interfaz web pública; cada usuario o dispositivo guarda sus propios registros en <code class="text-slate-400">localStorage</code> y puede transferirlos con JSON o CSV.
     </footer>
   </div>
 
   <script>
-    /**
-     * AntropoLab — Aplicación de Antropometría y Composición Corporal
-     * Arquitectura 100% local con persistencia en localStorage, exportación/importación JSON y CSV,
-     * cálculos antropométricos (IMC, ICC, ICA, Marina de EE. UU. y Deurenberg) y gráficas SVG interactivas.
-     */
     (function () {
       'use strict';
 
-      // Claves de almacenamiento local
       const STORAGE_KEYS = {
         PROFILE: 'antropolab_profile_v1',
         MEASUREMENTS: 'antropolab_measurements_v1',
       };
 
-      // Estado por defecto del perfil
       const DEFAULT_PROFILE = {
         age: 29,
         height: 175.0,
-        sex: 'unspecified', // 'unspecified' | 'male' | 'female'
+        sex: 'unspecified',
         units: 'metric',
         decimals: 1,
       };
 
-      // Catálogo de métricas para gráficas, tablas y KPIs
       const METRIC_DEFS = [
         { key: 'weight', label: 'Peso', unit: 'kg', color: '#10b981', lowerIsBetter: null },
         { key: 'waist', label: 'Cintura', unit: 'cm', color: '#f59e0b', lowerIsBetter: true },
@@ -709,14 +709,13 @@
         { key: 'bodyFatEst', label: 'Est. % Grasa Corporal', unit: '%', color: '#4ade80', lowerIsBetter: true, derived: true },
       ];
 
-      // Estado reactivo de la aplicación en memoria
       const state = {
         profile: { ...DEFAULT_PROFILE },
         measurements: [],
-        bicepMode: 'single', // 'single' | 'sides'
+        bicepMode: 'single',
         trendMetric: 'weight',
         multiSeries: false,
-        compareMode: 'grouped', // 'grouped' | 'delta'
+        compareMode: 'grouped',
         compareIdA: null,
         compareIdB: null,
         searchQuery: '',
@@ -724,7 +723,6 @@
         confirmCallback: null,
       };
 
-      // Referencias al DOM
       const dom = {
         toastBanner: document.getElementById('toastBanner'),
         toastCard: document.getElementById('toastCard'),
@@ -738,6 +736,12 @@
         confirmDesc: document.getElementById('confirmDesc'),
         confirmCancelBtn: document.getElementById('confirmCancelBtn'),
         confirmAcceptBtn: document.getElementById('confirmAcceptBtn'),
+
+        jsonModal: document.getElementById('jsonModal'),
+        closeJsonModalBtn: document.getElementById('closeJsonModalBtn'),
+        quickJsonTextarea: document.getElementById('quickJsonTextarea'),
+        copyQuickJsonBtn: document.getElementById('copyQuickJsonBtn'),
+        applyQuickJsonBtn: document.getElementById('applyQuickJsonBtn'),
 
         summaryAge: document.getElementById('summaryAge'),
         summaryHeight: document.getElementById('summaryHeight'),
@@ -824,15 +828,12 @@
         historyTableBody: document.getElementById('historyTableBody'),
 
         btnLoadSample: document.getElementById('btnLoadSample'),
+        btnQuickJson: document.getElementById('btnQuickJson'),
         btnExportJson: document.getElementById('btnExportJson'),
         btnExportCsv: document.getElementById('btnExportCsv'),
         inputImportJson: document.getElementById('inputImportJson'),
         btnClearAll: document.getElementById('btnClearAll'),
       };
-
-      // =========================================================================
-      // Utilidades de formato, notificación y confirmación
-      // =========================================================================
 
       let toastTimer = null;
 
@@ -923,10 +924,6 @@
           .replace(/"/g, '&quot;');
       }
 
-      // =========================================================================
-      // Persistencia en localStorage y manejo de errores
-      // =========================================================================
-
       function loadFromStorage() {
         try {
           const rawProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
@@ -994,13 +991,6 @@
         });
       }
 
-      // =========================================================================
-      // Motor de cálculos antropométricos expertos
-      // =========================================================================
-
-      /**
-       * Enriquece un registro con métricas derivadas: IMC, ICC, ICA y estimación de % grasa corporal.
-       */
       function enrichMeasurement(record, profile) {
         const heightCm = Number(profile.height) || 0;
         const heightM = heightCm / 100;
@@ -1017,19 +1007,10 @@
         const chest = record.chest !== null && record.chest !== undefined && record.chest !== '' ? Number(record.chest) : null;
         const calf = record.calf !== null && record.calf !== undefined && record.calf !== '' ? Number(record.calf) : null;
 
-        // IMC = peso (kg) / estatura (m)^2
         const imc = heightM > 0 && weight > 0 ? weight / (heightM * heightM) : null;
-
-        // ICC (Índice Cintura-Cadera) = cintura / cadera
         const whr = waist > 0 && hip > 0 ? waist / hip : null;
-
-        // ICA (Índice Cintura-Altura) = cintura / altura (cm)
         const whtr = waist > 0 && heightCm > 0 ? waist / heightCm : null;
 
-        // Estimación de % Grasa Corporal:
-        // 1) Fórmula de la Marina de EE. UU. (U.S. Navy) cuando hay cuello, cintura, altura y sexo definido.
-        //    Para mujeres también usa cadera (o glúteo como respaldo si cadera no difiere).
-        // 2) Respaldo: Fórmula de Deurenberg basada en IMC cuando hay sexo definido.
         let bodyFatEst = null;
         let bodyFatMethod = 'Sin datos suficientes';
 
@@ -1082,15 +1063,9 @@
         if (imc === null || !Number.isFinite(imc)) {
           return { label: 'Sin dato', cls: 'bg-slate-800 text-slate-300 border-slate-700' };
         }
-        if (imc < 18.5) {
-          return { label: 'Bajo peso (OMS)', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/35' };
-        }
-        if (imc < 25) {
-          return { label: 'Rango normal (OMS)', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' };
-        }
-        if (imc < 30) {
-          return { label: 'Sobrepeso (OMS)', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' };
-        }
+        if (imc < 18.5) return { label: 'Bajo peso (OMS)', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/35' };
+        if (imc < 25) return { label: 'Rango normal (OMS)', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' };
+        if (imc < 30) return { label: 'Sobrepeso (OMS)', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' };
         return { label: 'Obesidad (OMS)', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/35' };
       }
 
@@ -1098,7 +1073,6 @@
         if (whr === null || !Number.isFinite(whr)) {
           return { label: 'Sin dato', cls: 'bg-slate-800 text-slate-300 border-slate-700' };
         }
-        // Umbrales orientativos OMS
         if (sex === 'male') {
           if (whr < 0.90) return { label: 'Referencia baja', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' };
           if (whr < 1.00) return { label: 'Moderada', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' };
@@ -1109,7 +1083,6 @@
           if (whr < 0.90) return { label: 'Moderada', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' };
           return { label: 'Elevada', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/35' };
         }
-        // Neutral si no se especifica sexo
         if (whr < 0.88) return { label: 'Rango orientativo bajo', cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35' };
         if (whr < 0.95) return { label: 'Rango intermedio', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' };
         return { label: 'Rango superior', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/35' };
@@ -1124,10 +1097,6 @@
         if (whtr <= 0.60) return { label: 'Moderado (0.51–0.60)', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' };
         return { label: 'Elevado (> 0.60)', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/35' };
       }
-
-      // =========================================================================
-      // Renderizado de Perfil, KPIs y Deltas
-      // =========================================================================
 
       function renderProfileUI() {
         dom.profileAge.value = state.profile.age;
@@ -1259,28 +1228,24 @@
           `;
         }).join('');
 
-        // IMC
         const imcInfo = classifyIMC(latest.imc);
         dom.kpiImcValue.textContent = latest.imc !== null ? formatNum(latest.imc, 1) : '--';
         dom.kpiImcBadge.textContent = imcInfo.label;
         dom.kpiImcBadge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${imcInfo.cls}`;
         dom.kpiImcDetail.textContent = `Calculado con peso ${formatNum(latest.weight, 1)} kg y estatura ${formatNum(state.profile.height, 1)} cm.`;
 
-        // ICC
         const whrInfo = classifyWHR(latest.whr, state.profile.sex);
         dom.kpiWhrValue.textContent = latest.whr !== null ? formatNum(latest.whr, 2) : '--';
         dom.kpiWhrBadge.textContent = whrInfo.label;
         dom.kpiWhrBadge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${whrInfo.cls}`;
         dom.kpiWhrDetail.textContent = `Cintura (${formatNum(latest.waist, 1)} cm) ÷ Cadera (${formatNum(latest.hip, 1)} cm).`;
 
-        // ICA
         const whtrInfo = classifyWHtR(latest.whtr);
         dom.kpiWhtrValue.textContent = latest.whtr !== null ? formatNum(latest.whtr, 2) : '--';
         dom.kpiWhtrBadge.textContent = whtrInfo.label;
         dom.kpiWhtrBadge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${whtrInfo.cls}`;
         dom.kpiWhtrDetail.textContent = `Cintura (${formatNum(latest.waist, 1)} cm) ÷ Altura (${formatNum(state.profile.height, 1)} cm).`;
 
-        // Estimación % Grasa Corporal
         if (latest.bodyFatEst !== null) {
           dom.kpiBfValue.textContent = formatNum(latest.bodyFatEst, 1);
           dom.kpiBfMethodBadge.textContent = latest.bodyFatMethod;
@@ -1292,12 +1257,27 @@
         }
       }
 
-      // =========================================================================
-      // Gráfica 1: Evolución en el tiempo (SVG Interactivo con Tooltip y Táctil)
-      // =========================================================================
-
       function getMetricDef(key) {
         return METRIC_DEFS.find(m => m.key === key) || METRIC_DEFS[0];
+      }
+
+      function positionTooltip(tooltipEl, evt, containerRect) {
+        const clientX = evt.touches && evt.touches[0] ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches && evt.touches[0] ? evt.touches[0].clientY : evt.clientY;
+        if (typeof clientX !== 'number' || typeof clientY !== 'number') return;
+
+        if (window.innerWidth < 640) {
+          const left = Math.max(12, Math.min(window.innerWidth - 230, clientX - 90));
+          const top = Math.max(12, Math.min(window.innerHeight - 120, clientY - 88));
+          tooltipEl.style.left = `${left}px`;
+          tooltipEl.style.top = `${top}px`;
+        } else {
+          const relX = Math.max(12, Math.min(containerRect.width - 220, (clientX - containerRect.left) + 12));
+          const relY = Math.max(12, Math.min(containerRect.height - 96, (clientY - containerRect.top) - 20));
+          tooltipEl.style.left = `${relX}px`;
+          tooltipEl.style.top = `${relY}px`;
+        }
+        tooltipEl.classList.remove('hidden');
       }
 
       function renderTrendChart() {
@@ -1318,7 +1298,7 @@
               No hay registros para graficar la evolución
             </text>
             <text x="${width / 2}" y="${height / 2 + 14}" text-anchor="middle" fill="#64748b" font-size="12">
-              Añade una medición en el formulario o pulsa "Cargar datos de ejemplo".
+              Añade una medición en el formulario o pulsa "Añadir datos de ejemplo".
             </text>
           `;
           dom.trendStatsSummary.textContent = 'Sin datos de serie temporal.';
@@ -1326,11 +1306,7 @@
         }
 
         const primaryPoints = enriched
-          .map((rec, idx) => ({
-            idx,
-            rec,
-            val: rec[metricDef.key],
-          }))
+          .map((rec, idx) => ({ idx, rec, val: rec[metricDef.key] }))
           .filter(pt => pt.val !== null && Number.isFinite(pt.val));
 
         if (primaryPoints.length === 0) {
@@ -1375,7 +1351,6 @@
           return pad.top + plotH - ratio * plotH;
         };
 
-        // Cuadrícula horizontal y etiquetas eje Y
         const ticks = 4;
         let gridSvg = '';
         for (let t = 0; t <= ticks; t++) {
@@ -1390,7 +1365,6 @@
           `;
         }
 
-        // Etiquetas eje X (fechas espaciadas para evitar solapamiento)
         const maxXLabels = 6;
         const stepX = Math.max(1, Math.ceil(enriched.length / maxXLabels));
         let xLabelsSvg = '';
@@ -1405,12 +1379,10 @@
           }
         });
 
-        // Área bajo curva principal
         const lineCoords = primaryPoints.map(p => `${xPos(p.idx).toFixed(1)},${yPos(p.val).toFixed(1)}`);
         const pathD = `M ${lineCoords.join(' L ')}`;
         const areaD = `${pathD} L ${xPos(primaryPoints[primaryPoints.length - 1].idx).toFixed(1)},${(pad.top + plotH).toFixed(1)} L ${xPos(primaryPoints[0].idx).toFixed(1)},${(pad.top + plotH).toFixed(1)} Z`;
 
-        // Serie secundaria opcional
         let secondarySvg = '';
         if (secondaryDef && secondaryPoints.length > 0) {
           const sVals = secondaryPoints.map(p => p.val);
@@ -1433,13 +1405,12 @@
           `;
         }
 
-        // Puntos interactivos de la serie principal
         const pointsSvg = primaryPoints.map((pt, i) => {
           const cx = xPos(pt.idx).toFixed(1);
           const cy = yPos(pt.val).toFixed(1);
           return `
             <g class="trend-point-group cursor-pointer" data-index="${i}">
-              <circle cx="${cx}" cy="${cy}" r="12" fill="transparent" />
+              <circle cx="${cx}" cy="${cy}" r="13" fill="transparent" />
               <circle cx="${cx}" cy="${cy}" r="4.5" fill="#070c14" stroke="${metricDef.color}" stroke-width="2.5" />
             </g>
           `;
@@ -1460,7 +1431,6 @@
           ${pointsSvg}
         `;
 
-        // Resumen estadístico de la serie
         const firstP = primaryPoints[0].val;
         const lastP = primaryPoints[primaryPoints.length - 1].val;
         const deltaTotal = lastP - firstP;
@@ -1471,7 +1441,6 @@
           (<span class="font-semibold ${deltaTotal >= 0 ? 'text-emerald-300' : 'text-cyan-300'}">${sign}${formatNum(deltaTotal)}</span>)${secondaryNote}
         `;
 
-        // Interactividad hover y toque
         const bindTooltip = (evt) => {
           const target = evt.target.closest('.trend-point-group');
           if (!target) return;
@@ -1482,21 +1451,13 @@
           const secRec = secondaryDef ? enriched[pt.idx] : null;
           const secVal = secondaryDef && secRec ? secRec[secondaryDef.key] : null;
 
-          const rect = svg.getBoundingClientRect();
-          const clientX = evt.touches && evt.touches[0] ? evt.touches[0].clientX : evt.clientX;
-          const clientY = evt.touches && evt.touches[0] ? evt.touches[0].clientY : evt.clientY;
-          const relX = Math.max(12, Math.min(rect.width - 190, (clientX - rect.left) + 10));
-          const relY = Math.max(12, Math.min(rect.height - 86, (clientY - rect.top) - 24));
-
           dom.trendTooltip.innerHTML = `
             <div class="font-bold text-white">${formatDateLabel(pt.rec.date)}</div>
             <div class="text-emerald-300 font-mono mt-0.5">${metricDef.label}: <strong>${formatNum(pt.val)} ${metricDef.unit}</strong></div>
             ${secondaryDef && secVal !== null ? `<div class="text-amber-300 font-mono">${secondaryDef.label}: <strong>${formatNum(secVal)} ${secondaryDef.unit}</strong></div>` : ''}
-            ${pt.rec.notes ? `<div class="text-slate-400 text-[11px] mt-1 max-w-[190px] truncate">${escapeHtml(pt.rec.notes)}</div>` : ''}
+            ${pt.rec.notes ? `<div class="text-slate-400 text-[11px] mt-1 truncate">${escapeHtml(pt.rec.notes)}</div>` : ''}
           `;
-          dom.trendTooltip.style.left = `${relX}px`;
-          dom.trendTooltip.style.top = `${relY}px`;
-          dom.trendTooltip.classList.remove('hidden');
+          positionTooltip(dom.trendTooltip, evt, svg.getBoundingClientRect());
         };
 
         svg.querySelectorAll('.trend-point-group').forEach(el => {
@@ -1506,10 +1467,6 @@
         });
       }
 
-      // =========================================================================
-      // Gráfica 2 y Tabla: Comparación Directa entre Dos Registros (A vs B)
-      // =========================================================================
-
       function syncComparisonSelectionDefaults() {
         const list = state.measurements;
         if (list.length === 0) {
@@ -1518,12 +1475,8 @@
           return;
         }
         const ids = new Set(list.map(m => m.id));
-        if (!ids.has(state.compareIdA)) {
-          state.compareIdA = list[0].id;
-        }
-        if (!ids.has(state.compareIdB)) {
-          state.compareIdB = list[list.length - 1].id;
-        }
+        if (!ids.has(state.compareIdA)) state.compareIdA = list[0].id;
+        if (!ids.has(state.compareIdB)) state.compareIdB = list[list.length - 1].id;
       }
 
       function renderComparisonSelects() {
@@ -1572,7 +1525,6 @@
           return;
         }
 
-        // Variables principales para gráfica de barras comparativa
         const chartVars = [
           { key: 'weight', label: 'Peso', unit: 'kg' },
           { key: 'waist', label: 'Cintura', unit: 'cm' },
@@ -1625,7 +1577,6 @@
             `;
           });
         } else {
-          // Modo diferencia neta (B - A) centrada en cero
           const maxAbs = Math.max(1.5, ...pairs.map(p => Math.abs(p.diff))) * 1.25;
           const zeroY = pad.top + plotH / 2;
 
@@ -1661,7 +1612,6 @@
 
         svg.innerHTML = `${gridSvg}${barsSvg}`;
 
-        // Tooltip en barras de comparación
         svg.querySelectorAll('.cmp-bar-group').forEach(grp => {
           const showCmpTip = (evt) => {
             const idx = Number(grp.getAttribute('data-idx'));
@@ -1669,11 +1619,6 @@
             if (!p) return;
             const pct = Math.abs(p.a) > 0.0001 ? ((p.diff / p.a) * 100) : 0;
             const sign = p.diff > 0 ? '+' : '';
-            const rect = svg.getBoundingClientRect();
-            const clientX = evt.touches && evt.touches[0] ? evt.touches[0].clientX : evt.clientX;
-            const clientY = evt.touches && evt.touches[0] ? evt.touches[0].clientY : evt.clientY;
-            const relX = Math.max(12, Math.min(rect.width - 195, (clientX - rect.left) + 10));
-            const relY = Math.max(12, Math.min(rect.height - 82, (clientY - rect.top) - 20));
 
             dom.compareTooltip.innerHTML = `
               <div class="font-bold text-white">${p.label} (${p.unit})</div>
@@ -1681,16 +1626,13 @@
               <div class="text-cyan-300">Comp B (${formatDateLabel(recB.date)}): <strong>${formatNum(p.b)} ${p.unit}</strong></div>
               <div class="text-emerald-300 font-mono mt-0.5">Delta: ${sign}${formatNum(p.diff)} ${p.unit} (${sign}${pct.toFixed(1)}%)</div>
             `;
-            dom.compareTooltip.style.left = `${relX}px`;
-            dom.compareTooltip.style.top = `${relY}px`;
-            dom.compareTooltip.classList.remove('hidden');
+            positionTooltip(dom.compareTooltip, evt, svg.getBoundingClientRect());
           };
           grp.addEventListener('mousemove', showCmpTip);
           grp.addEventListener('touchstart', showCmpTip, { passive: true });
           grp.addEventListener('mouseleave', () => dom.compareTooltip.classList.add('hidden'));
         });
 
-        // Actualizar tabla comparativa lado a lado completa
         dom.comparisonTableSubtitle.textContent = `Comparando ${formatDateLabel(recA.date)} (A) frente a ${formatDateLabel(recB.date)} (B).`;
         dom.thEntryA.textContent = `Registro A · ${formatDateLabel(recA.date)}`;
         dom.thEntryB.textContent = `Registro B · ${formatDateLabel(recB.date)}`;
@@ -1736,10 +1678,6 @@
         }).join('');
       }
 
-      // =========================================================================
-      // Renderizado del Historial de Mediciones (Filtrado, Orden, Editar, Borrar)
-      // =========================================================================
-
       function renderHistoryTable() {
         const query = state.searchQuery.trim().toLowerCase();
         let list = state.measurements.map(m => enrichMeasurement(m, state.profile));
@@ -1772,7 +1710,7 @@
             <tr>
               <td colspan="10" class="py-8 px-4 text-center text-slate-400">
                 ${state.measurements.length === 0
-                  ? 'Aún no hay mediciones guardadas en localStorage. Usa el formulario superior o "Cargar datos de ejemplo".'
+                  ? 'Aún no hay mediciones guardadas en este navegador. Usa el formulario superior o "Añadir datos de ejemplo".'
                   : 'No se encontraron registros que coincidan con tu búsqueda.'}
               </td>
             </tr>
@@ -1814,7 +1752,6 @@
           `;
         }).join('');
 
-        // Vincular botones de editar y borrar
         dom.historyTableBody.querySelectorAll('.btn-edit-record').forEach(btn => {
           btn.addEventListener('click', () => startEditingRecord(btn.getAttribute('data-edit-id')));
         });
@@ -1837,10 +1774,6 @@
           });
         });
       }
-
-      // =========================================================================
-      // Formulario de Mediciones (Crear y Editar)
-      // =========================================================================
 
       function updateBicepAvgPreview() {
         const l = parseFloat(dom.measureBicepLeft.value);
@@ -1900,6 +1833,7 @@
         dom.measureChest.value = '';
         dom.measureCalf.value = '';
         dom.measureNotes.value = '';
+        setBicepMode('single');
       }
 
       function startEditingRecord(id) {
@@ -1975,6 +1909,10 @@
           return;
         }
 
+        if (date > todayISO()) {
+          showToast('Fecha futura', 'Se guardó el registro, pero la fecha seleccionada es posterior a hoy.', 'info');
+        }
+
         const parseOptional = (el) => {
           const raw = el.value.trim();
           if (raw === '') return null;
@@ -2019,10 +1957,6 @@
         renderAll();
       }
 
-      // =========================================================================
-      // Datos de ejemplo, Exportación JSON/CSV, Importación JSON y Limpieza
-      // =========================================================================
-
       function getSampleDataset() {
         const base = new Date();
         const daysAgo = (n) => {
@@ -2031,9 +1965,10 @@
           return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
         };
 
+        const stamp = Date.now();
         return [
           {
-            id: 'sample_1',
+            id: `sample_1_${stamp}`,
             date: daysAgo(56),
             tag: 'En ayunas / Mañana',
             weight: 78.6,
@@ -2045,11 +1980,11 @@
             neck: 39.0,
             chest: 100.0,
             calf: 37.2,
-            notes: 'Evaluación inicial de línea base',
-            createdAt: 1001,
+            notes: 'Ejemplo · Evaluación inicial de línea base',
+            createdAt: stamp + 1,
           },
           {
-            id: 'sample_2',
+            id: `sample_2_${stamp}`,
             date: daysAgo(42),
             tag: 'En ayunas / Mañana',
             weight: 77.4,
@@ -2061,11 +1996,11 @@
             neck: 38.7,
             chest: 99.4,
             calf: 37.4,
-            notes: 'Semana 2 · Adaptación a rutina de fuerza',
-            createdAt: 1002,
+            notes: 'Ejemplo · Semana 2 de rutina',
+            createdAt: stamp + 2,
           },
           {
-            id: 'sample_3',
+            id: `sample_3_${stamp}`,
             date: daysAgo(28),
             tag: 'En ayunas / Mañana',
             weight: 76.2,
@@ -2077,11 +2012,11 @@
             neck: 38.4,
             chest: 99.0,
             calf: 37.5,
-            notes: 'Semana 4 · Reducción constante de cintura',
-            createdAt: 1003,
+            notes: 'Ejemplo · Semana 4 de control',
+            createdAt: stamp + 3,
           },
           {
-            id: 'sample_4',
+            id: `sample_4_${stamp}`,
             date: daysAgo(14),
             tag: 'En ayunas / Mañana',
             weight: 75.3,
@@ -2093,11 +2028,11 @@
             neck: 38.2,
             chest: 98.8,
             calf: 37.7,
-            notes: 'Semana 6 · Buen descanso y adherencia',
-            createdAt: 1004,
+            notes: 'Ejemplo · Semana 6 de adherencia',
+            createdAt: stamp + 4,
           },
           {
-            id: 'sample_5',
+            id: `sample_5_${stamp}`,
             date: daysAgo(0),
             tag: 'En ayunas / Mañana',
             weight: 74.5,
@@ -2109,10 +2044,20 @@
             neck: 38.0,
             chest: 98.5,
             calf: 37.8,
-            notes: 'Control actual · Ganancia en brazo y reducción abdominal',
-            createdAt: 1005,
+            notes: 'Ejemplo · Control actual',
+            createdAt: stamp + 5,
           },
         ];
+      }
+
+      function buildExportPayload() {
+        return {
+          app: 'AntropoLab',
+          version: '2.2',
+          exportedAt: new Date().toISOString(),
+          profile: state.profile,
+          measurements: state.measurements,
+        };
       }
 
       function triggerFileDownload(filename, content, mimeType) {
@@ -2133,16 +2078,9 @@
       }
 
       function exportJSON() {
-        const payload = {
-          app: 'AntropoLab',
-          version: '2.1',
-          exportedAt: new Date().toISOString(),
-          profile: state.profile,
-          measurements: state.measurements,
-        };
         triggerFileDownload(
           `antropolab-respaldo-${todayISO()}.json`,
-          JSON.stringify(payload, null, 2),
+          JSON.stringify(buildExportPayload(), null, 2),
           'application/json;charset=utf-8'
         );
         showToast('JSON exportado', 'Se descargó tu respaldo completo en formato JSON.', 'success');
@@ -2176,7 +2114,8 @@
         const escapeCsv = (val) => {
           if (val === null || val === undefined) return '';
           const str = String(val);
-          if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+          if (str.includes(',') || str.includes('"') || str.includes('
+')) {
             return `"${str.replace(/"/g, '""')}"`;
           }
           return str;
@@ -2204,13 +2143,61 @@
           ].map(escapeCsv).join(',');
         });
 
-        const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+        const csvContent = '﻿' + [headers.join(','), ...rows].join('
+');
         triggerFileDownload(
           `antropolab-mediciones-${todayISO()}.csv`,
           csvContent,
           'text/csv;charset=utf-8'
         );
         showToast('CSV exportado', 'Tabla de mediciones e índices exportada en CSV.', 'success');
+      }
+
+      function applyJsonStringData(rawText) {
+        const parsed = JSON.parse(String(rawText || ''));
+        const importedMeasures = Array.isArray(parsed)
+          ? parsed
+          : (Array.isArray(parsed.measurements) ? parsed.measurements : null);
+
+        if (!importedMeasures) {
+          showToast('Formato inválido', 'El JSON no contiene un arreglo de mediciones válido.', 'error');
+          return false;
+        }
+
+        const sanitized = importedMeasures
+          .filter(item => item && item.date && Number(item.weight) > 0)
+          .map((item, idx) => ({
+            id: item.id ? String(item.id) : `imp_${Date.now()}_${idx}`,
+            date: String(item.date).slice(0, 10),
+            tag: item.tag ? String(item.tag) : 'Importado',
+            weight: Number(item.weight),
+            bicep: Number(item.bicep) > 0 ? Number(item.bicep) : 30,
+            thigh: Number(item.thigh) > 0 ? Number(item.thigh) : 50,
+            waist: Number(item.waist) > 0 ? Number(item.waist) : 75,
+            hip: Number(item.hip) > 0 ? Number(item.hip) : 90,
+            glute: Number(item.glute) > 0 ? Number(item.glute) : 92,
+            neck: Number(item.neck) > 0 ? Number(item.neck) : null,
+            chest: Number(item.chest) > 0 ? Number(item.chest) : null,
+            calf: Number(item.calf) > 0 ? Number(item.calf) : null,
+            notes: item.notes ? String(item.notes) : '',
+            createdAt: Number(item.createdAt) || (Date.now() + idx),
+          }));
+
+        if (parsed.profile && typeof parsed.profile === 'object') {
+          if (Number(parsed.profile.age) > 0) state.profile.age = Number(parsed.profile.age);
+          if (Number(parsed.profile.height) > 0) state.profile.height = Number(parsed.profile.height);
+          if (['male', 'female', 'unspecified'].includes(parsed.profile.sex)) {
+            state.profile.sex = parsed.profile.sex;
+          }
+          saveProfileToStorage();
+        }
+
+        state.measurements = sanitized;
+        saveMeasurementsToStorage();
+        syncComparisonSelectionDefaults();
+        renderAll();
+        showToast('Respaldo cargado', `Se cargaron ${sanitized.length} mediciones en este navegador.`, 'success');
+        return true;
       }
 
       function handleImportJSON(event) {
@@ -2221,49 +2208,7 @@
         const reader = new FileReader();
         reader.onload = (e) => {
           try {
-            const parsed = JSON.parse(String(e.target.result || ''));
-            const importedMeasures = Array.isArray(parsed)
-              ? parsed
-              : (Array.isArray(parsed.measurements) ? parsed.measurements : null);
-
-            if (!importedMeasures) {
-              showToast('Formato inválido', 'El archivo JSON no contiene un arreglo de mediciones válido.', 'error');
-              return;
-            }
-
-            const sanitized = importedMeasures
-              .filter(item => item && item.date && Number(item.weight) > 0)
-              .map((item, idx) => ({
-                id: item.id ? String(item.id) : `imp_${Date.now()}_${idx}`,
-                date: String(item.date).slice(0, 10),
-                tag: item.tag ? String(item.tag) : 'Importado',
-                weight: Number(item.weight),
-                bicep: Number(item.bicep) > 0 ? Number(item.bicep) : 30,
-                thigh: Number(item.thigh) > 0 ? Number(item.thigh) : 50,
-                waist: Number(item.waist) > 0 ? Number(item.waist) : 75,
-                hip: Number(item.hip) > 0 ? Number(item.hip) : 90,
-                glute: Number(item.glute) > 0 ? Number(item.glute) : 92,
-                neck: Number(item.neck) > 0 ? Number(item.neck) : null,
-                chest: Number(item.chest) > 0 ? Number(item.chest) : null,
-                calf: Number(item.calf) > 0 ? Number(item.calf) : null,
-                notes: item.notes ? String(item.notes) : '',
-                createdAt: Number(item.createdAt) || (Date.now() + idx),
-              }));
-
-            if (parsed.profile && typeof parsed.profile === 'object') {
-              if (Number(parsed.profile.age) > 0) state.profile.age = Number(parsed.profile.age);
-              if (Number(parsed.profile.height) > 0) state.profile.height = Number(parsed.profile.height);
-              if (['male', 'female', 'unspecified'].includes(parsed.profile.sex)) {
-                state.profile.sex = parsed.profile.sex;
-              }
-              saveProfileToStorage();
-            }
-
-            state.measurements = sanitized;
-            saveMeasurementsToStorage();
-            syncComparisonSelectionDefaults();
-            renderAll();
-            showToast('Respaldo importado', `Se cargaron ${sanitized.length} mediciones en localStorage.`, 'success');
+            applyJsonStringData(String(e.target.result || ''));
           } catch (err) {
             console.error('Error al importar JSON:', err);
             showToast('Error al leer JSON', 'Asegúrate de seleccionar un archivo JSON válido de AntropoLab.', 'error');
@@ -2271,10 +2216,6 @@
         };
         reader.readAsText(file);
       }
-
-      // =========================================================================
-      // Renderizado global y registro de eventos
-      // =========================================================================
 
       function renderAll() {
         renderProfileUI();
@@ -2285,7 +2226,6 @@
       }
 
       function bindEvents() {
-        // Toast y Modal de confirmación
         dom.toastClose.addEventListener('click', () => dom.toastBanner.classList.add('hidden'));
         dom.confirmCancelBtn.addEventListener('click', closeConfirmation);
         dom.confirmAcceptBtn.addEventListener('click', () => {
@@ -2294,7 +2234,48 @@
           if (typeof fn === 'function') fn();
         });
 
-        // Formulario de perfil
+        // Modal de Copiar / Pegar JSON rápido
+        dom.btnQuickJson.addEventListener('click', () => {
+          dom.quickJsonTextarea.value = JSON.stringify(buildExportPayload(), null, 2);
+          dom.jsonModal.classList.remove('hidden');
+          dom.jsonModal.classList.add('flex');
+        });
+
+        dom.closeJsonModalBtn.addEventListener('click', () => {
+          dom.jsonModal.classList.add('hidden');
+          dom.jsonModal.classList.remove('flex');
+        });
+
+        dom.copyQuickJsonBtn.addEventListener('click', async () => {
+          const text = JSON.stringify(buildExportPayload(), null, 2);
+          dom.quickJsonTextarea.value = text;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              showToast('JSON copiado', 'Pégalo en otro equipo o navegador para restaurar tus datos.', 'success');
+              return;
+            }
+          } catch (_) {
+            // Fallback a selección manual
+          }
+          dom.quickJsonTextarea.select();
+          document.execCommand('copy');
+          showToast('JSON copiado', 'Texto copiado al portapapeles.', 'success');
+        });
+
+        dom.applyQuickJsonBtn.addEventListener('click', () => {
+          try {
+            const ok = applyJsonStringData(dom.quickJsonTextarea.value);
+            if (ok) {
+              dom.jsonModal.classList.add('hidden');
+              dom.jsonModal.classList.remove('flex');
+            }
+          } catch (err) {
+            console.error('Error al parsear JSON pegado:', err);
+            showToast('JSON inválido', 'Revisa que el texto pegado tenga formato JSON válido.', 'error');
+          }
+        });
+
         dom.profileForm.addEventListener('submit', (e) => {
           e.preventDefault();
           const age = parseInt(dom.profileAge.value, 10);
@@ -2314,13 +2295,11 @@
           }
         });
 
-        // Modo bíceps y preview promedio
         dom.bicepModeSingle.addEventListener('click', () => setBicepMode('single'));
         dom.bicepModeSides.addEventListener('click', () => setBicepMode('sides'));
         dom.measureBicepLeft.addEventListener('input', updateBicepAvgPreview);
         dom.measureBicepRight.addEventListener('input', updateBicepAvgPreview);
 
-        // Desplegable de medidas adicionales
         dom.btnToggleExtraMeasures.addEventListener('click', () => {
           const isHidden = dom.extraMeasuresPanel.classList.contains('hidden');
           if (isHidden) {
@@ -2332,11 +2311,9 @@
           }
         });
 
-        // Formulario de carga / edición de medidas
         dom.measurementForm.addEventListener('submit', handleMeasurementSubmit);
         dom.cancelEditBtn.addEventListener('click', resetMeasurementForm);
 
-        // Controles de gráfica de evolución
         dom.trendMetricSelect.addEventListener('change', (e) => {
           state.trendMetric = e.target.value;
           renderTrendChart();
@@ -2350,7 +2327,6 @@
           renderTrendChart();
         });
 
-        // Controles de gráfica de comparación directa
         dom.compareEntryA.addEventListener('change', (e) => {
           state.compareIdA = e.target.value;
           renderComparisonView();
@@ -2395,7 +2371,6 @@
           renderComparisonView();
         });
 
-        // Historial: búsqueda y ordenamiento
         dom.historySearchInput.addEventListener('input', (e) => {
           state.searchQuery = e.target.value;
           renderHistoryTable();
@@ -2406,19 +2381,14 @@
           renderHistoryTable();
         });
 
-        // Gestión global de datos
+        // Añade ejemplos sin borrar registros existentes
         dom.btnLoadSample.addEventListener('click', () => {
-          requestConfirmation(
-            'Cargar datos de ejemplo',
-            'Se cargarán 5 registros antropométricos de demostración en tu almacenamiento local.',
-            () => {
-              state.measurements = getSampleDataset();
-              saveMeasurementsToStorage();
-              syncComparisonSelectionDefaults();
-              renderAll();
-              showToast('Datos de ejemplo cargados', 'Explora los KPIs, deltas y gráficas comparativas.', 'success');
-            }
-          );
+          const samples = getSampleDataset();
+          state.measurements = [...state.measurements, ...samples];
+          saveMeasurementsToStorage();
+          syncComparisonSelectionDefaults();
+          renderAll();
+          showToast('Ejemplos añadidos', 'Se agregaron 5 registros de demostración conservando tus datos.', 'success');
         });
 
         dom.btnExportJson.addEventListener('click', exportJSON);
@@ -2428,7 +2398,7 @@
         dom.btnClearAll.addEventListener('click', () => {
           requestConfirmation(
             'Limpiar todos los registros',
-            'Se borrarán todas las mediciones guardadas en localStorage. Te recomendamos exportar JSON antes si deseas conservarlas.',
+            'Se borrarán todas las mediciones guardadas en este navegador. Te recomendamos exportar JSON antes si deseas conservarlas.',
             () => {
               state.measurements = [];
               state.compareIdA = null;
@@ -2442,7 +2412,6 @@
         });
       }
 
-      // Inicialización segura al cargar la página
       window.addEventListener('DOMContentLoaded', () => {
         dom.measureDate.value = todayISO();
         loadFromStorage();
