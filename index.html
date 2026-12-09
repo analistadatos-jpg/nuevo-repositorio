@@ -109,12 +109,12 @@
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
             <h3 class="text-base font-bold text-white">Enlace de Lectura y Respaldo JSON</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Comparte el enlace de solo lectura o respalda/importa en JSON.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Comparte el enlace con datos embebidos o respalda/importa en JSON.</p>
           </div>
           <button id="closeShareModalBtn" type="button" class="btn-secondary px-2.5 py-1 rounded-lg text-xs">✕</button>
         </div>
         <div class="space-y-1.5">
-          <label class="block text-xs font-semibold text-cyan-300">Enlace de visualización (solo lectura)</label>
+          <label class="block text-xs font-semibold text-cyan-300">Enlace de visualización con datos</label>
           <div class="flex gap-2">
             <input id="shareUrlInput" type="text" readonly class="input-field font-mono text-xs" />
             <button id="copyShareUrlBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">Copiar enlace</button>
@@ -365,7 +365,13 @@
             </button>
           </form>
 
-          <div class="pt-3 border-t border-slate-800">
+          <div class="pt-3 border-t border-slate-800 space-y-2">
+            <button id="downloadHtmlBtn" type="button" class="w-full btn-secondary py-2.5 px-4 rounded-xl text-xs sm:text-sm">
+              Descargar index.html actualizado para GitHub
+            </button>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Sube ese archivo a tu repositorio para que cualquier equipo vea los cambios al entrar al enlace.
+            </p>
             <button id="clearAllBtn" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">
               Borrar todos los registros
             </button>
@@ -457,6 +463,7 @@
       const STORAGE_KEY = 'antropolab_clean_v1';
       const DEFAULT_PIN = '3226218061Cris$';
 
+      // /* SEED_START */
       const SEED_DATA = {
         person: {
           name: 'Doña Angela',
@@ -491,6 +498,7 @@
           },
         ],
       };
+      // /* SEED_END */
 
       const METRIC_META = {
         weight: { label: 'Peso', unit: 'kg', color: '#10b981', getter: (r) => r.weight },
@@ -585,6 +593,7 @@
         personHeight: document.getElementById('personHeight'),
         personTargetWeight: document.getElementById('personTargetWeight'),
         newAdminPin: document.getElementById('newAdminPin'),
+        downloadHtmlBtn: document.getElementById('downloadHtmlBtn'),
         clearAllBtn: document.getElementById('clearAllBtn'),
 
         measureFormTitle: document.getElementById('measureFormTitle'),
@@ -755,6 +764,27 @@
         } else {
           saveToLocal(false);
         }
+      }
+
+      function downloadUpdatedHtml() {
+        const payload = {
+          person: state.person,
+          records: sortedRecords(),
+        };
+        const replacement = `// /* SEED_START */\n      const SEED_DATA = ${JSON.stringify(payload, null, 2)};\n      // /* SEED_END */`;
+        const currentHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const updatedHtml = currentHtml.replace(/\/\/ \/\* SEED_START \*\/[\s\S]*?\/\/ \/\* SEED_END \*\//, replacement);
+
+        const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('success', 'index.html descargado', 'Súbelo a tu repositorio para publicar los cambios a todos.');
       }
 
       function setPage(page) {
@@ -1351,6 +1381,8 @@
         saveToLocal(true);
         renderChrome();
       });
+
+      dom.downloadHtmlBtn.addEventListener('click', downloadUpdatedHtml);
 
       dom.clearAllBtn.addEventListener('click', () => {
         if (!state.isUnlocked) return;
