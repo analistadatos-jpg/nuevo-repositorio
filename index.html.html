@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AntropoLab — Control de Peso y Medidas Corporales</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script>
+    // Configure Tailwind fonts and theme extensions
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Dark UI foundation with emerald and cyan accents */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #070c14;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(18, 29, 48, 0.95) 0%, rgba(12, 20, 33, 0.99) 100%);
+      border: 1px solid rgba(51, 78, 122, 0.4);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    }
+    .input-field {
+      width: 100%;
+      background-color: #09101c;
+      border: 1px solid #243757;
+      color: #f8fafc;
+      border-radius: 0.65rem;
+      padding: 0.58rem 0.72rem;
+      font-size: 0.88rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #04130e;
+      font-weight: 700;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-secondary {
+      background-color: #121d30;
+      border: 1px solid #2c4369;
+      color: #e2e8f0;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover { background-color: #18263e; border-color: #3e5e91; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+
+    <!-- Toast notification banner -->
+    <div id="toastBanner" class="fixed bottom-5 right-5 z-50 max-w-md w-[calc(100vw-2.5rem)] hidden">
+      <div id="toastCard" class="rounded-xl border px-4 py-3 shadow-2xl backdrop-blur-md flex items-start gap-3">
+        <span id="toastIcon" class="mt-0.5 text-base font-extrabold"></span>
+        <div class="flex-1 text-sm">
+          <p id="toastTitle" class="font-semibold"></p>
+          <p id="toastMessage" class="text-xs opacity-90 mt-0.5"></p>
+        </div>
+        <button id="toastClose" type="button" class="text-xs opacity-70 hover:opacity-100 px-1.5 py-0.5 rounded">✕</button>
+      </div>
+    </div>
+
+    <!-- Private access modal -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="glass-panel max-w-md w-full rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-white">Acceso de Carga y Edición</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Ingresa la clave autorizada para habilitar los formularios.</p>
+          </div>
+          <button id="closeAuthModalBtn" type="button" class="btn-secondary px-2.5 py-1 rounded-lg text-xs">✕</button>
+        </div>
+        <form id="authForm" class="space-y-3">
+          <div>
+            <label for="authPinInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Clave de acceso</label>
+            <input id="authPinInput" type="password" required autocomplete="current-password" class="input-field" placeholder="Escribe la clave" />
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button id="cancelAuthBtn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs">Cancelar</button>
+            <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-xs">Desbloquear carga</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Share link, cloud endpoint & JSON backup modal -->
+    <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="glass-panel max-w-2xl w-full rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-white">Nube, Enlace de Lectura y Respaldo JSON</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Configura el endpoint en la nube, comparte el enlace embebido o respalda/importa JSON.</p>
+          </div>
+          <button id="closeShareModalBtn" type="button" class="btn-secondary px-2.5 py-1 rounded-lg text-xs">✕</button>
+        </div>
+
+        <!-- Cloud HTTP endpoint configuration -->
+        <div class="space-y-1.5 rounded-xl bg-slate-950/75 border border-slate-800 p-3.5">
+          <label for="cloudEndpointInput" class="block text-xs font-semibold text-emerald-300">
+            URL del Endpoint en la Nube (Google Apps Script Web App / HTTP GET &amp; POST)
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="cloudEndpointInput" type="url" class="input-field font-mono text-xs" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button id="saveCloudEndpointBtn" type="button" class="btn-primary px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">
+              Guardar y sincronizar
+            </button>
+            <button id="clearCloudEndpointBtn" type="button" class="btn-secondary px-3 py-2 rounded-xl text-xs whitespace-nowrap">
+              Limpiar URL
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            El endpoint debe aceptar <span class="font-mono text-slate-300">GET</span> devolviendo <span class="font-mono text-slate-300">{ person, records }</span> y <span class="font-mono text-slate-300">POST</span> guardando el mismo objeto JSON.
+          </p>
+        </div>
+
+        <!-- Shareable hash link -->
+        <div class="space-y-1.5">
+          <label for="shareUrlInput" class="block text-xs font-semibold text-cyan-300">Enlace de visualización con datos</label>
+          <div class="flex gap-2">
+            <input id="shareUrlInput" type="text" readonly class="input-field font-mono text-xs" />
+            <button id="copyShareUrlBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">Copiar enlace</button>
+          </div>
+        </div>
+
+        <!-- JSON backup and import -->
+        <div class="space-y-1.5">
+          <label for="shareJsonArea" class="block text-xs font-semibold text-slate-300">Respaldo JSON</label>
+          <textarea id="shareJsonArea" rows="6" class="input-field font-mono text-xs"></textarea>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2">
+          <button id="copyShareJsonBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs">Copiar JSON</button>
+          <button id="importShareJsonBtn" type="button" class="btn-primary px-4 py-2 rounded-xl text-xs">Cargar JSON pegado</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top header with navigation, profile metrics, and live sync status -->
+    <header class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="roleBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
+              Vista de Lectura
+            </span>
+            <span class="text-xs text-slate-400">Peso · Cintura · Cadera · Brazos (Izq / Der) · Piernas (Izq / Der)</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            AntropoLab <span class="text-emerald-400">Control de Peso y Medidas Corporales</span>
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-900/95 border border-slate-700/80 p-1">
+            <button id="tabReportBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition">
+              Datos y Gráficas
+            </button>
+            <button id="tabEditorBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
+              Cargar Medidas (Privado)
+            </button>
+          </div>
+          <button id="syncNowBtn" type="button" class="btn-secondary px-3 py-2 rounded-xl text-xs sm:text-sm">
+            Sincronizar
+          </button>
+          <button id="authActionBtn" type="button" class="btn-primary px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+            Entrar a cargar datos
+          </button>
+          <button id="openShareBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+            Enlace / Respaldo
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70">
+            Perfil: <strong id="hdrPersonName" class="text-white">Sin registrar</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70">
+            Edad: <strong id="hdrAge" class="text-white tabular-nums">--</strong> años
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70">
+            Estatura: <strong id="hdrHeight" class="text-white tabular-nums">--</strong> cm
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70">
+            Peso objetivo: <strong id="hdrTargetWeight" class="text-emerald-300 tabular-nums">--</strong> kg
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70">
+            Registros: <strong id="hdrCount" class="text-emerald-300 tabular-nums">0</strong>
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="text-slate-400">Estado:</span>
+          <span id="hdrSyncStatus" class="text-amber-300 font-semibold">Modo local / sin URL en la nube</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: WRITTEN SUMMARY, KPI CARDS, SVG CHARTS & HISTORY TABLE        -->
+    <!-- ===================================================================== -->
+    <main id="reportPage" class="space-y-6">
+      <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Resumen Escrito del Estado Actual</h2>
+            <p class="text-xs text-slate-400">Lectura clara de peso, cintura, cadera, brazos (izq/der) y piernas (izq/der).</p>
+          </div>
+          <span id="reportDatePill" class="text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 self-start sm:self-auto">
+            Sin registro aún
+          </span>
+        </div>
+        <div id="plainLanguageSummary" class="space-y-3 text-sm text-slate-200 leading-relaxed">
+          <p class="text-slate-400">Aún no hay mediciones cargadas. Ve a <strong>Cargar Medidas (Privado)</strong> para ingresar el primer registro.</p>
+        </div>
+      </section>
+
+      <section id="summaryCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></section>
+
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <!-- Chart 1: Start vs. Current -->
+        <div class="xl:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-white">Cómo Inició vs. Cómo Va</h3>
+            <p class="text-xs text-slate-400">Comparación entre primera toma y última toma registrada.</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs">
+            <span class="flex items-center gap-1.5 text-slate-300 font-semibold">
+              <span class="w-3 h-3 rounded-sm bg-slate-500"></span> Inicio
+            </span>
+            <span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
+              <span class="w-3 h-3 rounded-sm bg-emerald-400"></span> Actual
+            </span>
+          </div>
+          <div class="relative rounded-xl bg-slate-950/90 border border-slate-800 p-3">
+            <svg id="startVsCurrentSvg" viewBox="0 0 480 300" class="w-full h-[260px] select-none touch-manipulation"></svg>
+            <div id="startVsCurrentTip" class="hidden pointer-events-none fixed sm:absolute z-30 rounded-xl bg-slate-900/95 border border-emerald-500/40 px-3 py-2 text-xs shadow-xl max-w-[230px]"></div>
+          </div>
+          <p id="startVsCurrentCaption" class="text-xs text-slate-400">Se requiere al menos 1 registro.</p>
+        </div>
+
+        <!-- Chart 2: Trend over time -->
+        <div class="xl:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold text-white">Evolución en el Tiempo</h3>
+              <p class="text-xs text-slate-400">Toca o pasa el cursor por cada fecha registrada.</p>
+            </div>
+            <select id="reportTrendMetric" class="input-field py-1.5 px-2.5 text-xs w-auto">
+              <option value="weight">Peso (kg)</option>
+              <option value="waist">Cintura (cm)</option>
+              <option value="hip">Cadera (cm)</option>
+              <option value="armLeft">Brazo izquierdo (cm)</option>
+              <option value="armRight">Brazo derecho (cm)</option>
+              <option value="legLeft">Pierna izquierda (cm)</option>
+              <option value="legRight">Pierna derecha (cm)</option>
+            </select>
+          </div>
+          <div class="relative rounded-xl bg-slate-950/90 border border-slate-800 p-3">
+            <svg id="reportTrendSvg" viewBox="0 0 480 300" class="w-full h-[260px] select-none touch-manipulation"></svg>
+            <div id="reportTrendTip" class="hidden pointer-events-none fixed sm:absolute z-30 rounded-xl bg-slate-900/95 border border-emerald-500/40 px-3 py-2 text-xs shadow-xl max-w-[230px]"></div>
+          </div>
+          <p id="reportTrendCaption" class="text-xs text-slate-400">Sin datos para graficar.</p>
+        </div>
+
+        <!-- Chart 3: Left vs. Right symmetry -->
+        <div class="xl:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold text-white">Izquierda vs. Derecha</h3>
+              <p class="text-xs text-slate-400">Brazos y piernas en la fecha seleccionada.</p>
+            </div>
+            <select id="sideCompareSelect" class="input-field py-1.5 px-2.5 text-xs w-auto">
+              <option value="">Sin fechas</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-4 text-xs">
+            <span class="flex items-center gap-1.5 text-cyan-300 font-semibold">
+              <span class="w-3 h-3 rounded-sm bg-cyan-400"></span> Izquierdo / Izq
+            </span>
+            <span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
+              <span class="w-3 h-3 rounded-sm bg-emerald-400"></span> Derecho / Der
+            </span>
+          </div>
+          <div class="relative rounded-xl bg-slate-950/90 border border-slate-800 p-3">
+            <svg id="sideCompareSvg" viewBox="0 0 480 300" class="w-full h-[260px] select-none touch-manipulation"></svg>
+            <div id="sideCompareTip" class="hidden pointer-events-none fixed sm:absolute z-30 rounded-xl bg-slate-900/95 border border-cyan-500/40 px-3 py-2 text-xs shadow-xl max-w-[230px]"></div>
+          </div>
+          <p id="sideCompareCaption" class="text-xs text-slate-400">Selecciona una toma para comparar lados.</p>
+        </div>
+      </section>
+
+      <!-- Chronological measurements history table -->
+      <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h3 class="text-lg font-bold text-white">Historial Detallado de Mediciones</h3>
+          <p class="text-xs text-slate-400">Registro cronológico con fecha, peso, cintura, cadera, brazos y piernas.</p>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-900/95 text-slate-300 border-b border-slate-800">
+                <th class="py-3 px-3 font-semibold">Fecha</th>
+                <th class="py-3 px-3 font-semibold">Peso</th>
+                <th class="py-3 px-3 font-semibold">Cintura</th>
+                <th class="py-3 px-3 font-semibold">Cadera</th>
+                <th class="py-3 px-3 font-semibold">Brazo Izq / Der</th>
+                <th class="py-3 px-3 font-semibold">Pierna Izq / Der</th>
+                <th class="py-3 px-3 font-semibold">Observación</th>
+              </tr>
+            </thead>
+            <tbody id="publicTableBody" class="divide-y divide-slate-800/70 bg-slate-950/50 tabular-nums"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: PRIVATE DATA ENTRY & MEASUREMENT FORMS                        -->
+    <!-- ===================================================================== -->
+    <section id="editorPage" class="hidden space-y-6">
+      <div id="lockedBanner" class="glass-panel rounded-2xl p-6 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-300 flex items-center justify-center text-xl">🔒</div>
+        <h2 class="text-lg font-bold text-white">Carga Privada Bloqueada</h2>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto">
+          Ingresa la clave de acceso para mostrar los formularios y guardar o editar medidas.
+        </p>
+        <button id="unlockFromBannerBtn" type="button" class="btn-primary px-5 py-2.5 rounded-xl text-sm">
+          Ingresar clave para cargar medidas
+        </button>
+      </div>
+
+      <div id="editorWorkspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Profile form (4 cols) -->
+        <div class="lg:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">Datos del Perfil</h2>
+              <p class="text-xs text-slate-400">Nombre, edad, estatura y peso objetivo.</p>
+            </div>
+            <button id="lockEditorBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-xl text-xs">
+              Bloquear
+            </button>
+          </div>
+
+          <form id="personForm" class="space-y-4">
+            <div>
+              <label for="personName" class="block text-xs font-semibold text-slate-300 mb-1.5">Nombre o identificador</label>
+              <input id="personName" type="text" class="input-field" placeholder="Ej. Doña Angela" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="personAge" class="block text-xs font-semibold text-slate-300 mb-1.5">Edad (años)</label>
+                <input id="personAge" type="text" inputmode="numeric" class="input-field tabular-nums" placeholder="Ej. 42" />
+              </div>
+              <div>
+                <label for="personHeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Estatura (cm)</label>
+                <input id="personHeight" type="text" inputmode="decimal" class="input-field tabular-nums" placeholder="Ej. 154" />
+              </div>
+              <div>
+                <label for="personTargetWeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso objetivo (kg)</label>
+                <input id="personTargetWeight" type="text" inputmode="decimal" class="input-field tabular-nums" placeholder="Ej. 62" />
+              </div>
+            </div>
+
+            <div>
+              <label for="newAdminPin" class="block text-xs font-semibold text-slate-300 mb-1.5">Cambiar clave de acceso (opcional)</label>
+              <input id="newAdminPin" type="password" autocomplete="new-password" class="input-field font-mono text-xs" placeholder="Déjalo vacío para mantener actual" />
+            </div>
+
+            <button type="submit" class="w-full btn-primary py-2.5 px-4 rounded-xl text-sm">
+              Guardar perfil
+            </button>
+          </form>
+
+          <div class="pt-3 border-t border-slate-800 space-y-2">
+            <button id="downloadHtmlBtn" type="button" class="w-full btn-secondary py-2.5 px-4 rounded-xl text-xs sm:text-sm">
+              Descargar index.html actualizado para GitHub
+            </button>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Con la URL de la nube configurada, los cambios se publican automáticamente en línea; también puedes descargar este archivo como respaldo.
+            </p>
+            <button id="clearAllBtn" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">
+              Borrar todos los registros
+            </button>
+          </div>
+        </div>
+
+        <!-- Measurement form & record management (8 cols) -->
+        <div class="lg:col-span-8 glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h2 id="measureFormTitle" class="text-lg font-bold text-white">Nueva Medición</h2>
+              <p class="text-xs text-slate-400">Completa fecha, peso, cintura, cadera, brazos (izq/der) y piernas (izq/der).</p>
+            </div>
+            <button id="cancelEditMeasureBtn" type="button" class="hidden btn-secondary px-3 py-1.5 rounded-xl text-xs">
+              Cancelar edición
+            </button>
+          </div>
+
+          <form id="measureForm" class="space-y-5">
+            <input type="hidden" id="editMeasureId" value="" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="mDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Fecha *</label>
+                <input id="mDate" type="date" required class="input-field tabular-nums" />
+              </div>
+              <div>
+                <label for="mWeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso (kg) *</label>
+                <input id="mWeight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 67.7" />
+              </div>
+              <div>
+                <label for="mWaist" class="block text-xs font-semibold text-slate-300 mb-1.5">Cintura (cm) *</label>
+                <input id="mWaist" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 84.0" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="mHip" class="block text-xs font-semibold text-slate-300 mb-1.5">Cadera (cm) *</label>
+                <input id="mHip" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 92.0" />
+              </div>
+              <div>
+                <label for="mArmLeft" class="block text-xs font-semibold text-slate-300 mb-1.5">Brazo izquierdo (cm) *</label>
+                <input id="mArmLeft" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 35.0" />
+              </div>
+              <div>
+                <label for="mArmRight" class="block text-xs font-semibold text-slate-300 mb-1.5">Brazo derecho (cm) *</label>
+                <input id="mArmRight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 35.0" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="mLegLeft" class="block text-xs font-semibold text-slate-300 mb-1.5">Pierna izquierda (cm) *</label>
+                <input id="mLegLeft" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 51.0" />
+              </div>
+              <div>
+                <label for="mLegRight" class="block text-xs font-semibold text-slate-300 mb-1.5">Pierna derecha (cm) *</label>
+                <input id="mLegRight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 49.0" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div class="md:col-span-8">
+                <label for="mNotes" class="block text-xs font-semibold text-slate-300 mb-1.5">Observación (opcional)</label>
+                <input id="mNotes" type="text" maxlength="200" class="input-field" placeholder="Ej. Entreno 8, control matutino..." />
+              </div>
+              <div class="md:col-span-4">
+                <button type="submit" class="w-full btn-primary py-2.5 px-4 rounded-xl text-sm">
+                  Guardar medición
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="pt-4 border-t border-slate-800 space-y-3">
+            <h3 class="text-sm font-bold text-white">Registros Guardados</h3>
+            <div id="adminRecordsList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Local storage keys and default private access PIN
+      const STORAGE_KEY = 'antropolab_clean_v1';
+      const CLOUD_URL_KEY = 'antropolab_cloud_endpoint_v1';
+      const DEFAULT_PIN = '3226218061Cris$';
+
+      // Optional default HTTP endpoint (e.g. Google Apps Script Web App URL)
+      const DEFAULT_CLOUD_API_URL = '';
+
+      // /* SEED_START */
+      // Initial baseline dataset used when cloud and local storage have no saved state yet
+      const SEED_DATA = {
+        person: {
+          name: 'Doña Angela',
+          age: '42',
+          height: '154.0',
+          targetWeight: '62.0',
+        },
+        records: [
+          {
+            id: 'seed_2026_11_26',
+            date: '2026-11-26',
+            weight: 70.0,
+            waist: 86.0,
+            hip: 106.0,
+            armLeft: 36.0,
+            armRight: 35.0,
+            legLeft: 50.0,
+            legRight: 50.5,
+            notes: '',
+          },
+          {
+            id: 'seed_2026_12_08',
+            date: '2026-12-08',
+            weight: 67.7,
+            waist: 84.0,
+            hip: 92.0,
+            armLeft: 35.0,
+            armRight: 35.0,
+            legLeft: 51.0,
+            legRight: 49.0,
+            notes: '',
+          },
+        ],
+      };
+      // /* SEED_END */
+
+      // Metadata for interactive trend chart metrics
+      const METRIC_META = {
+        weight: { label: 'Peso', unit: 'kg', color: '#10b981', getter: (r) => r.weight },
+        waist: { label: 'Cintura', unit: 'cm', color: '#f59e0b', getter: (r) => r.waist },
+        hip: { label: 'Cadera', unit: 'cm', color: '#38bdf8', getter: (r) => r.hip },
+        armLeft: { label: 'Brazo izquierdo', unit: 'cm', color: '#22d3ee', getter: (r) => r.armLeft },
+        armRight: { label: 'Brazo derecho', unit: 'cm', color: '#34d399', getter: (r) => r.armRight },
+        legLeft: { label: 'Pierna izquierda', unit: 'cm', color: '#60a5fa', getter: (r) => r.legLeft },
+        legRight: { label: 'Pierna derecha', unit: 'cm', color: '#c084fc', getter: (r) => r.legRight },
+      };
+
+      // Application state
+      const state = {
+        activePage: 'report',
+        isUnlocked: false,
+        pin: DEFAULT_PIN,
+        cloudUrl: DEFAULT_CLOUD_API_URL,
+        syncMode: 'local', // 'local' | 'syncing' | 'synced' | 'error'
+        syncLabel: 'Modo local / sin URL en la nube',
+        person: {
+          name: SEED_DATA.person.name,
+          age: SEED_DATA.person.age,
+          height: SEED_DATA.person.height,
+          targetWeight: SEED_DATA.person.targetWeight,
+        },
+        records: SEED_DATA.records.map((r) => ({ ...r })),
+        trendMetric: 'weight',
+        selectedSideRecordId: null,
+      };
+
+      // DOM references
+      const dom = {
+        toastBanner: document.getElementById('toastBanner'),
+        toastCard: document.getElementById('toastCard'),
+        toastIcon: document.getElementById('toastIcon'),
+        toastTitle: document.getElementById('toastTitle'),
+        toastMessage: document.getElementById('toastMessage'),
+        toastClose: document.getElementById('toastClose'),
+
+        roleBadge: document.getElementById('roleBadge'),
+        tabReportBtn: document.getElementById('tabReportBtn'),
+        tabEditorBtn: document.getElementById('tabEditorBtn'),
+        syncNowBtn: document.getElementById('syncNowBtn'),
+        authActionBtn: document.getElementById('authActionBtn'),
+        openShareBtn: document.getElementById('openShareBtn'),
+
+        hdrPersonName: document.getElementById('hdrPersonName'),
+        hdrAge: document.getElementById('hdrAge'),
+        hdrHeight: document.getElementById('hdrHeight'),
+        hdrTargetWeight: document.getElementById('hdrTargetWeight'),
+        hdrCount: document.getElementById('hdrCount'),
+        syncDot: document.getElementById('syncDot'),
+        hdrSyncStatus: document.getElementById('hdrSyncStatus'),
+
+        authModal: document.getElementById('authModal'),
+        closeAuthModalBtn: document.getElementById('closeAuthModalBtn'),
+        cancelAuthBtn: document.getElementById('cancelAuthBtn'),
+        authForm: document.getElementById('authForm'),
+        authPinInput: document.getElementById('authPinInput'),
+
+        shareModal: document.getElementById('shareModal'),
+        closeShareModalBtn: document.getElementById('closeShareModalBtn'),
+        cloudEndpointInput: document.getElementById('cloudEndpointInput'),
+        saveCloudEndpointBtn: document.getElementById('saveCloudEndpointBtn'),
+        clearCloudEndpointBtn: document.getElementById('clearCloudEndpointBtn'),
+        shareUrlInput: document.getElementById('shareUrlInput'),
+        copyShareUrlBtn: document.getElementById('copyShareUrlBtn'),
+        shareJsonArea: document.getElementById('shareJsonArea'),
+        copyShareJsonBtn: document.getElementById('copyShareJsonBtn'),
+        importShareJsonBtn: document.getElementById('importShareJsonBtn'),
+
+        reportPage: document.getElementById('reportPage'),
+        reportDatePill: document.getElementById('reportDatePill'),
+        plainLanguageSummary: document.getElementById('plainLanguageSummary'),
+        summaryCardsGrid: document.getElementById('summaryCardsGrid'),
+
+        startVsCurrentSvg: document.getElementById('startVsCurrentSvg'),
+        startVsCurrentTip: document.getElementById('startVsCurrentTip'),
+        startVsCurrentCaption: document.getElementById('startVsCurrentCaption'),
+
+        reportTrendMetric: document.getElementById('reportTrendMetric'),
+        reportTrendSvg: document.getElementById('reportTrendSvg'),
+        reportTrendTip: document.getElementById('reportTrendTip'),
+        reportTrendCaption: document.getElementById('reportTrendCaption'),
+
+        sideCompareSelect: document.getElementById('sideCompareSelect'),
+        sideCompareSvg: document.getElementById('sideCompareSvg'),
+        sideCompareTip: document.getElementById('sideCompareTip'),
+        sideCompareCaption: document.getElementById('sideCompareCaption'),
+
+        publicTableBody: document.getElementById('publicTableBody'),
+
+        editorPage: document.getElementById('editorPage'),
+        lockedBanner: document.getElementById('lockedBanner'),
+        unlockFromBannerBtn: document.getElementById('unlockFromBannerBtn'),
+        editorWorkspace: document.getElementById('editorWorkspace'),
+        lockEditorBtn: document.getElementById('lockEditorBtn'),
+
+        personForm: document.getElementById('personForm'),
+        personName: document.getElementById('personName'),
+        personAge: document.getElementById('personAge'),
+        personHeight: document.getElementById('personHeight'),
+        personTargetWeight: document.getElementById('personTargetWeight'),
+        newAdminPin: document.getElementById('newAdminPin'),
+        downloadHtmlBtn: document.getElementById('downloadHtmlBtn'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+
+        measureFormTitle: document.getElementById('measureFormTitle'),
+        cancelEditMeasureBtn: document.getElementById('cancelEditMeasureBtn'),
+        measureForm: document.getElementById('measureForm'),
+        editMeasureId: document.getElementById('editMeasureId'),
+        mDate: document.getElementById('mDate'),
+        mWeight: document.getElementById('mWeight'),
+        mWaist: document.getElementById('mWaist'),
+        mHip: document.getElementById('mHip'),
+        mArmLeft: document.getElementById('mArmLeft'),
+        mArmRight: document.getElementById('mArmRight'),
+        mLegLeft: document.getElementById('mLegLeft'),
+        mLegRight: document.getElementById('mLegRight'),
+        mNotes: document.getElementById('mNotes'),
+        adminRecordsList: document.getElementById('adminRecordsList'),
+      };
+
+      let toastTimer = null;
+      let pollTimer = null;
+
+      // Display a non-blocking toast message
+      function showToast(type, title, message) {
+        try {
+          const map = {
+            success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+            error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
+            info: 'bg-slate-900/95 border-cyan-500/50 text-slate-100',
+          };
+          dom.toastCard.className = `rounded-xl border px-4 py-3 shadow-2xl backdrop-blur-md flex items-start gap-3 ${map[type] || map.info}`;
+          dom.toastIcon.textContent = type === 'success' ? '✓' : type === 'error' ? '!' : 'i';
+          dom.toastTitle.textContent = title;
+          dom.toastMessage.textContent = message;
+          dom.toastBanner.classList.remove('hidden');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => dom.toastBanner.classList.add('hidden'), 3800);
+        } catch (_) {}
+      }
+
+      // Update sync status indicator in header
+      function setSyncStatus(mode, label) {
+        state.syncMode = mode;
+        state.syncLabel = label;
+        const dotMap = {
+          synced: 'inline-block w-2 h-2 rounded-full bg-emerald-400',
+          syncing: 'inline-block w-2 h-2 rounded-full bg-cyan-400 animate-pulse',
+          error: 'inline-block w-2 h-2 rounded-full bg-rose-400',
+          local: 'inline-block w-2 h-2 rounded-full bg-amber-400',
+        };
+        const textMap = {
+          synced: 'text-emerald-400 font-semibold',
+          syncing: 'text-cyan-300 font-semibold',
+          error: 'text-rose-300 font-semibold',
+          local: 'text-amber-300 font-semibold',
+        };
+        dom.syncDot.className = dotMap[mode] || dotMap.local;
+        dom.hdrSyncStatus.className = textMap[mode] || textMap.local;
+        dom.hdrSyncStatus.textContent = label;
+      }
+
+      // Escape strings injected into HTML templates
+      function escapeHtml(v) {
+        return String(v ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Parse decimal strings supporting commas or dots
+      function parseNum(raw) {
+        if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+        const cleaned = String(raw ?? '').trim().replace(',', '.');
+        if (!cleaned) return NaN;
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : NaN;
+      }
+
+      function fmt1(n) {
+        return typeof n === 'number' && Number.isFinite(n) ? n.toFixed(1) : '--';
+      }
+
+      function fmtSigned(n, unit = '') {
+        if (typeof n !== 'number' || !Number.isFinite(n)) return '--';
+        return `${n > 0 ? '+' : ''}${n.toFixed(1)}${unit ? ' ' + unit : ''}`;
+      }
+
+      function todayIso() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatDateEs(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '--';
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        if (Number.isNaN(dt.getTime())) return iso;
+        return dt.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      function sortedRecords() {
+        return [...state.records].sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return String(a.id).localeCompare(String(b.id));
+        });
+      }
+
+      // Validate and normalize a single measurement record
+      function sanitizeRecord(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const weight = parseNum(raw.weight);
+        const waist = parseNum(raw.waist);
+        const hip = parseNum(raw.hip);
+        const armLeft = parseNum(raw.armLeft);
+        const armRight = parseNum(raw.armRight);
+        const legLeft = parseNum(raw.legLeft);
+        const legRight = parseNum(raw.legRight);
+
+        const vals = [weight, waist, hip, armLeft, armRight, legLeft, legRight];
+        if (vals.some((v) => Number.isNaN(v) || v <= 0)) return null;
+
+        const cleanDate = String(raw.date || '').split('T')[0];
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(cleanDate) ? cleanDate : todayIso();
+        return {
+          id: String(raw.id || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+          date,
+          weight,
+          waist,
+          hip,
+          armLeft,
+          armRight,
+          legLeft,
+          legRight,
+          notes: String(raw.notes || '').trim().slice(0, 200),
+        };
+      }
+
+      // Normalize profile object
+      function sanitizePerson(rawPerson) {
+        if (!rawPerson || typeof rawPerson !== 'object') {
+          return { name: '', age: '', height: '', targetWeight: '' };
+        }
+        return {
+          name: String(rawPerson.name || '').trim(),
+          age: rawPerson.age === '' || rawPerson.age === undefined ? '' : String(rawPerson.age),
+          height: rawPerson.height === '' || rawPerson.height === undefined ? '' : String(rawPerson.height),
+          targetWeight: rawPerson.targetWeight === '' || rawPerson.targetWeight === undefined ? '' : String(rawPerson.targetWeight),
+        };
+      }
+
+      // Base64 URL-safe helpers for shareable #data= links
+      function encodeB64Url(obj) {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodeB64Url(str) {
+        const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = (4 - (b64.length % 4)) % 4;
+        const bin = atob(b64 + '='.repeat(pad));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      // Persist state to localStorage
+      function saveToLocal(notify = false) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            pin: state.pin,
+            person: state.person,
+            records: sortedRecords(),
+          }));
+          if (!state.cloudUrl) {
+            setSyncStatus('local', 'Modo local / sin URL en la nube');
+          }
+          if (notify) showToast('success', 'Guardado local', 'Los datos se guardaron en este navegador.');
+        } catch (err) {
+          showToast('error', 'Error', 'No se pudo guardar localmente.');
+        }
+      }
+
+      // Save cloud endpoint URL in localStorage
+      function saveCloudUrl(url) {
+        const trimmed = String(url || '').trim();
+        state.cloudUrl = trimmed;
+        try {
+          if (trimmed) localStorage.setItem(CLOUD_URL_KEY, trimmed);
+          else localStorage.removeItem(CLOUD_URL_KEY);
+        } catch (_) {}
+      }
+
+      // Push current data payload to configured HTTP cloud endpoint via POST
+      async function pushToCloud(showSuccessToast = false) {
+        if (!state.cloudUrl) {
+          setSyncStatus('local', 'Modo local / sin URL en la nube');
+          return false;
+        }
+        setSyncStatus('syncing', 'Sincronizando...');
+        try {
+          const payload = {
+            accion: 'guardar_estado',
+            person: state.person,
+            records: sortedRecords(),
+          };
+          const res = await fetch(state.cloudUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          setSyncStatus('synced', 'Sincronizado en la nube');
+          if (showSuccessToast) {
+            showToast('success', 'Sincronizado en la nube', 'Actualización enviada correctamente.');
+          }
+          return true;
+        } catch (err) {
+          setSyncStatus('error', 'Error de nube (guardado local)');
+          if (showSuccessToast) {
+            showToast('error', 'Sin conexión a la nube', 'Se guardó localmente; revisa la URL del endpoint.');
+          }
+          return false;
+        }
+      }
+
+      // Pull latest state from HTTP cloud endpoint via GET
+      async function pullFromCloud(notifyOnSuccess = false) {
+        if (!state.cloudUrl) {
+          setSyncStatus('local', 'Modo local / sin URL en la nube');
+          return false;
+        }
+        setSyncStatus('syncing', 'Sincronizando...');
+        try {
+          const sep = state.cloudUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${state.cloudUrl}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+
+          const candidate = data && typeof data === 'object' && data.data && typeof data.data === 'object'
+            ? data.data
+            : data;
+
+          if (candidate && typeof candidate === 'object') {
+            if (candidate.person && typeof candidate.person === 'object') {
+              state.person = sanitizePerson(candidate.person);
+            }
+            if (Array.isArray(candidate.records)) {
+              const valid = candidate.records.map(sanitizeRecord).filter(Boolean);
+              if (valid.length > 0 || candidate.explicitEmpty === true) {
+                state.records = valid;
+              }
+            }
+            saveToLocal(false);
+          }
+
+          setSyncStatus('synced', 'Sincronizado en la nube');
+          renderAll();
+          if (notifyOnSuccess) {
+            showToast('success', 'Sincronizado en la nube', 'Datos actualizados desde el servidor.');
+          }
+          return true;
+        } catch (err) {
+          setSyncStatus('error', 'Error de nube (modo local)');
+          if (notifyOnSuccess) {
+            showToast('error', 'No se pudo sincronizar', 'Mostrando datos locales guardados.');
+          }
+          return false;
+        }
+      }
+
+      // Save both locally and to the cloud endpoint when available
+      async function persistChanges(notifyLocal = true, notifyCloud = false) {
+        saveToLocal(notifyLocal);
+        renderAll();
+        if (state.cloudUrl) {
+          await pushToCloud(notifyCloud);
+        }
+      }
+
+      // Load cloud URL, URL hash data, or localStorage data on startup
+      function loadInitialData() {
+        try {
+          const savedUrl = localStorage.getItem(CLOUD_URL_KEY);
+          if (savedUrl && savedUrl.trim()) {
+            state.cloudUrl = savedUrl.trim();
+          }
+        } catch (_) {}
+
+        let fromUrl = null;
+        try {
+          const m = (window.location.hash || '').match(/data=([^&]+)/);
+          if (m && m[1]) fromUrl = decodeB64Url(decodeURIComponent(m[1]));
+        } catch (_) {}
+
+        let fromLocal = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) fromLocal = JSON.parse(raw);
+        } catch (_) {}
+
+        const src = fromUrl || fromLocal;
+        if (src && typeof src === 'object') {
+          if (typeof src.pin === 'string' && src.pin.trim()) state.pin = src.pin.trim();
+          if (src.person && typeof src.person === 'object') {
+            state.person = sanitizePerson(src.person);
+          }
+          if (Array.isArray(src.records)) {
+            state.records = src.records.map(sanitizeRecord).filter(Boolean);
+          }
+          if (fromUrl) saveToLocal(false);
+        } else {
+          saveToLocal(false);
+        }
+
+        if (state.cloudUrl) {
+          setSyncStatus('syncing', 'Sincronizando...');
+        } else {
+          setSyncStatus('local', 'Modo local / sin URL en la nube');
+        }
+      }
+
+      // Start periodic background cloud polling
+      function startCloudPolling() {
+        clearInterval(pollTimer);
+        pollTimer = setInterval(() => {
+          if (state.cloudUrl && state.syncMode !== 'syncing') {
+            pullFromCloud(false);
+          }
+        }, 8000);
+      }
+
+      // Export current state embedded inside a standalone index.html download
+      function downloadUpdatedHtml() {
+        try {
+          const payload = {
+            person: state.person,
+            records: sortedRecords(),
+          };
+          const replacement = `// /* SEED_START */\n      const SEED_DATA = ${JSON.stringify(payload, null, 2)};\n      // /* SEED_END */`;
+          const currentHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const updatedHtml = currentHtml.replace(/\/\/ \/\* SEED_START \*\/[\s\S]*?\/\/ \/\* SEED_END \*\//, replacement);
+
+          const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('success', 'index.html descargado', 'Archivo listo para respaldar o subir a tu repositorio.');
+        } catch (_) {
+          showToast('error', 'Error al exportar', 'No se pudo generar el archivo HTML.');
+        }
+      }
+
+      // Switch between report view and private editor view
+      function setPage(page) {
+        state.activePage = page;
+        const isReport = page === 'report';
+        dom.reportPage.classList.toggle('hidden', !isReport);
+        dom.editorPage.classList.toggle('hidden', isReport);
+
+        dom.tabReportBtn.className = isReport
+          ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition'
+          : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition';
+
+        dom.tabEditorBtn.className = !isReport
+          ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 transition'
+          : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition';
+
+        renderAll();
+      }
+
+      function openAuthModal() {
+        dom.authPinInput.value = '';
+        dom.authModal.classList.remove('hidden');
+        dom.authModal.classList.add('flex');
+        setTimeout(() => dom.authPinInput.focus(), 40);
+      }
+
+      function closeAuthModal() {
+        dom.authModal.classList.add('hidden');
+        dom.authModal.classList.remove('flex');
+      }
+
+      function resetMeasureForm() {
+        dom.editMeasureId.value = '';
+        dom.measureFormTitle.textContent = 'Nueva Medición';
+        dom.cancelEditMeasureBtn.classList.add('hidden');
+        dom.mDate.value = todayIso();
+        dom.mWeight.value = '';
+        dom.mWaist.value = '';
+        dom.mHip.value = '';
+        dom.mArmLeft.value = '';
+        dom.mArmRight.value = '';
+        dom.mLegLeft.value = '';
+        dom.mLegRight.value = '';
+        dom.mNotes.value = '';
+      }
+
+      function startEditMeasure(id) {
+        const rec = state.records.find((r) => r.id === id);
+        if (!rec) return;
+        dom.editMeasureId.value = rec.id;
+        dom.measureFormTitle.textContent = `Editando Medición (${formatDateEs(rec.date)})`;
+        dom.cancelEditMeasureBtn.classList.remove('hidden');
+        dom.mDate.value = rec.date;
+        dom.mWeight.value = rec.weight;
+        dom.mWaist.value = rec.waist;
+        dom.mHip.value = rec.hip;
+        dom.mArmLeft.value = rec.armLeft;
+        dom.mArmRight.value = rec.armRight;
+        dom.mLegLeft.value = rec.legLeft;
+        dom.mLegRight.value = rec.legRight;
+        dom.mNotes.value = rec.notes || '';
+        dom.measureForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      async function deleteMeasure(id) {
+        state.records = state.records.filter((r) => r.id !== id);
+        if (state.selectedSideRecordId === id) state.selectedSideRecordId = null;
+        if (dom.editMeasureId.value === id) resetMeasureForm();
+        await persistChanges(true, Boolean(state.cloudUrl));
+      }
+
+      // Update header summary and access badge
+      function renderChrome() {
+        const ageNum = parseNum(state.person.age);
+        const heightNum = parseNum(state.person.height);
+        const targetNum = parseNum(state.person.targetWeight);
+
+        dom.hdrPersonName.textContent = state.person.name || 'Sin registrar';
+        dom.hdrAge.textContent = Number.isFinite(ageNum) && ageNum > 0 ? String(Math.round(ageNum)) : '--';
+        dom.hdrHeight.textContent = Number.isFinite(heightNum) && heightNum > 0 ? fmt1(heightNum) : '--';
+        dom.hdrTargetWeight.textContent = Number.isFinite(targetNum) && targetNum > 0 ? fmt1(targetNum) : '--';
+        dom.hdrCount.textContent = String(state.records.length);
+
+        if (state.isUnlocked) {
+          dom.roleBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+          dom.roleBadge.textContent = 'Carga Habilitada';
+          dom.authActionBtn.textContent = 'Bloquear carga';
+          dom.authActionBtn.className = 'btn-secondary px-3.5 py-2 rounded-xl text-xs sm:text-sm';
+        } else {
+          dom.roleBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35';
+          dom.roleBadge.textContent = 'Vista de Lectura';
+          dom.authActionBtn.textContent = 'Entrar a cargar datos';
+          dom.authActionBtn.className = 'btn-primary px-3.5 py-2 rounded-xl text-xs sm:text-sm';
+        }
+      }
+
+      // Floating chart tooltip helpers
+      function hideTip(el) {
+        if (el) el.classList.add('hidden');
+      }
+
+      function showTip(el, evt, html) {
+        if (!el) return;
+        const cx = evt.touches && evt.touches[0] ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches && evt.touches[0] ? evt.touches[0].clientY : evt.clientY;
+        el.innerHTML = html;
+        el.classList.remove('hidden');
+        const left = Math.max(12, Math.min((cx || 120) + 14, window.innerWidth - 245));
+        const top = Math.max(12, Math.min((cy || 120) + 14, window.innerHeight - 115));
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+      }
+
+      // Render SVG grouped bar chart comparing first vs. latest measurements
+      function renderStartVsCurrentSvg(list) {
+        const svg = dom.startVsCurrentSvg;
+        svg.innerHTML = '';
+        if (!list.length) {
+          dom.startVsCurrentCaption.textContent = 'Sin registros aún.';
+          return;
+        }
+        const first = list[0];
+        const last = list[list.length - 1];
+        const items = [
+          { label: 'Peso (kg)', start: first.weight, curr: last.weight, unit: 'kg' },
+          { label: 'Brazo I (cm)', start: first.armLeft, curr: last.armLeft, unit: 'cm' },
+          { label: 'Brazo D (cm)', start: first.armRight, curr: last.armRight, unit: 'cm' },
+          { label: 'Pierna I (cm)', start: first.legLeft, curr: last.legLeft, unit: 'cm' },
+          { label: 'Pierna D (cm)', start: first.legRight, curr: last.legRight, unit: 'cm' },
+        ];
+
+        const W = 480;
+        const H = 300;
+        const m = { top: 20, right: 16, bottom: 44, left: 42 };
+        const plotW = W - m.left - m.right;
+        const plotH = H - m.top - m.bottom;
+        const maxRaw = Math.max(...items.flatMap((x) => [x.start, x.curr]));
+        const maxVal = Math.ceil((maxRaw * 1.15) / 10) * 10 || 80;
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs = {}) => {
+          const n = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+          return n;
+        };
+
+        for (let t = 0; t <= 4; t += 1) {
+          const r = t / 4;
+          const y = m.top + plotH - r * plotH;
+          svg.appendChild(el('line', { x1: m.left, y1: y, x2: m.left + plotW, y2: y, stroke: '#1e293b', 'stroke-dasharray': t === 0 ? 'none' : '4,4' }));
+          const lbl = el('text', { x: m.left - 6, y: y + 4, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'end' });
+          lbl.textContent = fmt1(r * maxVal);
+          svg.appendChild(lbl);
+        }
+
+        const slotW = plotW / items.length;
+        const barW = Math.min(20, slotW * 0.28);
+        const gap = 4;
+
+        items.forEach((it, idx) => {
+          const cx = m.left + slotW * (idx + 0.5);
+          const h1 = (it.start / maxVal) * plotH;
+          const h2 = (it.curr / maxVal) * plotH;
+          const x1 = cx - gap / 2 - barW;
+          const x2 = cx + gap / 2;
+          const y1 = m.top + plotH - h1;
+          const y2 = m.top + plotH - h2;
+
+          const r1 = el('rect', { x: x1, y: y1, width: barW, height: Math.max(2, h1), rx: '4', fill: '#64748b', class: 'cursor-pointer' });
+          const r2 = el('rect', { x: x2, y: y2, width: barW, height: Math.max(2, h2), rx: '4', fill: '#10b981', class: 'cursor-pointer' });
+
+          r1.addEventListener('mousemove', (e) => showTip(dom.startVsCurrentTip, e, `<p class="font-bold text-white">${escapeHtml(it.label)} · Inicio</p><p class="font-mono text-slate-300 mt-0.5">${fmt1(it.start)} ${it.unit}</p>`));
+          r1.addEventListener('mouseleave', () => hideTip(dom.startVsCurrentTip));
+          r2.addEventListener('mousemove', (e) => showTip(dom.startVsCurrentTip, e, `<p class="font-bold text-white">${escapeHtml(it.label)} · Actual</p><p class="font-mono text-emerald-300 mt-0.5">${fmt1(it.curr)} ${it.unit}</p>`));
+          r2.addEventListener('mouseleave', () => hideTip(dom.startVsCurrentTip));
+
+          svg.appendChild(r1);
+          svg.appendChild(r2);
+
+          const xLbl = el('text', { x: cx, y: H - 14, fill: '#cbd5e1', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'middle' });
+          xLbl.textContent = it.label.split(' ')[0];
+          svg.appendChild(xLbl);
+        });
+
+        dom.startVsCurrentCaption.textContent = `Peso: ${fmt1(first.weight)} → ${fmt1(last.weight)} kg (${fmtSigned(last.weight - first.weight, 'kg')}).`;
+      }
+
+      // Render SVG trend chart for the selected body metric
+      function renderTrendSvg(list) {
+        const svg = dom.reportTrendSvg;
+        const meta = METRIC_META[state.trendMetric] || METRIC_META.weight;
+        svg.innerHTML = '';
+
+        if (!list.length) {
+          dom.reportTrendCaption.textContent = 'Sin datos para graficar.';
+          return;
+        }
+
+        const W = 480;
+        const H = 300;
+        const m = { top: 20, right: 18, bottom: 44, left: 44 };
+        const plotW = W - m.left - m.right;
+        const plotH = H - m.top - m.bottom;
+
+        const pts = list.map((rec, idx) => ({ idx, rec, val: Number(meta.getter(rec)) }));
+        let minV = Math.min(...pts.map((p) => p.val));
+        let maxV = Math.max(...pts.map((p) => p.val));
+        if (minV === maxV) {
+          minV -= 1;
+          maxV += 1;
+        } else {
+          const sp = maxV - minV;
+          minV -= sp * 0.12;
+          maxV += sp * 0.12;
+        }
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs = {}) => {
+          const n = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+          return n;
+        };
+
+        for (let t = 0; t <= 4; t += 1) {
+          const r = t / 4;
+          const y = m.top + plotH - r * plotH;
+          svg.appendChild(el('line', { x1: m.left, y1: y, x2: m.left + plotW, y2: y, stroke: '#1e293b', 'stroke-dasharray': t === 0 ? 'none' : '4,4' }));
+          const lbl = el('text', { x: m.left - 6, y: y + 4, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'end' });
+          lbl.textContent = fmt1(minV + r * (maxV - minV));
+          svg.appendChild(lbl);
+        }
+
+        const coords = pts.map((p) => ({
+          ...p,
+          x: pts.length === 1 ? m.left + plotW / 2 : m.left + (p.idx / (pts.length - 1)) * plotW,
+          y: m.top + plotH - ((p.val - minV) / (maxV - minV)) * plotH,
+        }));
+
+        if (coords.length > 1) {
+          const areaD = `M ${coords[0].x} ${m.top + plotH} ` + coords.map((c) => `L ${c.x} ${c.y}`).join(' ') + ` L ${coords[coords.length - 1].x} ${m.top + plotH} Z`;
+          svg.appendChild(el('path', { d: areaD, fill: meta.color, 'fill-opacity': '0.14' }));
+          const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
+          svg.appendChild(el('path', { d: lineD, fill: 'none', stroke: meta.color, 'stroke-width': '3', 'stroke-linecap': 'round' }));
+        }
+
+        coords.forEach((c, i) => {
+          if (coords.length <= 6 || i === 0 || i === coords.length - 1 || i % Math.ceil(coords.length / 5) === 0) {
+            const xLbl = el('text', { x: c.x, y: H - 14, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'middle' });
+            xLbl.textContent = formatDateEs(c.rec.date);
+            svg.appendChild(xLbl);
+          }
+
+          const dot = el('circle', { cx: c.x, cy: c.y, r: '5.5', fill: '#070c14', stroke: meta.color, 'stroke-width': '3', class: 'cursor-pointer' });
+          const onTip = (e) => showTip(
+            dom.reportTrendTip,
+            e,
+            `<p class="font-bold text-white">${escapeHtml(meta.label)}</p>
+             <p class="text-slate-400">${escapeHtml(formatDateEs(c.rec.date))}</p>
+             <p class="font-mono text-emerald-300 font-semibold mt-0.5">${fmt1(c.val)} ${meta.unit}</p>`
+          );
+          dot.addEventListener('mousemove', onTip);
+          dot.addEventListener('touchstart', onTip, { passive: true });
+          dot.addEventListener('mouseleave', () => hideTip(dom.reportTrendTip));
+          svg.appendChild(dot);
+        });
+
+        dom.reportTrendCaption.textContent = `${meta.label}: actual ${fmt1(pts[pts.length - 1].val)} ${meta.unit} · cambio ${fmtSigned(pts[pts.length - 1].val - pts[0].val, meta.unit)}.`;
+      }
+
+      // Render SVG comparison of left vs. right arms and legs
+      function renderSideCompareSvg(rec) {
+        const svg = dom.sideCompareSvg;
+        svg.innerHTML = '';
+        if (!rec) {
+          dom.sideCompareCaption.textContent = 'Sin toma seleccionada.';
+          return;
+        }
+
+        const groups = [
+          { label: 'Brazos', left: rec.armLeft, right: rec.armRight },
+          { label: 'Piernas', left: rec.legLeft, right: rec.legRight },
+        ];
+
+        const W = 480;
+        const H = 300;
+        const m = { top: 22, right: 20, bottom: 44, left: 44 };
+        const plotW = W - m.left - m.right;
+        const plotH = H - m.top - m.bottom;
+        const maxRaw = Math.max(...groups.flatMap((g) => [g.left, g.right]));
+        const maxVal = Math.ceil((maxRaw * 1.15) / 5) * 5 || 50;
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs = {}) => {
+          const n = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+          return n;
+        };
+
+        for (let t = 0; t <= 4; t += 1) {
+          const r = t / 4;
+          const y = m.top + plotH - r * plotH;
+          svg.appendChild(el('line', { x1: m.left, y1: y, x2: m.left + plotW, y2: y, stroke: '#1e293b', 'stroke-dasharray': t === 0 ? 'none' : '4,4' }));
+          const lbl = el('text', { x: m.left - 6, y: y + 4, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'end' });
+          lbl.textContent = fmt1(r * maxVal);
+          svg.appendChild(lbl);
+        }
+
+        const slotW = plotW / groups.length;
+        const barW = Math.min(44, slotW * 0.24);
+        const gap = 10;
+
+        groups.forEach((g, idx) => {
+          const cx = m.left + slotW * (idx + 0.5);
+          const hL = (g.left / maxVal) * plotH;
+          const hR = (g.right / maxVal) * plotH;
+          const xL = cx - gap / 2 - barW;
+          const xR = cx + gap / 2;
+          const yL = m.top + plotH - hL;
+          const yR = m.top + plotH - hR;
+
+          const bL = el('rect', { x: xL, y: yL, width: barW, height: Math.max(2, hL), rx: '5', fill: '#22d3ee', class: 'cursor-pointer' });
+          const bR = el('rect', { x: xR, y: yR, width: barW, height: Math.max(2, hR), rx: '5', fill: '#10b981', class: 'cursor-pointer' });
+
+          bL.addEventListener('mousemove', (e) => showTip(dom.sideCompareTip, e, `<p class="font-bold text-white">${escapeHtml(g.label)} · Izquierdo</p><p class="font-mono text-cyan-300 mt-0.5">${fmt1(g.left)} cm</p>`));
+          bL.addEventListener('mouseleave', () => hideTip(dom.sideCompareTip));
+          bR.addEventListener('mousemove', (e) => showTip(dom.sideCompareTip, e, `<p class="font-bold text-white">${escapeHtml(g.label)} · Derecho</p><p class="font-mono text-emerald-300 mt-0.5">${fmt1(g.right)} cm</p>`));
+          bR.addEventListener('mouseleave', () => hideTip(dom.sideCompareTip));
+
+          svg.appendChild(bL);
+          svg.appendChild(bR);
+
+          const vL = el('text', { x: xL + barW / 2, y: Math.max(m.top + 10, yL - 5), fill: '#e2e8f0', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'middle' });
+          vL.textContent = fmt1(g.left);
+          const vR = el('text', { x: xR + barW / 2, y: Math.max(m.top + 10, yR - 5), fill: '#e2e8f0', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'middle' });
+          vR.textContent = fmt1(g.right);
+          svg.appendChild(vL);
+          svg.appendChild(vR);
+
+          const xLbl = el('text', { x: cx, y: H - 14, fill: '#cbd5e1', 'font-size': '11', 'font-weight': '600', 'text-anchor': 'middle' });
+          xLbl.textContent = g.label;
+          svg.appendChild(xLbl);
+        });
+
+        dom.sideCompareCaption.textContent = `${formatDateEs(rec.date)} · Brazos dif: ${fmt1(Math.abs(rec.armRight - rec.armLeft))} cm · Piernas dif: ${fmt1(Math.abs(rec.legRight - rec.legLeft))} cm.`;
+      }
+
+      // Render written summary, KPI cards, charts, and history table
+      function renderReportPage() {
+        const list = sortedRecords();
+        if (!list.length) {
+          dom.reportDatePill.textContent = 'Sin registro aún';
+          dom.plainLanguageSummary.innerHTML = '<p class="text-slate-400">Aún no hay mediciones cargadas. Ve a <strong>Cargar Medidas (Privado)</strong> para ingresar el primer registro.</p>';
+          dom.summaryCardsGrid.innerHTML = '';
+          dom.sideCompareSelect.innerHTML = '<option value="">Sin fechas</option>';
+          dom.publicTableBody.innerHTML = '<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400">No hay mediciones registradas todavía.</td></tr>';
+          renderStartVsCurrentSvg([]);
+          renderTrendSvg([]);
+          renderSideCompareSvg(null);
+          return;
+        }
+
+        const first = list[0];
+        const last = list[list.length - 1];
+        const prev = list.length > 1 ? list[list.length - 2] : null;
+        const target = parseNum(state.person.targetWeight);
+        const heightCm = parseNum(state.person.height);
+
+        dom.reportDatePill.textContent = `Última toma: ${formatDateEs(last.date)}`;
+
+        const imc = Number.isFinite(heightCm) && heightCm > 0
+          ? (last.weight / ((heightCm / 100) * (heightCm / 100)))
+          : null;
+
+        const targetPart = Number.isFinite(target) && target > 0
+          ? ` Peso objetivo: <strong>${fmt1(target)} kg</strong> (diferencia actual: <strong>${fmtSigned(last.weight - target, 'kg')}</strong>).`
+          : '';
+
+        dom.plainLanguageSummary.innerHTML = `
+          <p>
+            <strong>${escapeHtml(state.person.name || 'Perfil actual')}</strong>: peso actual de <strong>${fmt1(last.weight)} kg</strong>${imc ? ` (IMC <strong>${fmt1(imc)}</strong>)` : ''}, cambio acumulado desde el inicio (${fmt1(first.weight)} kg) de <strong>${fmtSigned(last.weight - first.weight, 'kg')}</strong>.${targetPart}
+          </p>
+          <p>
+            Cintura: <strong>${fmt1(last.waist)} cm</strong> · Cadera: <strong>${fmt1(last.hip)} cm</strong> · Brazo izquierdo: <strong>${fmt1(last.armLeft)} cm</strong> · Brazo derecho: <strong>${fmt1(last.armRight)} cm</strong> · Pierna izquierda: <strong>${fmt1(last.legLeft)} cm</strong> · Pierna derecha: <strong>${fmt1(last.legRight)} cm</strong>.
+          </p>
+          ${last.notes ? `<p class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3.5 py-2"><strong>Observación:</strong> ${escapeHtml(last.notes)}</p>` : ''}
+        `;
+
+        dom.summaryCardsGrid.innerHTML = `
+          <div class="glass-panel rounded-2xl p-4 space-y-1">
+            <p class="text-xs font-semibold text-slate-400">Peso Actual</p>
+            <p class="text-2xl font-extrabold text-white tabular-nums">${fmt1(last.weight)} <span class="text-sm font-normal text-slate-400">kg</span></p>
+            <p class="text-xs text-emerald-300 tabular-nums">${prev ? `vs. anterior: ${fmtSigned(last.weight - prev.weight, 'kg')}` : `Inicio: ${fmt1(first.weight)} kg`}</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-4 space-y-1">
+            <p class="text-xs font-semibold text-slate-400">Cintura / Cadera</p>
+            <p class="text-xl font-extrabold text-white tabular-nums">${fmt1(last.waist)} / ${fmt1(last.hip)} <span class="text-xs font-normal text-slate-400">cm</span></p>
+            <p class="text-xs text-slate-400 tabular-nums">${prev ? `Cintura: ${fmtSigned(last.waist - prev.waist, 'cm')} · Cadera: ${fmtSigned(last.hip - prev.hip, 'cm')}` : 'Medida central'}</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-4 space-y-1">
+            <p class="text-xs font-semibold text-slate-400">Brazos (Izq / Der)</p>
+            <p class="text-xl font-extrabold text-white tabular-nums">${fmt1(last.armLeft)} / ${fmt1(last.armRight)} <span class="text-xs font-normal text-slate-400">cm</span></p>
+            <p class="text-xs text-cyan-300 tabular-nums">Dif: ${fmt1(Math.abs(last.armRight - last.armLeft))} cm</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-4 space-y-1">
+            <p class="text-xs font-semibold text-slate-400">Piernas (Izq / Der)</p>
+            <p class="text-xl font-extrabold text-white tabular-nums">${fmt1(last.legLeft)} / ${fmt1(last.legRight)} <span class="text-xs font-normal text-slate-400">cm</span></p>
+            <p class="text-xs text-violet-300 tabular-nums">Dif: ${fmt1(Math.abs(last.legRight - last.legLeft))} cm</p>
+          </div>
+        `;
+
+        const prevSel = state.selectedSideRecordId;
+        dom.sideCompareSelect.innerHTML = [...list]
+          .reverse()
+          .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(formatDateEs(r.date))} (${fmt1(r.weight)} kg)</option>`)
+          .join('');
+        const chosenId = list.some((r) => r.id === prevSel) ? prevSel : last.id;
+        state.selectedSideRecordId = chosenId;
+        dom.sideCompareSelect.value = chosenId;
+
+        renderStartVsCurrentSvg(list);
+        renderTrendSvg(list);
+        renderSideCompareSvg(list.find((r) => r.id === chosenId) || last);
+
+        dom.publicTableBody.innerHTML = [...list]
+          .reverse()
+          .map((r) => `
+            <tr class="hover:bg-slate-900/60 transition">
+              <td class="py-3 px-3 font-medium text-white whitespace-nowrap">${escapeHtml(formatDateEs(r.date))}</td>
+              <td class="py-3 px-3 text-emerald-300 font-semibold whitespace-nowrap">${fmt1(r.weight)} kg</td>
+              <td class="py-3 px-3 whitespace-nowrap">${fmt1(r.waist)} cm</td>
+              <td class="py-3 px-3 whitespace-nowrap">${fmt1(r.hip)} cm</td>
+              <td class="py-3 px-3 whitespace-nowrap">${fmt1(r.armLeft)} / ${fmt1(r.armRight)} cm</td>
+              <td class="py-3 px-3 whitespace-nowrap">${fmt1(r.legLeft)} / ${fmt1(r.legRight)} cm</td>
+              <td class="py-3 px-3 text-slate-400 max-w-[240px]">${r.notes ? escapeHtml(r.notes) : '<span class="text-slate-600">—</span>'}</td>
+            </tr>`)
+          .join('');
+      }
+
+      // Render private editor workspace and record actions
+      function renderEditor() {
+        dom.lockedBanner.classList.toggle('hidden', state.isUnlocked);
+        dom.editorWorkspace.classList.toggle('hidden', !state.isUnlocked);
+        if (!state.isUnlocked) return;
+
+        dom.personName.value = state.person.name;
+        dom.personAge.value = state.person.age;
+        dom.personHeight.value = state.person.height;
+        dom.personTargetWeight.value = state.person.targetWeight;
+        dom.newAdminPin.value = '';
+
+        const list = [...sortedRecords()].reverse();
+        if (!list.length) {
+          dom.adminRecordsList.innerHTML = '<p class="text-xs text-slate-400">Aún no hay registros guardados.</p>';
+          return;
+        }
+
+        dom.adminRecordsList.innerHTML = list
+          .map((r) => `
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-2.5 text-xs">
+              <div class="space-y-0.5 tabular-nums">
+                <p class="font-semibold text-white">${escapeHtml(formatDateEs(r.date))} · <span class="text-emerald-300">${fmt1(r.weight)} kg</span></p>
+                <p class="text-slate-400">
+                  Cintura ${fmt1(r.waist)} · Cadera ${fmt1(r.hip)} ·
+                  Brazos ${fmt1(r.armLeft)}/${fmt1(r.armRight)} ·
+                  Piernas ${fmt1(r.legLeft)}/${fmt1(r.legRight)} cm
+                </p>
+              </div>
+              <div class="flex items-center gap-2 self-end sm:self-center">
+                <button type="button" data-edit="${escapeHtml(r.id)}" class="btn-secondary px-2.5 py-1 rounded-lg">Editar</button>
+                <button type="button" data-del="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">Borrar</button>
+              </div>
+            </div>`)
+          .join('');
+
+        dom.adminRecordsList.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => startEditMeasure(b.getAttribute('data-edit'))));
+        dom.adminRecordsList.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => deleteMeasure(b.getAttribute('data-del'))));
+      }
+
+      function renderAll() {
+        renderChrome();
+        if (state.activePage === 'report') renderReportPage();
+        else renderEditor();
+      }
+
+      // Wire up UI event listeners
+      dom.toastClose.addEventListener('click', () => dom.toastBanner.classList.add('hidden'));
+      dom.tabReportBtn.addEventListener('click', () => setPage('report'));
+      dom.tabEditorBtn.addEventListener('click', () => {
+        setPage('editor');
+        if (!state.isUnlocked) openAuthModal();
+      });
+
+      dom.syncNowBtn.addEventListener('click', () => {
+        if (!state.cloudUrl) {
+          showToast('info', 'Sin URL en la nube', 'Configura tu endpoint en "Enlace / Respaldo" para sincronizar en línea.');
+          return;
+        }
+        pullFromCloud(true);
+      });
+
+      dom.authActionBtn.addEventListener('click', () => {
+        if (state.isUnlocked) {
+          state.isUnlocked = false;
+          resetMeasureForm();
+          showToast('info', 'Carga bloqueada', 'Se cerró el modo de edición.');
+          renderAll();
+        } else {
+          openAuthModal();
+        }
+      });
+
+      dom.unlockFromBannerBtn.addEventListener('click', openAuthModal);
+      dom.lockEditorBtn.addEventListener('click', () => {
+        state.isUnlocked = false;
+        resetMeasureForm();
+        renderAll();
+      });
+
+      dom.closeAuthModalBtn.addEventListener('click', closeAuthModal);
+      dom.cancelAuthBtn.addEventListener('click', closeAuthModal);
+      dom.authModal.addEventListener('click', (e) => { if (e.target === dom.authModal) closeAuthModal(); });
+
+      dom.authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (dom.authPinInput.value.trim() === state.pin) {
+          state.isUnlocked = true;
+          closeAuthModal();
+          setPage('editor');
+          showToast('success', 'Acceso concedido', 'Ya puedes llenar los datos y mediciones.');
+        } else {
+          showToast('error', 'Clave incorrecta', 'Verifica la clave e inténtalo de nuevo.');
+        }
+      });
+
+      dom.openShareBtn.addEventListener('click', () => {
+        const payload = { person: state.person, records: sortedRecords() };
+        dom.cloudEndpointInput.value = state.cloudUrl;
+        dom.shareUrlInput.value = `${window.location.origin}${window.location.pathname}#data=${encodeB64Url(payload)}`;
+        dom.shareJsonArea.value = JSON.stringify(payload, null, 2);
+        dom.shareModal.classList.remove('hidden');
+        dom.shareModal.classList.add('flex');
+      });
+
+      dom.closeShareModalBtn.addEventListener('click', () => {
+        dom.shareModal.classList.add('hidden');
+        dom.shareModal.classList.remove('flex');
+      });
+
+      dom.shareModal.addEventListener('click', (e) => {
+        if (e.target === dom.shareModal) {
+          dom.shareModal.classList.add('hidden');
+          dom.shareModal.classList.remove('flex');
+        }
+      });
+
+      dom.saveCloudEndpointBtn.addEventListener('click', async () => {
+        const nextUrl = dom.cloudEndpointInput.value.trim();
+        if (nextUrl && !/^https?:\/\//i.test(nextUrl)) {
+          showToast('error', 'URL inválida', 'La dirección del endpoint debe empezar con http:// o https://.');
+          return;
+        }
+        saveCloudUrl(nextUrl);
+        if (!nextUrl) {
+          setSyncStatus('local', 'Modo local / sin URL en la nube');
+          showToast('info', 'URL removida', 'La aplicación volvió a modo local.');
+          return;
+        }
+        const pulled = await pullFromCloud(false);
+        if (!pulled) {
+          await pushToCloud(true);
+        } else {
+          showToast('success', 'Nube conectada', 'Sincronización activa con el endpoint.');
+        }
+      });
+
+      dom.clearCloudEndpointBtn.addEventListener('click', () => {
+        dom.cloudEndpointInput.value = '';
+        saveCloudUrl('');
+        setSyncStatus('local', 'Modo local / sin URL en la nube');
+        showToast('info', 'Modo local', 'Se quitó la URL de la nube.');
+      });
+
+      const copyVal = async (val, msg) => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(val);
+            showToast('success', 'Copiado', msg);
+            return;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = val;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('success', 'Copiado', msg);
+        } catch (_) {
+          showToast('info', 'Copia manual', 'Selecciona y copia el texto.');
+        }
+      };
+
+      dom.copyShareUrlBtn.addEventListener('click', () => copyVal(dom.shareUrlInput.value, 'Enlace copiado.'));
+      dom.copyShareJsonBtn.addEventListener('click', () => copyVal(dom.shareJsonArea.value, 'JSON copiado.'));
+
+      dom.importShareJsonBtn.addEventListener('click', async () => {
+        if (!state.isUnlocked) {
+          openAuthModal();
+          return;
+        }
+        try {
+          const parsed = JSON.parse(dom.shareJsonArea.value);
+          if (parsed.person && typeof parsed.person === 'object') {
+            state.person = sanitizePerson(parsed.person);
+          }
+          if (Array.isArray(parsed.records)) {
+            state.records = parsed.records.map(sanitizeRecord).filter(Boolean);
+          }
+          dom.shareModal.classList.add('hidden');
+          dom.shareModal.classList.remove('flex');
+          await persistChanges(true, Boolean(state.cloudUrl));
+        } catch (_) {
+          showToast('error', 'JSON inválido', 'Revisa el formato del JSON.');
+        }
+      });
+
+      dom.personForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.isUnlocked) return;
+        state.person = {
+          name: dom.personName.value.trim(),
+          age: dom.personAge.value.trim(),
+          height: dom.personHeight.value.trim(),
+          targetWeight: dom.personTargetWeight.value.trim(),
+        };
+        const nextPin = dom.newAdminPin.value.trim();
+        if (nextPin) {
+          state.pin = nextPin;
+          dom.newAdminPin.value = '';
+        }
+        await persistChanges(true, Boolean(state.cloudUrl));
+      });
+
+      dom.downloadHtmlBtn.addEventListener('click', downloadUpdatedHtml);
+
+      dom.clearAllBtn.addEventListener('click', async () => {
+        if (!state.isUnlocked) return;
+        state.records = [];
+        state.selectedSideRecordId = null;
+        resetMeasureForm();
+        await persistChanges(true, Boolean(state.cloudUrl));
+      });
+
+      dom.cancelEditMeasureBtn.addEventListener('click', resetMeasureForm);
+
+      dom.measureForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.isUnlocked) return;
+
+        const rec = sanitizeRecord({
+          id: dom.editMeasureId.value || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          date: dom.mDate.value,
+          weight: dom.mWeight.value,
+          waist: dom.mWaist.value,
+          hip: dom.mHip.value,
+          armLeft: dom.mArmLeft.value,
+          armRight: dom.mArmRight.value,
+          legLeft: dom.mLegLeft.value,
+          legRight: dom.mLegRight.value,
+          notes: dom.mNotes.value,
+        });
+
+        if (!rec) {
+          showToast('error', 'Datos incompletos o inválidos', 'Ingresa números mayores que cero en peso, cintura, cadera, brazos y piernas.');
+          return;
+        }
+
+        const idx = state.records.findIndex((r) => r.id === rec.id);
+        if (idx >= 0) state.records[idx] = rec;
+        else state.records.push(rec);
+
+        state.selectedSideRecordId = rec.id;
+        resetMeasureForm();
+        await persistChanges(true, Boolean(state.cloudUrl));
+      });
+
+      dom.reportTrendMetric.addEventListener('change', (e) => {
+        state.trendMetric = e.target.value;
+        renderTrendSvg(sortedRecords());
+      });
+
+      dom.sideCompareSelect.addEventListener('change', (e) => {
+        state.selectedSideRecordId = e.target.value;
+        const rec = state.records.find((r) => r.id === state.selectedSideRecordId) || null;
+        renderSideCompareSvg(rec);
+      });
+
+      // Initialize app state, render immediately, and sync with cloud if configured
+      loadInitialData();
+      resetMeasureForm();
+      renderAll();
+      if (state.cloudUrl) {
+        pullFromCloud(false);
+      }
+      startCloudPolling();
+    })();
+  </script>
+</body>
+</html>
