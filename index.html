@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AntropoLab — Carga Privada y Vista Pública de Lectura</title>
+  <title>AntropoLab — Control de Peso y Medidas Corporales</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,8 +29,8 @@
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .glass-panel {
-      background: linear-gradient(180deg, rgba(18, 29, 48, 0.94) 0%, rgba(13, 21, 34, 0.98) 100%);
-      border: 1px solid rgba(51, 78, 122, 0.38);
+      background: linear-gradient(180deg, rgba(18, 29, 48, 0.95) 0%, rgba(12, 20, 33, 0.99) 100%);
+      border: 1px solid rgba(51, 78, 122, 0.4);
       box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
     }
     .input-field {
@@ -80,24 +80,20 @@
       </div>
     </div>
 
-    <!-- Modal de Acceso del Administrador / Evaluador -->
+    <!-- Modal de Acceso -->
     <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div class="glass-panel max-w-md w-full rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
             <h3 class="text-base font-bold text-white">Acceso de Carga y Edición</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Solo quien tenga la clave puede ingresar o modificar medidas.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Ingresa la clave autorizada para habilitar los formularios.</p>
           </div>
           <button id="closeAuthModalBtn" type="button" class="btn-secondary px-2.5 py-1 rounded-lg text-xs">✕</button>
         </div>
         <form id="authForm" class="space-y-3">
           <div>
             <label for="authPinInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Clave de acceso</label>
-            <input id="authPinInput" type="password" required class="input-field" placeholder="Ingresa tu clave de acceso" />
-          </div>
-          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-[11px] text-slate-400 space-y-1">
-            <p>Usa tu clave de acceso configurada para desbloquear la carga de medidas.</p>
-            <p>Puedes cambiarla más abajo una vez que inicies sesión.</p>
+            <input id="authPinInput" type="password" required autocomplete="current-password" class="input-field" placeholder="Escribe la clave" />
           </div>
           <div class="flex justify-end gap-2 pt-1">
             <button id="cancelAuthBtn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs">Cancelar</button>
@@ -107,35 +103,27 @@
       </div>
     </div>
 
-    <!-- Modal de Respaldo / Enlace de Lectura -->
+    <!-- Modal de Enlace / Respaldo JSON -->
     <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div class="glass-panel max-w-2xl w-full rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
-            <h3 class="text-base font-bold text-white">Enlace de Lectura Compartida y Respaldo JSON</h3>
-            <p class="text-xs text-slate-400 mt-0.5">
-              Comparte este enlace para abrir directamente la vista de lectura con gráficas y resumen claro.
-            </p>
+            <h3 class="text-base font-bold text-white">Enlace de Lectura y Respaldo JSON</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Comparte el enlace de solo lectura o respalda/importa en JSON.</p>
           </div>
           <button id="closeShareModalBtn" type="button" class="btn-secondary px-2.5 py-1 rounded-lg text-xs">✕</button>
         </div>
-
         <div class="space-y-1.5">
-          <label class="block text-xs font-semibold text-cyan-300">Enlace directo a la página de visualización (solo lectura)</label>
+          <label class="block text-xs font-semibold text-cyan-300">Enlace de visualización (solo lectura)</label>
           <div class="flex gap-2">
             <input id="shareUrlInput" type="text" readonly class="input-field font-mono text-xs" />
             <button id="copyShareUrlBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">Copiar enlace</button>
           </div>
-          <p class="text-[11px] text-slate-400">
-            Nota: el enlace codifica los datos actuales en la URL para que quien lo abra vea la información y las gráficas sin poder editar; si los datos son muy extensos, usa el JSON de respaldo abajo.
-          </p>
         </div>
-
         <div class="space-y-1.5">
-          <label class="block text-xs font-semibold text-slate-300">Respaldo JSON (para guardar o cargar en otro equipo)</label>
+          <label class="block text-xs font-semibold text-slate-300">Respaldo JSON</label>
           <textarea id="shareJsonArea" rows="6" class="input-field font-mono text-xs"></textarea>
         </div>
-
         <div class="flex flex-wrap justify-between gap-2">
           <button id="copyShareJsonBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs">Copiar JSON</button>
           <button id="importShareJsonBtn" type="button" class="btn-primary px-4 py-2 rounded-xl text-xs">Cargar JSON pegado</button>
@@ -143,62 +131,55 @@
       </div>
     </div>
 
-    <!-- Encabezado principal -->
+    <!-- Encabezado -->
     <header class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
             <span id="roleBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
-              👁️ Modo Vista de Lectura (Solo visualización)
+              Vista de Lectura
             </span>
-            <span class="text-xs text-slate-400">Brazos (Izq / Der) · Piernas (Izq / Der) · Muslos (Izq / Der)</span>
+            <span class="text-xs text-slate-400">Peso · Cintura · Cadera · Brazos (Izq / Der) · Piernas (Izq / Der)</span>
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            AntropoLab <span class="text-emerald-400">Clínico &amp; Deportivo</span>
+            AntropoLab <span class="text-emerald-400">Control de Peso y Medidas Corporales</span>
           </h1>
-          <p class="text-xs sm:text-sm text-slate-400">
-            Carga privada de medidas corporales y página dedicada de lectura clara con gráficas comparativas y resumen en lenguaje sencillo.
-          </p>
         </div>
 
-        <!-- Navegación entre páginas internas (Carga vs Página de Visualización) -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-xl bg-slate-900/95 border border-slate-700/80 p-1">
             <button id="tabReportBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition">
-              📈 Página de Datos y Gráficas
+              Datos y Gráficas
             </button>
             <button id="tabEditorBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
-              🔒 Cargar Medidas (Privado)
+              Cargar Medidas (Privado)
             </button>
           </div>
-
           <button id="authActionBtn" type="button" class="btn-primary px-3.5 py-2 rounded-xl text-xs sm:text-sm">
-            🔑 Entrar a cargar datos
+            Entrar a cargar datos
           </button>
-
           <button id="openShareBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs sm:text-sm">
-            🔗 Enlace / Respaldo
+            Enlace / Respaldo
           </button>
         </div>
       </div>
 
-      <!-- Barra de resumen rápido de la persona -->
       <div class="pt-3 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
         <div class="flex flex-wrap items-center gap-2">
           <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70">
-            Persona: <strong id="hdrPersonName" class="text-white">Sin nombre</strong>
+            Perfil: <strong id="hdrPersonName" class="text-white">Sin registrar</strong>
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70">
             Edad: <strong id="hdrAge" class="text-white tabular-nums">--</strong> años
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70">
-            Altura: <strong id="hdrHeight" class="text-white tabular-nums">--</strong> cm
+            Estatura: <strong id="hdrHeight" class="text-white tabular-nums">--</strong> cm
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70">
             Peso objetivo: <strong id="hdrTargetWeight" class="text-emerald-300 tabular-nums">--</strong> kg
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70">
-            Mediciones: <strong id="hdrCount" class="text-emerald-300 tabular-nums">0</strong>
+            Registros: <strong id="hdrCount" class="text-emerald-300 tabular-nums">0</strong>
           </span>
         </div>
         <div class="text-slate-400">
@@ -208,97 +189,103 @@
     </header>
 
     <!-- ===================================================================== -->
-    <!-- PÁGINA 1: PÁGINA NUEVA DE VISUALIZACIÓN CON GRÁFICAS Y TEXTO CLARO   -->
+    <!-- PÁGINA 1: VISUALIZACIÓN, RESUMEN ESCRITO, GRÁFICAS Y TABLA           -->
     <!-- ===================================================================== -->
     <main id="reportPage" class="space-y-6">
-
-      <!-- Lectura escrita entendible en lenguaje claro -->
       <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="text-lg sm:text-xl font-bold text-white">Resumen Escrito Entendible del Estado Actual</h2>
-            <p class="text-xs text-slate-400">Explicación clara de peso, cintura, cadera, glúteo, brazos, muslos y piernas (izquierda y derecha).</p>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Resumen Escrito del Estado Actual</h2>
+            <p class="text-xs text-slate-400">Lectura clara de peso, cintura, cadera, brazos (izq/der) y piernas (izq/der).</p>
           </div>
           <span id="reportDatePill" class="text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 self-start sm:self-auto">
             Sin registro aún
           </span>
         </div>
-
         <div id="plainLanguageSummary" class="space-y-3 text-sm text-slate-200 leading-relaxed">
-          <p class="text-slate-400">
-            Aún no hay mediciones cargadas. Cuando ingreses o cargues un registro, aquí aparecerá un resumen claro y fácil de entender con todos los valores y cambios.
-          </p>
+          <p class="text-slate-400">Aún no hay mediciones cargadas. Ve a <strong>Cargar Medidas (Privado)</strong> para ingresar el primer registro.</p>
         </div>
       </section>
 
-      <!-- Tarjetas de métricas clave + simetría Izq vs Der -->
       <section id="summaryCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></section>
 
-      <!-- Gráficas de Evolución y Comparación Izquierda vs Derecha -->
       <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <!-- Gráfica 1: Evolución en el tiempo -->
-        <div class="xl:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <!-- Gráfica 1: Cómo Inició vs. Cómo Va -->
+        <div class="xl:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-white">Cómo Inició vs. Cómo Va</h3>
+            <p class="text-xs text-slate-400">Comparación entre primera toma y última toma registrada.</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs">
+            <span class="flex items-center gap-1.5 text-slate-300 font-semibold">
+              <span class="w-3 h-3 rounded-sm bg-slate-500"></span> Inicio
+            </span>
+            <span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
+              <span class="w-3 h-3 rounded-sm bg-emerald-400"></span> Actual
+            </span>
+          </div>
+          <div class="relative rounded-xl bg-slate-950/90 border border-slate-800 p-3">
+            <svg id="startVsCurrentSvg" viewBox="0 0 480 300" class="w-full h-[260px] select-none touch-manipulation"></svg>
+            <div id="startVsCurrentTip" class="hidden pointer-events-none fixed sm:absolute z-30 rounded-xl bg-slate-900/95 border border-emerald-500/40 px-3 py-2 text-xs shadow-xl max-w-[230px]"></div>
+          </div>
+          <p id="startVsCurrentCaption" class="text-xs text-slate-400">Se requiere al menos 1 registro.</p>
+        </div>
+
+        <!-- Gráfica 2: Evolución en el Tiempo -->
+        <div class="xl:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-lg font-bold text-white">Gráfica de Evolución en el Tiempo</h3>
-              <p class="text-xs text-slate-400">Pasa el cursor o toca un punto para ver la fecha y el valor exacto.</p>
+              <h3 class="text-lg font-bold text-white">Evolución en el Tiempo</h3>
+              <p class="text-xs text-slate-400">Toca o pasa el cursor por cada fecha registrada.</p>
             </div>
-            <select id="reportTrendMetric" class="input-field py-1.5 px-3 text-xs w-auto">
-              <option value="weight">Peso corporal (kg)</option>
+            <select id="reportTrendMetric" class="input-field py-1.5 px-2.5 text-xs w-auto">
+              <option value="weight">Peso (kg)</option>
               <option value="waist">Cintura (cm)</option>
               <option value="hip">Cadera (cm)</option>
-              <option value="glute">Glúteo (cm)</option>
-              <option value="armAvg">Brazo promedio (cm)</option>
               <option value="armLeft">Brazo izquierdo (cm)</option>
               <option value="armRight">Brazo derecho (cm)</option>
-              <option value="thighAvg">Muslos promedio (cm)</option>
-              <option value="thighLeft">Muslo izquierdo (cm)</option>
-              <option value="thighRight">Muslo derecho (cm)</option>
-              <option value="legAvg">Piernas promedio (cm)</option>
               <option value="legLeft">Pierna izquierda (cm)</option>
               <option value="legRight">Pierna derecha (cm)</option>
             </select>
           </div>
-
           <div class="relative rounded-xl bg-slate-950/90 border border-slate-800 p-3">
-            <svg id="reportTrendSvg" viewBox="0 0 680 300" class="w-full h-[265px] select-none touch-manipulation"></svg>
+            <svg id="reportTrendSvg" viewBox="0 0 480 300" class="w-full h-[260px] select-none touch-manipulation"></svg>
             <div id="reportTrendTip" class="hidden pointer-events-none fixed sm:absolute z-30 rounded-xl bg-slate-900/95 border border-emerald-500/40 px-3 py-2 text-xs shadow-xl max-w-[230px]"></div>
           </div>
           <p id="reportTrendCaption" class="text-xs text-slate-400">Sin datos para graficar.</p>
         </div>
 
-        <!-- Gráfica 2: Comparación Izquierda vs Derecha (Brazos, Muslos, Piernas) -->
-        <div class="xl:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <!-- Gráfica 3: Izquierda vs. Derecha -->
+        <div class="xl:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-lg font-bold text-white">Comparación Izquierdo vs. Derecho</h3>
-              <p class="text-xs text-slate-400">Brazos, muslos y piernas lado izquierdo frente a lado derecho en la medición seleccionada.</p>
+              <h3 class="text-lg font-bold text-white">Izquierda vs. Derecha</h3>
+              <p class="text-xs text-slate-400">Brazos y piernas en la fecha seleccionada.</p>
             </div>
-            <select id="sideCompareSelect" class="input-field py-1.5 px-3 text-xs w-auto"></select>
+            <select id="sideCompareSelect" class="input-field py-1.5 px-2.5 text-xs w-auto">
+              <option value="">Sin fechas</option>
+            </select>
           </div>
-
           <div class="flex items-center gap-4 text-xs">
             <span class="flex items-center gap-1.5 text-cyan-300 font-semibold">
-              <span class="w-3 h-3 rounded-sm bg-cyan-400"></span> Lado Izquierdo
+              <span class="w-3 h-3 rounded-sm bg-cyan-400"></span> Izquierdo / Izq
             </span>
             <span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
-              <span class="w-3 h-3 rounded-sm bg-emerald-400"></span> Lado Derecho
+              <span class="w-3 h-3 rounded-sm bg-emerald-400"></span> Derecho / Der
             </span>
           </div>
-
           <div class="relative rounded-xl bg-slate-950/90 border border-slate-800 p-3">
-            <svg id="sideCompareSvg" viewBox="0 0 680 300" class="w-full h-[265px] select-none touch-manipulation"></svg>
+            <svg id="sideCompareSvg" viewBox="0 0 480 300" class="w-full h-[260px] select-none touch-manipulation"></svg>
             <div id="sideCompareTip" class="hidden pointer-events-none fixed sm:absolute z-30 rounded-xl bg-slate-900/95 border border-cyan-500/40 px-3 py-2 text-xs shadow-xl max-w-[230px]"></div>
           </div>
-          <p id="sideCompareCaption" class="text-xs text-slate-400">Registra o selecciona una toma para comparar ambos lados.</p>
+          <p id="sideCompareCaption" class="text-xs text-slate-400">Selecciona una toma para comparar lados.</p>
         </div>
       </section>
 
-      <!-- Tabla legible de todas las medidas -->
       <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
         <div>
-          <h3 class="text-lg font-bold text-white">Detalle Completo de Medidas</h3>
-          <p class="text-xs text-slate-400">Todos los valores registrados en un formato claro y fácil de consultar.</p>
+          <h3 class="text-lg font-bold text-white">Historial Detallado de Mediciones</h3>
+          <p class="text-xs text-slate-400">Registro cronológico con fecha, peso, cintura, cadera, brazos y piernas.</p>
         </div>
         <div class="overflow-x-auto rounded-xl border border-slate-800">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -308,9 +295,7 @@
                 <th class="py-3 px-3 font-semibold">Peso</th>
                 <th class="py-3 px-3 font-semibold">Cintura</th>
                 <th class="py-3 px-3 font-semibold">Cadera</th>
-                <th class="py-3 px-3 font-semibold">Glúteo</th>
                 <th class="py-3 px-3 font-semibold">Brazo Izq / Der</th>
-                <th class="py-3 px-3 font-semibold">Muslo Izq / Der</th>
                 <th class="py-3 px-3 font-semibold">Pierna Izq / Der</th>
                 <th class="py-3 px-3 font-semibold">Observación</th>
               </tr>
@@ -322,82 +307,77 @@
     </main>
 
     <!-- ===================================================================== -->
-    <!-- PÁGINA 2: CARGA PRIVADA DE MEDIDAS (SOLO CON ACCESO AUTORIZADO)     -->
+    <!-- PÁGINA 2: CARGA PRIVADA DE MEDIDAS (FORMULARIOS COMPLETOS Y CLAROS)  -->
     <!-- ===================================================================== -->
     <section id="editorPage" class="hidden space-y-6">
-      <!-- Aviso si aún no se ha desbloqueado la carga -->
       <div id="lockedBanner" class="glass-panel rounded-2xl p-6 text-center space-y-3">
         <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-300 flex items-center justify-center text-xl">🔒</div>
-        <h2 class="text-lg font-bold text-white">Sección de Carga Restringida</h2>
+        <h2 class="text-lg font-bold text-white">Carga Privada Bloqueada</h2>
         <p class="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto">
-          Solo tú puedes ingresar o modificar la información de la persona. Quienes abran la página de lectura verán los datos y gráficas sin poder editarlos.
+          Ingresa la clave de acceso para mostrar los formularios y guardar o editar medidas.
         </p>
         <button id="unlockFromBannerBtn" type="button" class="btn-primary px-5 py-2.5 rounded-xl text-sm">
-          🔑 Ingresar clave para cargar medidas
+          Ingresar clave para cargar medidas
         </button>
       </div>
 
-      <!-- Panel activo cuando está desbloqueado -->
       <div id="editorWorkspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Datos de la persona + seguridad de clave (4 cols) -->
+        <!-- Perfil (4 cols) -->
         <div class="lg:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
           <div class="flex items-center justify-between border-b border-slate-800 pb-3">
             <div>
-              <h2 class="text-lg font-bold text-white">Datos de la Persona</h2>
-              <p class="text-xs text-slate-400">Nombre, edad, altura y clave de carga.</p>
+              <h2 class="text-lg font-bold text-white">Datos del Perfil</h2>
+              <p class="text-xs text-slate-400">Nombre, edad, estatura y peso objetivo.</p>
             </div>
             <button id="lockEditorBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-xl text-xs">
-              🔒 Bloquear
+              Bloquear
             </button>
           </div>
 
           <form id="personForm" class="space-y-4">
             <div>
-              <label for="personName" class="block text-xs font-semibold text-slate-300 mb-1.5">Nombre o identificador de la persona</label>
-              <input id="personName" type="text" required class="input-field" placeholder="Ej. Mariana Pérez" />
+              <label for="personName" class="block text-xs font-semibold text-slate-300 mb-1.5">Nombre o identificador</label>
+              <input id="personName" type="text" class="input-field" placeholder="Ej. Cliente 01" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label for="personAge" class="block text-xs font-semibold text-slate-300 mb-1.5">Edad (años)</label>
-                <input id="personAge" type="number" min="5" max="120" step="1" required class="input-field tabular-nums" placeholder="Ej. 28" />
+                <input id="personAge" type="text" inputmode="numeric" class="input-field tabular-nums" placeholder="Ej. 42" />
               </div>
               <div>
-                <label for="personHeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Altura (cm)</label>
-                <input id="personHeight" type="number" min="80" max="250" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 168.0" />
+                <label for="personHeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Estatura (cm)</label>
+                <input id="personHeight" type="text" inputmode="decimal" class="input-field tabular-nums" placeholder="Ej. 154" />
               </div>
               <div>
                 <label for="personTargetWeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso objetivo (kg)</label>
-                <input id="personTargetWeight" type="number" min="20" max="350" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 62.0" />
+                <input id="personTargetWeight" type="text" inputmode="decimal" class="input-field tabular-nums" placeholder="Ej. 62" />
               </div>
             </div>
 
             <div>
-              <label for="newAdminPin" class="block text-xs font-semibold text-slate-300 mb-1.5">Nueva clave de acceso (opcional)</label>
-              <input id="newAdminPin" type="text" maxlength="30" class="input-field font-mono text-xs" placeholder="Dejar igual para mantener clave actual" />
+              <label for="newAdminPin" class="block text-xs font-semibold text-slate-300 mb-1.5">Cambiar clave de acceso (opcional)</label>
+              <input id="newAdminPin" type="password" autocomplete="new-password" class="input-field font-mono text-xs" placeholder="Déjalo vacío para mantener actual" />
             </div>
 
             <button type="submit" class="w-full btn-primary py-2.5 px-4 rounded-xl text-sm">
-              💾 Guardar datos de la persona
+              Guardar perfil
             </button>
           </form>
 
-          <div class="pt-3 border-t border-slate-800 flex flex-wrap gap-2">
-            <button id="loadDemoBtn" type="button" class="btn-secondary px-3 py-2 rounded-xl text-xs flex-1">
-              🧪 Añadir ejemplo
-            </button>
-            <button id="clearAllBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">
-              🗑️ Borrar todo
+          <div class="pt-3 border-t border-slate-800">
+            <button id="clearAllBtn" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">
+              Borrar todos los registros
             </button>
           </div>
         </div>
 
-        <!-- Formulario completo de carga de medidas (8 cols) -->
+        <!-- Formulario de Medición (8 cols) -->
         <div class="lg:col-span-8 glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
           <div class="flex items-center justify-between border-b border-slate-800 pb-3">
             <div>
-              <h2 id="measureFormTitle" class="text-lg font-bold text-white">Nueva Medición de la Persona</h2>
-              <p class="text-xs text-slate-400">Registra peso, cintura, cadera, glúteo y medidas separadas de brazo, muslo y pierna (izq y der).</p>
+              <h2 id="measureFormTitle" class="text-lg font-bold text-white">Nueva Medición</h2>
+              <p class="text-xs text-slate-400">Completa fecha, peso, cintura, cadera, brazos (izq/der) y piernas (izq/der).</p>
             </div>
             <button id="cancelEditMeasureBtn" type="button" class="hidden btn-secondary px-3 py-1.5 rounded-xl text-xs">
               Cancelar edición
@@ -407,104 +387,63 @@
           <form id="measureForm" class="space-y-5">
             <input type="hidden" id="editMeasureId" value="" />
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label for="mDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Fecha de toma</label>
+                <label for="mDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Fecha *</label>
                 <input id="mDate" type="date" required class="input-field tabular-nums" />
               </div>
               <div>
-                <label for="mWeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso (kg)</label>
-                <input id="mWeight" type="number" min="20" max="350" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 65.4" />
+                <label for="mWeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso (kg) *</label>
+                <input id="mWeight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 67.7" />
+              </div>
+              <div>
+                <label for="mWaist" class="block text-xs font-semibold text-slate-300 mb-1.5">Cintura (cm) *</label>
+                <input id="mWaist" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 78.0" />
               </div>
             </div>
 
-            <!-- Tronco / Perímetros centrales -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label for="mWaist" class="block text-xs font-semibold text-slate-300 mb-1.5">Cintura (cm)</label>
-                <input id="mWaist" type="number" min="35" max="200" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 74.0" />
+                <label for="mHip" class="block text-xs font-semibold text-slate-300 mb-1.5">Cadera (cm) *</label>
+                <input id="mHip" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 99.0" />
               </div>
               <div>
-                <label for="mHip" class="block text-xs font-semibold text-slate-300 mb-1.5">Cadera (cm)</label>
-                <input id="mHip" type="number" min="40" max="210" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 96.0" />
+                <label for="mArmLeft" class="block text-xs font-semibold text-slate-300 mb-1.5">Brazo izquierdo (cm) *</label>
+                <input id="mArmLeft" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 31.2" />
               </div>
               <div>
-                <label for="mGlute" class="block text-xs font-semibold text-slate-300 mb-1.5">Glúteo (cm)</label>
-                <input id="mGlute" type="number" min="40" max="210" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 98.5" />
+                <label for="mArmRight" class="block text-xs font-semibold text-slate-300 mb-1.5">Brazo derecho (cm) *</label>
+                <input id="mArmRight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 31.5" />
               </div>
             </div>
 
-            <!-- Brazos Izquierdo y Derecho -->
-            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Brazos (Izquierdo y Derecho)</span>
-                <span class="text-xs font-mono text-slate-400 tabular-nums">Promedio: <strong id="prevArmAvg" class="text-white">--</strong> cm</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="mLegLeft" class="block text-xs font-semibold text-slate-300 mb-1.5">Pierna izquierda (cm) *</label>
+                <input id="mLegLeft" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 37.0" />
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="mArmLeft" class="block text-xs font-semibold text-slate-300 mb-1">Brazo izquierdo (cm)</label>
-                  <input id="mArmLeft" type="number" min="10" max="90" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 30.5" />
-                </div>
-                <div>
-                  <label for="mArmRight" class="block text-xs font-semibold text-slate-300 mb-1">Brazo derecho (cm)</label>
-                  <input id="mArmRight" type="number" min="10" max="90" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 31.0" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Muslos Izquierdo y Derecho -->
-            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Muslos (Izquierdo y Derecho)</span>
-                <span class="text-xs font-mono text-slate-400 tabular-nums">Promedio: <strong id="prevThighAvg" class="text-white">--</strong> cm</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="mThighLeft" class="block text-xs font-semibold text-slate-300 mb-1">Muslo izquierdo (cm)</label>
-                  <input id="mThighLeft" type="number" min="20" max="120" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 56.0" />
-                </div>
-                <div>
-                  <label for="mThighRight" class="block text-xs font-semibold text-slate-300 mb-1">Muslo derecho (cm)</label>
-                  <input id="mThighRight" type="number" min="20" max="120" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 56.5" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Piernas Izquierda y Derecha -->
-            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Piernas (Izquierda y Derecha)</span>
-                <span class="text-xs font-mono text-slate-400 tabular-nums">Promedio: <strong id="prevLegAvg" class="text-white">--</strong> cm</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="mLegLeft" class="block text-xs font-semibold text-slate-300 mb-1">Pierna izquierda (cm)</label>
-                  <input id="mLegLeft" type="number" min="15" max="90" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 36.0" />
-                </div>
-                <div>
-                  <label for="mLegRight" class="block text-xs font-semibold text-slate-300 mb-1">Pierna derecha (cm)</label>
-                  <input id="mLegRight" type="number" min="15" max="90" step="0.1" required class="input-field tabular-nums" placeholder="Ej. 36.2" />
-                </div>
+              <div>
+                <label for="mLegRight" class="block text-xs font-semibold text-slate-300 mb-1.5">Pierna derecha (cm) *</label>
+                <input id="mLegRight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 37.2" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
               <div class="md:col-span-8">
-                <label for="mNotes" class="block text-xs font-semibold text-slate-300 mb-1.5">Nota / observación legible</label>
-                <input id="mNotes" type="text" maxlength="200" class="input-field" placeholder="Ej. Control en ayunas, sin molestia en pierna derecha..." />
+                <label for="mNotes" class="block text-xs font-semibold text-slate-300 mb-1.5">Observación (opcional)</label>
+                <input id="mNotes" type="text" maxlength="200" class="input-field" placeholder="Ej. Entreno 8, control matutino..." />
               </div>
               <div class="md:col-span-4">
                 <button type="submit" class="w-full btn-primary py-2.5 px-4 rounded-xl text-sm">
-                  ✅ Guardar medición
+                  Guardar medición
                 </button>
               </div>
             </div>
           </form>
 
-          <!-- Gestión de registros (Editar / Borrar) -->
           <div class="pt-4 border-t border-slate-800 space-y-3">
-            <h3 class="text-sm font-bold text-white">Administrar Registros Guardados</h3>
-            <div id="adminRecordsList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+            <h3 class="text-sm font-bold text-white">Registros Guardados</h3>
+            <div id="adminRecordsList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -515,18 +454,28 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'antropolab_private_report_v1';
+      const STORAGE_KEY = 'antropolab_clean_v1';
       const DEFAULT_PIN = '3226218061Cris$';
 
+      const METRIC_META = {
+        weight: { label: 'Peso', unit: 'kg', color: '#10b981', getter: (r) => r.weight },
+        waist: { label: 'Cintura', unit: 'cm', color: '#f59e0b', getter: (r) => r.waist },
+        hip: { label: 'Cadera', unit: 'cm', color: '#38bdf8', getter: (r) => r.hip },
+        armLeft: { label: 'Brazo izquierdo', unit: 'cm', color: '#22d3ee', getter: (r) => r.armLeft },
+        armRight: { label: 'Brazo derecho', unit: 'cm', color: '#34d399', getter: (r) => r.armRight },
+        legLeft: { label: 'Pierna izquierda', unit: 'cm', color: '#60a5fa', getter: (r) => r.legLeft },
+        legRight: { label: 'Pierna derecha', unit: 'cm', color: '#c084fc', getter: (r) => r.legRight },
+      };
+
       const state = {
-        activePage: 'report', // 'report' | 'editor'
+        activePage: 'report',
         isUnlocked: false,
         pin: DEFAULT_PIN,
         person: {
-          name: 'Persona en seguimiento',
-          age: 28,
-          height: 168.0,
-          targetWeight: 62.0,
+          name: '',
+          age: '',
+          height: '',
+          targetWeight: '',
         },
         records: [],
         trendMetric: 'weight',
@@ -550,6 +499,7 @@
         hdrPersonName: document.getElementById('hdrPersonName'),
         hdrAge: document.getElementById('hdrAge'),
         hdrHeight: document.getElementById('hdrHeight'),
+        hdrTargetWeight: document.getElementById('hdrTargetWeight'),
         hdrCount: document.getElementById('hdrCount'),
         hdrSyncStatus: document.getElementById('hdrSyncStatus'),
 
@@ -571,14 +521,21 @@
         reportDatePill: document.getElementById('reportDatePill'),
         plainLanguageSummary: document.getElementById('plainLanguageSummary'),
         summaryCardsGrid: document.getElementById('summaryCardsGrid'),
+
+        startVsCurrentSvg: document.getElementById('startVsCurrentSvg'),
+        startVsCurrentTip: document.getElementById('startVsCurrentTip'),
+        startVsCurrentCaption: document.getElementById('startVsCurrentCaption'),
+
         reportTrendMetric: document.getElementById('reportTrendMetric'),
         reportTrendSvg: document.getElementById('reportTrendSvg'),
         reportTrendTip: document.getElementById('reportTrendTip'),
         reportTrendCaption: document.getElementById('reportTrendCaption'),
+
         sideCompareSelect: document.getElementById('sideCompareSelect'),
         sideCompareSvg: document.getElementById('sideCompareSvg'),
         sideCompareTip: document.getElementById('sideCompareTip'),
         sideCompareCaption: document.getElementById('sideCompareCaption'),
+
         publicTableBody: document.getElementById('publicTableBody'),
 
         editorPage: document.getElementById('editorPage'),
@@ -588,695 +545,203 @@
         lockEditorBtn: document.getElementById('lockEditorBtn'),
 
         personForm: document.getElementById('personForm'),
-        hdrTargetWeight: document.getElementById('hdrTargetWeight'),
         personName: document.getElementById('personName'),
         personAge: document.getElementById('personAge'),
         personHeight: document.getElementById('personHeight'),
         personTargetWeight: document.getElementById('personTargetWeight'),
         newAdminPin: document.getElementById('newAdminPin'),
-
-        loadDemoBtn: document.getElementById('loadDemoBtn'),
         clearAllBtn: document.getElementById('clearAllBtn'),
 
-        measureForm: document.getElementById('measureForm'),
         measureFormTitle: document.getElementById('measureFormTitle'),
-        editMeasureId: document.getElementById('editMeasureId'),
         cancelEditMeasureBtn: document.getElementById('cancelEditMeasureBtn'),
-
+        measureForm: document.getElementById('measureForm'),
+        editMeasureId: document.getElementById('editMeasureId'),
         mDate: document.getElementById('mDate'),
         mWeight: document.getElementById('mWeight'),
         mWaist: document.getElementById('mWaist'),
         mHip: document.getElementById('mHip'),
-        mGlute: document.getElementById('mGlute'),
         mArmLeft: document.getElementById('mArmLeft'),
         mArmRight: document.getElementById('mArmRight'),
-        mThighLeft: document.getElementById('mThighLeft'),
-        mThighRight: document.getElementById('mThighRight'),
         mLegLeft: document.getElementById('mLegLeft'),
         mLegRight: document.getElementById('mLegRight'),
         mNotes: document.getElementById('mNotes'),
-
-        prevArmAvg: document.getElementById('prevArmAvg'),
-        prevThighAvg: document.getElementById('prevThighAvg'),
-        prevLegAvg: document.getElementById('prevLegAvg'),
         adminRecordsList: document.getElementById('adminRecordsList'),
       };
 
       let toastTimer = null;
 
-      function showToast(title, message, type = 'info') {
-        if (toastTimer) clearTimeout(toastTimer);
-        const colors = {
-          success: 'bg-slate-900/95 border-emerald-500/45 text-emerald-100',
-          info: 'bg-slate-900/95 border-cyan-500/45 text-cyan-100',
-          warn: 'bg-slate-900/95 border-amber-500/45 text-amber-100',
-          error: 'bg-slate-900/95 border-rose-500/45 text-rose-100',
+      function showToast(type, title, message) {
+        const map = {
+          success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+          error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
+          info: 'bg-slate-900/95 border-cyan-500/50 text-slate-100',
         };
-        const icons = { success: '✓', info: 'ℹ', warn: '!', error: '✕' };
-        dom.toastCard.className = `rounded-xl border px-4 py-3 shadow-2xl backdrop-blur-md flex items-start gap-3 ${colors[type] || colors.info}`;
-        dom.toastIcon.textContent = icons[type] || 'ℹ';
+        dom.toastCard.className = `rounded-xl border px-4 py-3 shadow-2xl backdrop-blur-md flex items-start gap-3 ${map[type] || map.info}`;
+        dom.toastIcon.textContent = type === 'success' ? '✓' : type === 'error' ? '!' : 'i';
         dom.toastTitle.textContent = title;
         dom.toastMessage.textContent = message;
         dom.toastBanner.classList.remove('hidden');
+        clearTimeout(toastTimer);
         toastTimer = setTimeout(() => dom.toastBanner.classList.add('hidden'), 3800);
       }
 
-      function todayISO() {
-        const now = new Date();
-        const off = now.getTimezoneOffset();
-        return new Date(now.getTime() - off * 60000).toISOString().slice(0, 10);
-      }
-
-      function fmt1(n) {
-        if (n === null || n === undefined || Number.isNaN(Number(n))) return '--';
-        return Number(n).toFixed(1);
-      }
-
-      function fmtDate(d) {
-        if (!d) return '--';
-        const parts = String(d).split('-');
-        if (parts.length !== 3) return d;
-        const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-        return `${parseInt(parts[2], 10)} ${meses[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
-      }
-
-      function esc(s) {
-        return String(s || '')
+      function escapeHtml(v) {
+        return String(v ?? '')
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
-      function computeRecord(r) {
-        const armLeft = Number(r.armLeft);
-        const armRight = Number(r.armRight);
-        const thighLeft = Number(r.thighLeft);
-        const thighRight = Number(r.thighRight);
-        const legLeft = Number(r.legLeft);
-        const legRight = Number(r.legRight);
+      function parseNum(raw) {
+        if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+        const cleaned = String(raw ?? '').trim().replace(',', '.');
+        if (!cleaned) return NaN;
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : NaN;
+      }
 
+      function fmt1(n) {
+        return typeof n === 'number' && Number.isFinite(n) ? n.toFixed(1) : '--';
+      }
+
+      function fmtSigned(n, unit = '') {
+        if (typeof n !== 'number' || !Number.isFinite(n)) return '--';
+        return `${n > 0 ? '+' : ''}${n.toFixed(1)}${unit ? ' ' + unit : ''}`;
+      }
+
+      function todayIso() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatDateEs(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '--';
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        if (Number.isNaN(dt.getTime())) return iso;
+        return dt.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      function sortedRecords() {
+        return [...state.records].sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return String(a.id).localeCompare(String(b.id));
+        });
+      }
+
+      function sanitizeRecord(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const weight = parseNum(raw.weight);
+        const waist = parseNum(raw.waist);
+        const hip = parseNum(raw.hip);
+        const armLeft = parseNum(raw.armLeft);
+        const armRight = parseNum(raw.armRight);
+        const legLeft = parseNum(raw.legLeft);
+        const legRight = parseNum(raw.legRight);
+
+        const vals = [weight, waist, hip, armLeft, armRight, legLeft, legRight];
+        if (vals.some((v) => Number.isNaN(v) || v <= 0)) return null;
+
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || '')) ? raw.date : todayIso();
         return {
-          ...r,
-          weight: Number(r.weight),
-          waist: Number(r.waist),
-          hip: Number(r.hip),
-          glute: Number(r.glute),
+          id: String(raw.id || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+          date,
+          weight,
+          waist,
+          hip,
           armLeft,
           armRight,
-          armAvg: (armLeft + armRight) / 2,
-          thighLeft,
-          thighRight,
-          thighAvg: (thighLeft + thighRight) / 2,
           legLeft,
           legRight,
-          legAvg: (legLeft + legRight) / 2,
+          notes: String(raw.notes || '').trim().slice(0, 200),
         };
       }
 
-      function sortRecords() {
-        state.records.sort((a, b) => a.date.localeCompare(b.date) || Number(a.createdAt || 0) - Number(b.createdAt || 0));
+      function encodeB64Url(obj) {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       }
 
-      function saveData() {
-        sortRecords();
+      function decodeB64Url(str) {
+        const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = (4 - (b64.length % 4)) % 4;
+        const bin = atob(b64 + '='.repeat(pad));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      function saveToLocal(notify = true) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             pin: state.pin,
             person: state.person,
-            records: state.records,
+            records: sortedRecords(),
           }));
-          dom.hdrSyncStatus.textContent = `Guardado (${state.records.length} reg.)`;
+          dom.hdrSyncStatus.textContent = 'Guardado localmente';
+          if (notify) showToast('success', 'Guardado', 'Los datos se guardaron en este navegador.');
         } catch (err) {
-          console.error(err);
-          showToast('Error al guardar', 'No se pudo escribir en localStorage.', 'error');
+          showToast('error', 'Error', 'No se pudo guardar localmente.');
         }
       }
 
-      function tryLoadSharedHashData() {
+      function loadInitialData() {
+        let fromUrl = null;
         try {
-          const hash = window.location.hash || '';
-          if (!hash.startsWith('#data=')) return false;
-          const encoded = hash.slice(6);
-          const jsonStr = decodeURIComponent(escape(atob(encoded)));
-          const parsed = JSON.parse(jsonStr);
-          if (parsed && parsed.person && Array.isArray(parsed.records)) {
-            state.person = {
-              name: String(parsed.person.name || 'Persona en seguimiento'),
-              age: Number(parsed.person.age) || 28,
-              height: Number(parsed.person.height) || 168.0,
-              targetWeight: Number(parsed.person.targetWeight) || 62.0,
-            };
-            state.records = parsed.records.filter(r => r && r.date && Number(r.weight) > 0);
-            sortRecords();
-            state.activePage = 'report';
-            state.isUnlocked = false;
-            return true;
-          }
-        } catch (err) {
-          console.warn('No se pudo leer hash compartido:', err);
-        }
-        return false;
-      }
+          const m = (window.location.hash || '').match(/data=([^&]+)/);
+          if (m && m[1]) fromUrl = decodeB64Url(decodeURIComponent(m[1]));
+        } catch (_) {}
 
-      function loadData() {
-        if (tryLoadSharedHashData()) {
-          setTimeout(() => showToast('Vista publicada (solo lectura)', 'Se cargaron los datos publicados para visualización.', 'info'), 250);
-          return;
-        }
+        let fromLocal = null;
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed.pin && parsed.pin !== '1234') state.pin = String(parsed.pin); else state.pin = DEFAULT_PIN;
-            if (parsed.person) {
-              state.person = {
-                name: String(parsed.person.name || 'Persona en seguimiento'),
-                age: Number(parsed.person.age) || 28,
-                height: Number(parsed.person.height) || 168.0,
-                targetWeight: Number(parsed.person.targetWeight) || 62.0,
-              };
-            }
-            if (Array.isArray(parsed.records)) {
-              state.records = parsed.records.filter(r => r && r.date && Number(r.weight) > 0);
-            }
+          if (raw) fromLocal = JSON.parse(raw);
+        } catch (_) {}
+
+        const src = fromUrl || fromLocal;
+        if (src && typeof src === 'object') {
+          if (typeof src.pin === 'string' && src.pin.trim()) state.pin = src.pin.trim();
+          if (src.person && typeof src.person === 'object') {
+            state.person = {
+              name: String(src.person.name || '').trim(),
+              age: src.person.age === '' || src.person.age === undefined ? '' : String(src.person.age),
+              height: src.person.height === '' || src.person.height === undefined ? '' : String(src.person.height),
+              targetWeight: src.person.targetWeight === '' || src.person.targetWeight === undefined ? '' : String(src.person.targetWeight),
+            };
           }
-        } catch (err) {
-          console.error(err);
+          if (Array.isArray(src.records)) {
+            state.records = src.records.map(sanitizeRecord).filter(Boolean);
+          }
+          if (fromUrl) saveToLocal(false);
         }
-        sortRecords();
-      }
-
-      function buildShareUrl() {
-        try {
-          const payload = { person: state.person, records: state.records };
-          const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-          const baseUrl = `${window.location.origin}${window.location.pathname}`;
-          return `${baseUrl}#data=${b64}`;
-        } catch (_) {
-          return window.location.href;
-        }
-      }
-
-      function describeDiff(curr, prev, label, unit) {
-        if (prev === null || prev === undefined || Number.isNaN(Number(prev))) return '';
-        const diff = curr - prev;
-        if (Math.abs(diff) < 0.05) {
-          return `${label} se mantuvo igual (${fmt1(curr)} ${unit})`;
-        }
-        const verb = diff > 0 ? 'subió' : 'bajó';
-        return `${label} ${verb} ${fmt1(Math.abs(diff))} ${unit} (antes ${fmt1(prev)} ${unit})`;
-      }
-
-      function renderPlainLanguageSummary() {
-        const list = state.records.map(computeRecord);
-        if (list.length === 0) {
-          dom.reportDatePill.textContent = 'Sin registro aún';
-          dom.plainLanguageSummary.innerHTML = `
-            <p class="text-slate-400">
-              Todavía no hay medidas cargadas para <strong>${esc(state.person.name)}</strong>. Entra a <strong>Cargar Medidas (Privado)</strong> con tu clave para registrar el primer control.
-            </p>
-          `;
-          return;
-        }
-
-        const latest = list[list.length - 1];
-        const prev = list.length >= 2 ? list[list.length - 2] : null;
-        const first = list[0];
-
-        dom.reportDatePill.textContent = `Última toma: ${fmtDate(latest.date)}`;
-
-        const armSideDiff = latest.armRight - latest.armLeft;
-        const thighSideDiff = latest.thighRight - latest.thighLeft;
-        const legSideDiff = latest.legRight - latest.legLeft;
-
-        const sideText = (diff, leftName, rightName) => {
-          if (Math.abs(diff) < 0.05) return `${leftName} y ${rightName} están parejos (${fmt1(Math.abs(diff))} cm de diferencia).`;
-          const bigger = diff > 0 ? rightName : leftName;
-          return `${bigger} mide ${fmt1(Math.abs(diff))} cm más que el otro lado.`;
-        };
-
-        const changesLine = prev
-          ? [
-              describeDiff(latest.weight, prev.weight, 'el peso', 'kg'),
-              describeDiff(latest.waist, prev.waist, 'la cintura', 'cm'),
-              describeDiff(latest.glute, prev.glute, 'el glúteo', 'cm'),
-              describeDiff(latest.armAvg, prev.armAvg, 'el promedio de brazos', 'cm'),
-              describeDiff(latest.thighAvg, prev.thighAvg, 'el promedio de muslos', 'cm'),
-              describeDiff(latest.legAvg, prev.legAvg, 'el promedio de piernas', 'cm'),
-            ].filter(Boolean).join('; ') + '.'
-          : 'Este es el primer registro base guardado; al agregar una segunda fecha verás cuánto cambió cada medida.';
-
-        dom.plainLanguageSummary.innerHTML = `
-          <p class="text-white">
-            <strong>${esc(state.person.name)}</strong> (${state.person.age} años · ${fmt1(state.person.height)} cm de altura · peso objetivo <strong class="text-emerald-300">${fmt1(state.person.targetWeight)} kg</strong>) registra un peso actual de
-            <strong class="text-emerald-300">${fmt1(latest.weight)} kg</strong> (${Math.abs(latest.weight - state.person.targetWeight) < 0.05 ? 'meta alcanzada' : `${fmt1(Math.abs(latest.weight - state.person.targetWeight))} kg ${latest.weight > state.person.targetWeight ? 'por encima del objetivo' : 'por debajo del objetivo'}`}), cintura de <strong class="text-amber-300">${fmt1(latest.waist)} cm</strong>,
-            cadera de <strong class="text-sky-300">${fmt1(latest.hip)} cm</strong> y glúteo de <strong class="text-violet-300">${fmt1(latest.glute)} cm</strong>
-            en la fecha <strong>${fmtDate(latest.date)}</strong>.
-          </p>
-          <p class="text-slate-300">
-            <strong>Brazos, muslos y piernas:</strong> el brazo izquierdo mide <strong>${fmt1(latest.armLeft)} cm</strong> y el derecho <strong>${fmt1(latest.armRight)} cm</strong>
-            (${sideText(armSideDiff, 'Brazo izquierdo', 'brazo derecho')}) El muslo izquierdo mide <strong>${fmt1(latest.thighLeft)} cm</strong> y el derecho
-            <strong>${fmt1(latest.thighRight)} cm</strong> (${sideText(thighSideDiff, 'Muslo izquierdo', 'muslo derecho')}) La pierna izquierda mide
-            <strong>${fmt1(latest.legLeft)} cm</strong> y la derecha <strong>${fmt1(latest.legRight)} cm</strong>
-            (${sideText(legSideDiff, 'Pierna izquierda', 'pierna derecha')})
-          </p>
-          <p class="text-cyan-200/95 bg-slate-900/75 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm">
-            <strong>Lectura de progreso:</strong> ${changesLine}
-            ${list.length >= 2 ? ` (Desde el inicio el ${fmtDate(first.date)}: peso ${latest.weight - first.weight >= 0 ? '+' : ''}${fmt1(latest.weight - first.weight)} kg y cintura ${latest.waist - first.waist >= 0 ? '+' : ''}${fmt1(latest.waist - first.waist)} cm).` : ''}
-          </p>
-        `;
-      }
-
-      function renderSummaryCards() {
-        const list = state.records.map(computeRecord);
-        const latest = list.length ? list[list.length - 1] : null;
-
-        const cards = [
-          {
-            title: 'Peso / Objetivo',
-            main: latest ? `${fmt1(latest.weight)} kg` : '-- kg',
-            sub: latest ? `Objetivo: ${fmt1(state.person.targetWeight)} kg · Cintura ${fmt1(latest.waist)} cm` : `Objetivo: ${fmt1(state.person.targetWeight)} kg`,
-            accent: 'text-emerald-300',
-          },
-          {
-            title: 'Glúteo',
-            main: latest ? `${fmt1(latest.glute)} cm` : '-- cm',
-            sub: latest ? `Medición del ${fmtDate(latest.date)}` : 'Sin datos',
-            accent: 'text-violet-300',
-          },
-          {
-            title: 'Brazos (Izq / Der)',
-            main: latest ? `${fmt1(latest.armLeft)} / ${fmt1(latest.armRight)} cm` : '-- / -- cm',
-            sub: latest ? `Promedio: ${fmt1(latest.armAvg)} cm` : 'Sin datos',
-            accent: 'text-cyan-300',
-          },
-          {
-            title: 'Muslos y Piernas (Izq / Der)',
-            main: latest ? `M: ${fmt1(latest.thighLeft)}/${fmt1(latest.thighRight)} cm` : '-- cm',
-            sub: latest ? `Piernas: ${fmt1(latest.legLeft)} / ${fmt1(latest.legRight)} cm` : 'Sin datos',
-            accent: 'text-amber-300',
-          },
-        ];
-
-        dom.summaryCardsGrid.innerHTML = cards.map(c => `
-          <div class="glass-panel rounded-2xl p-4 space-y-1.5">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">${c.title}</div>
-            <div class="text-xl sm:text-2xl font-extrabold ${c.accent} tabular-nums">${c.main}</div>
-            <div class="text-xs text-slate-400 tabular-nums">${c.sub}</div>
-          </div>
-        `).join('');
-      }
-
-      function placeTip(tipEl, evt, rect) {
-        const cx = evt.touches && evt.touches[0] ? evt.touches[0].clientX : evt.clientX;
-        const cy = evt.touches && evt.touches[0] ? evt.touches[0].clientY : evt.clientY;
-        if (typeof cx !== 'number' || typeof cy !== 'number') return;
-        const x = Math.max(12, Math.min(rect.width - 210, cx - rect.left + 10));
-        const y = Math.max(12, Math.min(rect.height - 80, cy - rect.top - 16));
-        tipEl.style.left = `${x}px`;
-        tipEl.style.top = `${y}px`;
-        tipEl.classList.remove('hidden');
-      }
-
-      function renderReportTrendChart() {
-        const svg = dom.reportTrendSvg;
-        const w = 680, h = 300;
-        const pad = { top: 20, right: 20, bottom: 40, left: 50 };
-        const pw = w - pad.left - pad.right;
-        const ph = h - pad.top - pad.bottom;
-
-        const metricMap = {
-          weight: { label: 'Peso corporal', unit: 'kg', color: '#10b981' },
-          waist: { label: 'Cintura', unit: 'cm', color: '#f59e0b' },
-          hip: { label: 'Cadera', unit: 'cm', color: '#38bdf8' },
-          glute: { label: 'Glúteo', unit: 'cm', color: '#a78bfa' },
-          armAvg: { label: 'Brazo promedio', unit: 'cm', color: '#34d399' },
-          armLeft: { label: 'Brazo izquierdo', unit: 'cm', color: '#22d3ee' },
-          armRight: { label: 'Brazo derecho', unit: 'cm', color: '#6ee7b7' },
-          thighAvg: { label: 'Muslos promedio', unit: 'cm', color: '#fb7185' },
-          thighLeft: { label: 'Muslo izquierdo', unit: 'cm', color: '#38bdf8' },
-          thighRight: { label: 'Muslo derecho', unit: 'cm', color: '#f472b6' },
-          legAvg: { label: 'Piernas promedio', unit: 'cm', color: '#c084fc' },
-          legLeft: { label: 'Pierna izquierda', unit: 'cm', color: '#60a5fa' },
-          legRight: { label: 'Pierna derecha', unit: 'cm', color: '#a78bfa' },
-        };
-
-        const mDef = metricMap[state.trendMetric] || metricMap.weight;
-        const list = state.records.map(computeRecord);
-
-        if (!list.length) {
-          svg.innerHTML = `<text x="${w / 2}" y="${h / 2}" text-anchor="middle" fill="#94a3b8" font-size="13">Sin registros para mostrar la evolución.</text>`;
-          dom.reportTrendCaption.textContent = 'Sin datos de evolución.';
-          return;
-        }
-
-        const vals = list.map(r => r[state.trendMetric]);
-        let minV = Math.min(...vals);
-        let maxV = Math.max(...vals);
-        if (Math.abs(maxV - minV) < 0.01) { minV -= 1; maxV += 1; }
-        else { const padV = (maxV - minV) * 0.15; minV -= padV; maxV += padV; }
-
-        const xAt = (i) => list.length === 1 ? pad.left + pw / 2 : pad.left + (i / (list.length - 1)) * pw;
-        const yAt = (v) => pad.top + ph - ((v - minV) / (maxV - minV)) * ph;
-
-        let grid = '';
-        for (let t = 0; t <= 4; t++) {
-          const ratio = t / 4;
-          const y = pad.top + ph - ratio * ph;
-          const v = minV + ratio * (maxV - minV);
-          grid += `
-            <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${w - pad.right}" y2="${y.toFixed(1)}" stroke="#1e293b" stroke-dasharray="4 4" />
-            <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">${v.toFixed(1)}</text>
-          `;
-        }
-
-        const step = Math.max(1, Math.ceil(list.length / 6));
-        const xLabels = list.map((r, i) => (i % step === 0 || i === list.length - 1)
-          ? `<text x="${xAt(i).toFixed(1)}" y="${h - 12}" text-anchor="middle" fill="#94a3b8" font-size="11">${fmtDate(r.date)}</text>`
-          : '').join('');
-
-        const coords = list.map((r, i) => `${xAt(i).toFixed(1)},${yAt(r[state.trendMetric]).toFixed(1)}`);
-        const lineD = `M ${coords.join(' L ')}`;
-        const areaD = `${lineD} L ${xAt(list.length - 1).toFixed(1)},${(pad.top + ph).toFixed(1)} L ${xAt(0).toFixed(1)},${(pad.top + ph).toFixed(1)} Z`;
-
-        const pts = list.map((r, i) => `
-          <g class="rt-pt cursor-pointer" data-i="${i}">
-            <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(r[state.trendMetric]).toFixed(1)}" r="12" fill="transparent" />
-            <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(r[state.trendMetric]).toFixed(1)}" r="4.5" fill="#070c14" stroke="${mDef.color}" stroke-width="2.5" />
-          </g>
-        `).join('');
-
-        svg.innerHTML = `
-          <defs>
-            <linearGradient id="rtGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${mDef.color}" stop-opacity="0.28" />
-              <stop offset="100%" stop-color="${mDef.color}" stop-opacity="0.01" />
-            </linearGradient>
-          </defs>
-          ${grid}${xLabels}
-          <path d="${areaD}" fill="url(#rtGrad)" />
-          <path d="${lineD}" fill="none" stroke="${mDef.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-          ${pts}
-        `;
-
-        const first = vals[0], last = vals[vals.length - 1], diff = last - first;
-        dom.reportTrendCaption.innerHTML = `<strong class="text-white">${mDef.label}:</strong> de ${fmt1(first)} a ${fmt1(last)} ${mDef.unit} (${diff >= 0 ? '+' : ''}${fmt1(diff)} ${mDef.unit}).`;
-
-        svg.querySelectorAll('.rt-pt').forEach(el => {
-          const onMove = (evt) => {
-            const idx = Number(el.getAttribute('data-i'));
-            const rec = list[idx];
-            if (!rec) return;
-            dom.reportTrendTip.innerHTML = `
-              <div class="font-bold text-white">${fmtDate(rec.date)}</div>
-              <div class="text-emerald-300 font-mono mt-0.5">${mDef.label}: <strong>${fmt1(rec[state.trendMetric])} ${mDef.unit}</strong></div>
-              ${rec.notes ? `<div class="text-slate-400 text-[11px] mt-1 truncate">${esc(rec.notes)}</div>` : ''}
-            `;
-            placeTip(dom.reportTrendTip, evt, svg.getBoundingClientRect());
-          };
-          el.addEventListener('mousemove', onMove);
-          el.addEventListener('touchstart', onMove, { passive: true });
-          el.addEventListener('mouseleave', () => dom.reportTrendTip.classList.add('hidden'));
-        });
-      }
-
-      function renderSideCompareChart() {
-        const list = state.records.map(computeRecord);
-        const svg = dom.sideCompareSvg;
-        const w = 680, h = 300;
-        const pad = { top: 24, right: 20, bottom: 46, left: 48 };
-        const pw = w - pad.left - pad.right;
-        const ph = h - pad.top - pad.bottom;
-
-        if (!list.length) {
-          dom.sideCompareSelect.innerHTML = '<option value="">Sin registros</option>';
-          svg.innerHTML = `<text x="${w / 2}" y="${h / 2}" text-anchor="middle" fill="#94a3b8" font-size="13">Sin registros para comparar lados.</text>`;
-          dom.sideCompareCaption.textContent = 'Sin datos de lados.';
-          return;
-        }
-
-        if (!list.some(r => r.id === state.selectedSideRecordId)) {
-          state.selectedSideRecordId = list[list.length - 1].id;
-        }
-
-        dom.sideCompareSelect.innerHTML = list.map((r, i) =>
-          `<option value="${esc(r.id)}">${fmtDate(r.date)}${i === list.length - 1 ? ' [Último]' : ''}</option>`
-        ).join('');
-        dom.sideCompareSelect.value = state.selectedSideRecordId;
-
-        const rec = list.find(r => r.id === state.selectedSideRecordId) || list[list.length - 1];
-        const groups = [
-          { name: 'Brazos', left: rec.armLeft, right: rec.armRight },
-          { name: 'Muslos', left: rec.thighLeft, right: rec.thighRight },
-          { name: 'Piernas', left: rec.legLeft, right: rec.legRight },
-        ];
-
-        const maxVal = Math.max(10, ...groups.flatMap(g => [g.left, g.right])) * 1.15;
-        let grid = '';
-        for (let t = 0; t <= 4; t++) {
-          const ratio = t / 4;
-          const y = pad.top + ph - ratio * ph;
-          const v = ratio * maxVal;
-          grid += `
-            <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${w - pad.right}" y2="${y.toFixed(1)}" stroke="#1e293b" stroke-dasharray="4 4" />
-            <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">${v.toFixed(0)}</text>
-          `;
-        }
-
-        const slotW = pw / groups.length;
-        const barW = Math.min(44, slotW * 0.24);
-
-        const bars = groups.map((g, i) => {
-          const cx = pad.left + i * slotW + slotW / 2;
-          const hL = (g.left / maxVal) * ph;
-          const hR = (g.right / maxVal) * ph;
-          const yL = pad.top + ph - hL;
-          const yR = pad.top + ph - hR;
-
-          return `
-            <g class="sc-grp cursor-pointer" data-i="${i}">
-              <rect x="${cx - barW - 4}" y="${yL.toFixed(1)}" width="${barW}" height="${Math.max(2, hL).toFixed(1)}" rx="5" fill="#22d3ee" />
-              <text x="${cx - barW / 2 - 4}" y="${(yL - 6).toFixed(1)}" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">${fmt1(g.left)}</text>
-
-              <rect x="${cx + 4}" y="${yR.toFixed(1)}" width="${barW}" height="${Math.max(2, hR).toFixed(1)}" rx="5" fill="#10b981" />
-              <text x="${cx + barW / 2 + 4}" y="${(yR - 6).toFixed(1)}" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">${fmt1(g.right)}</text>
-
-              <text x="${cx}" y="${h - 14}" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">${g.name} (cm)</text>
-            </g>
-          `;
-        }).join('');
-
-        svg.innerHTML = `${grid}${bars}`;
-        dom.sideCompareCaption.textContent = `Fecha ${fmtDate(rec.date)}: Brazos ${fmt1(rec.armLeft)} / ${fmt1(rec.armRight)} cm · Muslos ${fmt1(rec.thighLeft)} / ${fmt1(rec.thighRight)} cm · Piernas ${fmt1(rec.legLeft)} / ${fmt1(rec.legRight)} cm.`;
-
-        svg.querySelectorAll('.sc-grp').forEach(grp => {
-          const onMove = (evt) => {
-            const idx = Number(grp.getAttribute('data-i'));
-            const g = groups[idx];
-            if (!g) return;
-            const diff = g.right - g.left;
-            dom.sideCompareTip.innerHTML = `
-              <div class="font-bold text-white">${g.name} (${fmtDate(rec.date)})</div>
-              <div class="text-cyan-300 font-mono mt-0.5">Izquierdo: <strong>${fmt1(g.left)} cm</strong></div>
-              <div class="text-emerald-300 font-mono">Derecho: <strong>${fmt1(g.right)} cm</strong></div>
-              <div class="text-slate-300 text-[11px] mt-0.5">Diferencia (Der − Izq): ${diff >= 0 ? '+' : ''}${fmt1(diff)} cm</div>
-            `;
-            placeTip(dom.sideCompareTip, evt, svg.getBoundingClientRect());
-          };
-          grp.addEventListener('mousemove', onMove);
-          grp.addEventListener('touchstart', onMove, { passive: true });
-          grp.addEventListener('mouseleave', () => dom.sideCompareTip.classList.add('hidden'));
-        });
-      }
-
-      function renderPublicTable() {
-        const list = state.records.map(computeRecord).slice().reverse();
-        if (!list.length) {
-          dom.publicTableBody.innerHTML = `<tr><td colspan="9" class="py-7 text-center text-slate-400">No hay registros disponibles.</td></tr>`;
-          return;
-        }
-        dom.publicTableBody.innerHTML = list.map(r => `
-          <tr class="hover:bg-slate-900/60">
-            <td class="py-2.5 px-3 font-semibold text-white whitespace-nowrap">${fmtDate(r.date)}</td>
-            <td class="py-2.5 px-3 text-emerald-300 font-semibold whitespace-nowrap">${fmt1(r.weight)} kg</td>
-            <td class="py-2.5 px-3 text-amber-200 whitespace-nowrap">${fmt1(r.waist)} cm</td>
-            <td class="py-2.5 px-3 text-sky-200 whitespace-nowrap">${fmt1(r.hip)} cm</td>
-            <td class="py-2.5 px-3 text-violet-200 whitespace-nowrap">${fmt1(r.glute)} cm</td>
-            <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">Izq ${fmt1(r.armLeft)} / Der ${fmt1(r.armRight)} cm</td>
-            <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">Izq ${fmt1(r.thighLeft)} / Der ${fmt1(r.thighRight)} cm</td>
-            <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">Izq ${fmt1(r.legLeft)} / Der ${fmt1(r.legRight)} cm</td>
-            <td class="py-2.5 px-3 text-slate-400 max-w-[200px] truncate">${esc(r.notes || '—')}</td>
-          </tr>
-        `).join('');
-      }
-
-      function renderAdminRecordsList() {
-        const list = state.records.map(computeRecord).slice().reverse();
-        if (!list.length) {
-          dom.adminRecordsList.innerHTML = `<p class="text-xs text-slate-400">Sin registros guardados todavía.</p>`;
-          return;
-        }
-        dom.adminRecordsList.innerHTML = list.map(r => `
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-2.5 text-xs">
-            <div>
-              <strong class="text-white">${fmtDate(r.date)}</strong> ·
-              <span class="text-emerald-300">${fmt1(r.weight)} kg</span> ·
-              <span class="text-slate-300">Brazos ${fmt1(r.armLeft)}/${fmt1(r.armRight)} · Muslos ${fmt1(r.thighLeft)}/${fmt1(r.thighRight)} · Piernas ${fmt1(r.legLeft)}/${fmt1(r.legRight)} cm</span>
-            </div>
-            <div class="flex gap-1.5">
-              <button type="button" data-edit="${esc(r.id)}" class="adm-edit px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 font-semibold">Editar</button>
-              <button type="button" data-del="${esc(r.id)}" class="adm-del px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/35 font-semibold">Borrar</button>
-            </div>
-          </div>
-        `).join('');
-
-        dom.adminRecordsList.querySelectorAll('.adm-edit').forEach(btn => {
-          btn.addEventListener('click', () => startEditRecord(btn.getAttribute('data-edit')));
-        });
-        dom.adminRecordsList.querySelectorAll('.adm-del').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-del');
-            state.records = state.records.filter(x => x.id !== id);
-            saveData();
-            renderAll();
-            showToast('Registro eliminado', 'Se quitó la medición seleccionada.', 'info');
-          });
-        });
-      }
-
-      function updateSidePreviews() {
-        const avg = (a, b) => {
-          const x = parseFloat(a.value), y = parseFloat(b.value);
-          if (Number.isFinite(x) && Number.isFinite(y) && x > 0 && y > 0) return ((x + y) / 2).toFixed(1);
-          return '--';
-        };
-        dom.prevArmAvg.textContent = avg(dom.mArmLeft, dom.mArmRight);
-        dom.prevThighAvg.textContent = avg(dom.mThighLeft, dom.mThighRight);
-        dom.prevLegAvg.textContent = avg(dom.mLegLeft, dom.mLegRight);
-      }
-
-      function resetMeasureForm() {
-        dom.editMeasureId.value = '';
-        dom.measureFormTitle.textContent = 'Nueva Medición de la Persona';
-        dom.cancelEditMeasureBtn.classList.add('hidden');
-        dom.mDate.value = todayISO();
-        [dom.mWeight, dom.mWaist, dom.mHip, dom.mGlute, dom.mArmLeft, dom.mArmRight, dom.mThighLeft, dom.mThighRight, dom.mLegLeft, dom.mLegRight, dom.mNotes]
-          .forEach(el => { el.value = ''; });
-        updateSidePreviews();
-      }
-
-      function startEditRecord(id) {
-        const rec = state.records.find(r => r.id === id);
-        if (!rec) return;
-        dom.editMeasureId.value = rec.id;
-        dom.measureFormTitle.textContent = `Editando Medición (${fmtDate(rec.date)})`;
-        dom.cancelEditMeasureBtn.classList.remove('hidden');
-        dom.mDate.value = rec.date;
-        dom.mWeight.value = rec.weight;
-        dom.mWaist.value = rec.waist;
-        dom.mHip.value = rec.hip;
-        dom.mGlute.value = rec.glute;
-        dom.mArmLeft.value = rec.armLeft;
-        dom.mArmRight.value = rec.armRight;
-        dom.mThighLeft.value = rec.thighLeft;
-        dom.mThighRight.value = rec.thighRight;
-        dom.mLegLeft.value = rec.legLeft;
-        dom.mLegRight.value = rec.legRight;
-        dom.mNotes.value = rec.notes || '';
-        updateSidePreviews();
-        dom.measureForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
 
       function setPage(page) {
-        state.activePage = page === 'editor' ? 'editor' : 'report';
-        const isEditor = state.activePage === 'editor';
-        dom.reportPage.classList.toggle('hidden', isEditor);
-        dom.editorPage.classList.toggle('hidden', !isEditor);
+        state.activePage = page;
+        const isReport = page === 'report';
+        dom.reportPage.classList.toggle('hidden', !isReport);
+        dom.editorPage.classList.toggle('hidden', isReport);
 
-        dom.tabReportBtn.className = !isEditor
+        dom.tabReportBtn.className = isReport
           ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition'
           : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition';
 
-        dom.tabEditorBtn.className = isEditor
+        dom.tabEditorBtn.className = !isReport
           ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 transition'
           : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition';
 
-        renderEditorAccess();
-      }
-
-      function renderEditorAccess() {
-        dom.lockedBanner.classList.toggle('hidden', state.isUnlocked);
-        dom.editorWorkspace.classList.toggle('hidden', !state.isUnlocked);
-
-        if (state.isUnlocked) {
-          dom.roleBadge.textContent = '🔓 Modo Carga Activo (Acceso autorizado)';
-          dom.roleBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
-          dom.authActionBtn.textContent = '🔒 Bloquear acceso';
-          dom.personName.value = state.person.name;
-          dom.personAge.value = state.person.age;
-          dom.personHeight.value = state.person.height;
-          dom.personTargetWeight.value = state.person.targetWeight;
-        } else {
-          dom.roleBadge.textContent = '👁️ Modo Vista de Lectura (Solo visualización)';
-          dom.roleBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35';
-          dom.authActionBtn.textContent = '🔑 Entrar a cargar datos';
-        }
-      }
-
-      function renderHeader() {
-        dom.hdrPersonName.textContent = state.person.name || 'Sin nombre';
-        dom.hdrAge.textContent = state.person.age || '--';
-        dom.hdrHeight.textContent = fmt1(state.person.height);
-        dom.hdrTargetWeight.textContent = fmt1(state.person.targetWeight);
-        dom.hdrCount.textContent = state.records.length;
-      }
-
-      function renderAll() {
-        renderHeader();
-        renderPlainLanguageSummary();
-        renderSummaryCards();
-        renderReportTrendChart();
-        renderSideCompareChart();
-        renderPublicTable();
-        renderEditorAccess();
-        if (state.isUnlocked) {
-          renderAdminRecordsList();
-        }
-      }
-
-      function getDemoRecords() {
-        const now = new Date();
-        const ago = (days) => {
-          const d = new Date(now.getTime() - days * 86400000);
-          const off = d.getTimezoneOffset();
-          return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
-        };
-        const t = Date.now();
-        return [
-          {
-            id: `demo1_${t}`, date: ago(21), weight: 67.2, waist: 76.5, hip: 97.5, glute: 99.5,
-            armLeft: 29.8, armRight: 30.3, thighLeft: 56.8, thighRight: 57.2, legLeft: 36.4, legRight: 36.7,
-            notes: 'Control inicial', createdAt: t + 1
-          },
-          {
-            id: `demo2_${t}`, date: ago(10), weight: 66.1, waist: 75.0, hip: 96.8, glute: 99.0,
-            armLeft: 30.2, armRight: 30.6, thighLeft: 56.3, thighRight: 56.6, legLeft: 36.2, legRight: 36.5,
-            notes: 'Control intermedio', createdAt: t + 2
-          },
-          {
-            id: `demo3_${t}`, date: ago(0), weight: 65.3, waist: 73.8, hip: 96.1, glute: 98.6,
-            armLeft: 30.6, armRight: 31.0, thighLeft: 56.0, thighRight: 56.3, legLeft: 36.0, legRight: 36.2,
-            notes: 'Control más reciente', createdAt: t + 3
-          },
-        ];
+        renderAll();
       }
 
       function openAuthModal() {
         dom.authPinInput.value = '';
         dom.authModal.classList.remove('hidden');
         dom.authModal.classList.add('flex');
-        dom.authPinInput.focus();
+        setTimeout(() => dom.authPinInput.focus(), 40);
       }
 
       function closeAuthModal() {
@@ -1284,223 +749,630 @@
         dom.authModal.classList.remove('flex');
       }
 
-      function bindEvents() {
-        dom.toastClose.addEventListener('click', () => dom.toastBanner.classList.add('hidden'));
-
-        dom.tabReportBtn.addEventListener('click', () => setPage('report'));
-        dom.tabEditorBtn.addEventListener('click', () => {
-          setPage('editor');
-          if (!state.isUnlocked) openAuthModal();
-        });
-        dom.unlockFromBannerBtn.addEventListener('click', openAuthModal);
-        dom.lockEditorBtn.addEventListener('click', () => {
-          state.isUnlocked = false;
-          renderEditorAccess();
-          showToast('Bloqueado', 'La carga de medidas volvió a quedar protegida.', 'info');
-        });
-
-        dom.authActionBtn.addEventListener('click', () => {
-          if (state.isUnlocked) {
-            state.isUnlocked = false;
-            renderEditorAccess();
-            showToast('Bloqueado', 'Saliste del modo de carga.', 'info');
-          } else {
-            setPage('editor');
-            openAuthModal();
-          }
-        });
-
-        dom.closeAuthModalBtn.addEventListener('click', closeAuthModal);
-        dom.cancelAuthBtn.addEventListener('click', closeAuthModal);
-
-        dom.authForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          if (dom.authPinInput.value.trim() === state.pin) {
-            state.isUnlocked = true;
-            closeAuthModal();
-            setPage('editor');
-            renderAll();
-            showToast('Acceso concedido', 'Ya puedes ingresar o editar los datos de la persona.', 'success');
-          } else {
-            showToast('Clave incorrecta', 'Verifica tu clave de acceso.', 'error');
-          }
-        });
-
-        // Compartir / Respaldo JSON
-        dom.openShareBtn.addEventListener('click', () => {
-          dom.shareUrlInput.value = buildShareUrl();
-          dom.shareJsonArea.value = JSON.stringify({ person: state.person, records: state.records }, null, 2);
-          dom.shareModal.classList.remove('hidden');
-          dom.shareModal.classList.add('flex');
-        });
-
-        dom.closeShareModalBtn.addEventListener('click', () => {
-          dom.shareModal.classList.add('hidden');
-          dom.shareModal.classList.remove('flex');
-        });
-
-        dom.copyShareUrlBtn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(dom.shareUrlInput.value);
-            showToast('Enlace copiado', 'Compártelo para que vean los datos y gráficas en modo lectura.', 'success');
-          } catch (_) {
-            dom.shareUrlInput.select();
-            document.execCommand('copy');
-            showToast('Enlace copiado', 'Enlace listo para compartir.', 'success');
-          }
-        });
-
-        dom.copyShareJsonBtn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(dom.shareJsonArea.value);
-            showToast('JSON copiado', 'Respaldo copiado al portapapeles.', 'success');
-          } catch (_) {
-            dom.shareJsonArea.select();
-            document.execCommand('copy');
-            showToast('JSON copiado', 'Respaldo listo.', 'success');
-          }
-        });
-
-        dom.importShareJsonBtn.addEventListener('click', () => {
-          try {
-            const parsed = JSON.parse(dom.shareJsonArea.value);
-            if (!parsed || !Array.isArray(parsed.records)) {
-              showToast('JSON no válido', 'Debe incluir el campo "records".', 'error');
-              return;
-            }
-            if (parsed.person) {
-              state.person = {
-                name: String(parsed.person.name || state.person.name),
-                age: Number(parsed.person.age) || state.person.age,
-                height: Number(parsed.person.height) || state.person.height,
-                targetWeight: Number(parsed.person.targetWeight) || state.person.targetWeight,
-              };
-            }
-            state.records = parsed.records.filter(r => r && r.date && Number(r.weight) > 0);
-            saveData();
-            renderAll();
-            dom.shareModal.classList.add('hidden');
-            dom.shareModal.classList.remove('flex');
-            showToast('Datos cargados', `Se importaron ${state.records.length} registros.`, 'success');
-          } catch (err) {
-            console.error(err);
-            showToast('Error en JSON', 'Revisa que el texto tenga formato JSON válido.', 'error');
-          }
-        });
-
-        // Guardar datos de la persona
-        dom.personForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          if (!state.isUnlocked) return openAuthModal();
-          const name = dom.personName.value.trim();
-          const age = parseInt(dom.personAge.value, 10);
-          const height = parseFloat(dom.personHeight.value);
-          const targetWeight = parseFloat(dom.personTargetWeight.value);
-          if (!name || !Number.isFinite(age) || age <= 0 || !Number.isFinite(height) || height <= 0 || !Number.isFinite(targetWeight) || targetWeight <= 0) {
-            showToast('Revisa los datos', 'Completa nombre, edad, altura y peso objetivo válidos.', 'warn');
-            return;
-          }
-          state.person = { name, age, height, targetWeight };
-          const customPin = dom.newAdminPin.value.trim();
-          if (customPin) {
-            state.pin = customPin;
-            dom.newAdminPin.value = '';
-          }
-          saveData();
-          renderAll();
-          showToast('Perfil guardado', 'Datos de la persona actualizados.', 'success');
-        });
-
-        // Previews Izq/Der
-        [dom.mArmLeft, dom.mArmRight, dom.mThighLeft, dom.mThighRight, dom.mLegLeft, dom.mLegRight]
-          .forEach(el => el.addEventListener('input', updateSidePreviews));
-
-        dom.cancelEditMeasureBtn.addEventListener('click', resetMeasureForm);
-
-        // Guardar / editar medición
-        dom.measureForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          if (!state.isUnlocked) return openAuthModal();
-
-          const vals = {
-            date: dom.mDate.value,
-            weight: parseFloat(dom.mWeight.value),
-            waist: parseFloat(dom.mWaist.value),
-            hip: parseFloat(dom.mHip.value),
-            glute: parseFloat(dom.mGlute.value),
-            armLeft: parseFloat(dom.mArmLeft.value),
-            armRight: parseFloat(dom.mArmRight.value),
-            thighLeft: parseFloat(dom.mThighLeft.value),
-            thighRight: parseFloat(dom.mThighRight.value),
-            legLeft: parseFloat(dom.mLegLeft.value),
-            legRight: parseFloat(dom.mLegRight.value),
-          };
-
-          const numsOk = [vals.weight, vals.waist, vals.hip, vals.glute, vals.armLeft, vals.armRight, vals.thighLeft, vals.thighRight, vals.legLeft, vals.legRight]
-            .every(n => Number.isFinite(n) && n > 0);
-
-          if (!vals.date || !numsOk) {
-            showToast('Campos incompletos', 'Verifica fecha y todas las medidas en positivo.', 'warn');
-            return;
-          }
-
-          const editId = dom.editMeasureId.value;
-          const record = {
-            id: editId || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            ...vals,
-            notes: dom.mNotes.value.trim(),
-            createdAt: editId ? (state.records.find(x => x.id === editId)?.createdAt || Date.now()) : Date.now(),
-          };
-
-          if (editId) {
-            state.records = state.records.map(x => (x.id === editId ? record : x));
-            showToast('Medición actualizada', 'Se actualizaron los datos de la persona.', 'success');
-          } else {
-            state.records.push(record);
-            state.selectedSideRecordId = record.id;
-            showToast('Medición guardada', 'Nueva medición añadida y lista en la página de datos.', 'success');
-          }
-
-          saveData();
-          resetMeasureForm();
-          renderAll();
-        });
-
-        dom.loadDemoBtn.addEventListener('click', () => {
-          if (!state.isUnlocked) return openAuthModal();
-          state.records = [...state.records, ...getDemoRecords()];
-          saveData();
-          renderAll();
-          showToast('Ejemplo añadido', 'Se agregaron registros de ejemplo conservando los existentes.', 'success');
-        });
-
-        dom.clearAllBtn.addEventListener('click', () => {
-          if (!state.isUnlocked) return openAuthModal();
-          state.records = [];
-          saveData();
-          resetMeasureForm();
-          renderAll();
-          showToast('Registros borrados', 'Se limpiaron las mediciones guardadas.', 'warn');
-        });
-
-        dom.reportTrendMetric.addEventListener('change', (e) => {
-          state.trendMetric = e.target.value;
-          renderReportTrendChart();
-        });
-
-        dom.sideCompareSelect.addEventListener('change', (e) => {
-          state.selectedSideRecordId = e.target.value;
-          renderSideCompareChart();
-        });
+      function resetMeasureForm() {
+        dom.editMeasureId.value = '';
+        dom.measureFormTitle.textContent = 'Nueva Medición';
+        dom.cancelEditMeasureBtn.classList.add('hidden');
+        dom.mDate.value = todayIso();
+        dom.mWeight.value = '';
+        dom.mWaist.value = '';
+        dom.mHip.value = '';
+        dom.mArmLeft.value = '';
+        dom.mArmRight.value = '';
+        dom.mLegLeft.value = '';
+        dom.mLegRight.value = '';
+        dom.mNotes.value = '';
       }
 
-      window.addEventListener('DOMContentLoaded', () => {
-        dom.mDate.value = todayISO();
-        loadData();
-        bindEvents();
-        setPage('report');
+      function startEditMeasure(id) {
+        const rec = state.records.find((r) => r.id === id);
+        if (!rec) return;
+        dom.editMeasureId.value = rec.id;
+        dom.measureFormTitle.textContent = `Editando Medición (${formatDateEs(rec.date)})`;
+        dom.cancelEditMeasureBtn.classList.remove('hidden');
+        dom.mDate.value = rec.date;
+        dom.mWeight.value = rec.weight;
+        dom.mWaist.value = rec.waist;
+        dom.mHip.value = rec.hip;
+        dom.mArmLeft.value = rec.armLeft;
+        dom.mArmRight.value = rec.armRight;
+        dom.mLegLeft.value = rec.legLeft;
+        dom.mLegRight.value = rec.legRight;
+        dom.mNotes.value = rec.notes || '';
+        dom.measureForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function deleteMeasure(id) {
+        state.records = state.records.filter((r) => r.id !== id);
+        if (state.selectedSideRecordId === id) state.selectedSideRecordId = null;
+        if (dom.editMeasureId.value === id) resetMeasureForm();
+        saveToLocal(true);
+        renderAll();
+      }
+
+      function renderChrome() {
+        const ageNum = parseNum(state.person.age);
+        const heightNum = parseNum(state.person.height);
+        const targetNum = parseNum(state.person.targetWeight);
+
+        dom.hdrPersonName.textContent = state.person.name || 'Sin registrar';
+        dom.hdrAge.textContent = Number.isFinite(ageNum) && ageNum > 0 ? String(Math.round(ageNum)) : '--';
+        dom.hdrHeight.textContent = Number.isFinite(heightNum) && heightNum > 0 ? fmt1(heightNum) : '--';
+        dom.hdrTargetWeight.textContent = Number.isFinite(targetNum) && targetNum > 0 ? fmt1(targetNum) : '--';
+        dom.hdrCount.textContent = String(state.records.length);
+
+        if (state.isUnlocked) {
+          dom.roleBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+          dom.roleBadge.textContent = 'Carga Habilitada';
+          dom.authActionBtn.textContent = 'Bloquear carga';
+          dom.authActionBtn.className = 'btn-secondary px-3.5 py-2 rounded-xl text-xs sm:text-sm';
+        } else {
+          dom.roleBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35';
+          dom.roleBadge.textContent = 'Vista de Lectura';
+          dom.authActionBtn.textContent = 'Entrar a cargar datos';
+          dom.authActionBtn.className = 'btn-primary px-3.5 py-2 rounded-xl text-xs sm:text-sm';
+        }
+      }
+
+      function hideTip(el) {
+        if (el) el.classList.add('hidden');
+      }
+
+      function showTip(el, evt, html) {
+        if (!el) return;
+        const cx = evt.touches && evt.touches[0] ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches && evt.touches[0] ? evt.touches[0].clientY : evt.clientY;
+        el.innerHTML = html;
+        el.classList.remove('hidden');
+        const left = Math.max(12, Math.min((cx || 120) + 14, window.innerWidth - 245));
+        const top = Math.max(12, Math.min((cy || 120) + 14, window.innerHeight - 115));
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+      }
+
+      function renderStartVsCurrentSvg(list) {
+        const svg = dom.startVsCurrentSvg;
+        svg.innerHTML = '';
+        if (!list.length) {
+          dom.startVsCurrentCaption.textContent = 'Sin registros aún.';
+          return;
+        }
+        const first = list[0];
+        const last = list[list.length - 1];
+        const items = [
+          { label: 'Peso (kg)', start: first.weight, curr: last.weight, unit: 'kg' },
+          { label: 'Brazo I (cm)', start: first.armLeft, curr: last.armLeft, unit: 'cm' },
+          { label: 'Brazo D (cm)', start: first.armRight, curr: last.armRight, unit: 'cm' },
+          { label: 'Pierna I (cm)', start: first.legLeft, curr: last.legLeft, unit: 'cm' },
+          { label: 'Pierna D (cm)', start: first.legRight, curr: last.legRight, unit: 'cm' },
+        ];
+
+        const W = 480;
+        const H = 300;
+        const m = { top: 20, right: 16, bottom: 44, left: 42 };
+        const plotW = W - m.left - m.right;
+        const plotH = H - m.top - m.bottom;
+        const maxRaw = Math.max(...items.flatMap((x) => [x.start, x.curr]));
+        const maxVal = Math.ceil((maxRaw * 1.15) / 10) * 10 || 80;
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs = {}) => {
+          const n = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+          return n;
+        };
+
+        for (let t = 0; t <= 4; t += 1) {
+          const r = t / 4;
+          const y = m.top + plotH - r * plotH;
+          svg.appendChild(el('line', { x1: m.left, y1: y, x2: m.left + plotW, y2: y, stroke: '#1e293b', 'stroke-dasharray': t === 0 ? 'none' : '4,4' }));
+          const lbl = el('text', { x: m.left - 6, y: y + 4, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'end' });
+          lbl.textContent = fmt1(r * maxVal);
+          svg.appendChild(lbl);
+        }
+
+        const slotW = plotW / items.length;
+        const barW = Math.min(20, slotW * 0.28);
+        const gap = 4;
+
+        items.forEach((it, idx) => {
+          const cx = m.left + slotW * (idx + 0.5);
+          const h1 = (it.start / maxVal) * plotH;
+          const h2 = (it.curr / maxVal) * plotH;
+          const x1 = cx - gap / 2 - barW;
+          const x2 = cx + gap / 2;
+          const y1 = m.top + plotH - h1;
+          const y2 = m.top + plotH - h2;
+
+          const r1 = el('rect', { x: x1, y: y1, width: barW, height: Math.max(2, h1), rx: '4', fill: '#64748b', class: 'cursor-pointer' });
+          const r2 = el('rect', { x: x2, y: y2, width: barW, height: Math.max(2, h2), rx: '4', fill: '#10b981', class: 'cursor-pointer' });
+
+          r1.addEventListener('mousemove', (e) => showTip(dom.startVsCurrentTip, e, `<p class="font-bold text-white">${escapeHtml(it.label)} · Inicio</p><p class="font-mono text-slate-300 mt-0.5">${fmt1(it.start)} ${it.unit}</p>`));
+          r1.addEventListener('mouseleave', () => hideTip(dom.startVsCurrentTip));
+          r2.addEventListener('mousemove', (e) => showTip(dom.startVsCurrentTip, e, `<p class="font-bold text-white">${escapeHtml(it.label)} · Actual</p><p class="font-mono text-emerald-300 mt-0.5">${fmt1(it.curr)} ${it.unit}</p>`));
+          r2.addEventListener('mouseleave', () => hideTip(dom.startVsCurrentTip));
+
+          svg.appendChild(r1);
+          svg.appendChild(r2);
+
+          const xLbl = el('text', { x: cx, y: H - 14, fill: '#cbd5e1', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'middle' });
+          xLbl.textContent = it.label.split(' ')[0];
+          svg.appendChild(xLbl);
+        });
+
+        dom.startVsCurrentCaption.textContent = `Peso: ${fmt1(first.weight)} → ${fmt1(last.weight)} kg (${fmtSigned(last.weight - first.weight, 'kg')}).`;
+      }
+
+      function renderTrendSvg(list) {
+        const svg = dom.reportTrendSvg;
+        const meta = METRIC_META[state.trendMetric] || METRIC_META.weight;
+        svg.innerHTML = '';
+
+        if (!list.length) {
+          dom.reportTrendCaption.textContent = 'Sin datos para graficar.';
+          return;
+        }
+
+        const W = 480;
+        const H = 300;
+        const m = { top: 20, right: 18, bottom: 44, left: 44 };
+        const plotW = W - m.left - m.right;
+        const plotH = H - m.top - m.bottom;
+
+        const pts = list.map((rec, idx) => ({ idx, rec, val: Number(meta.getter(rec)) }));
+        let minV = Math.min(...pts.map((p) => p.val));
+        let maxV = Math.max(...pts.map((p) => p.val));
+        if (minV === maxV) {
+          minV -= 1;
+          maxV += 1;
+        } else {
+          const sp = maxV - minV;
+          minV -= sp * 0.12;
+          maxV += sp * 0.12;
+        }
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs = {}) => {
+          const n = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+          return n;
+        };
+
+        for (let t = 0; t <= 4; t += 1) {
+          const r = t / 4;
+          const y = m.top + plotH - r * plotH;
+          svg.appendChild(el('line', { x1: m.left, y1: y, x2: m.left + plotW, y2: y, stroke: '#1e293b', 'stroke-dasharray': t === 0 ? 'none' : '4,4' }));
+          const lbl = el('text', { x: m.left - 6, y: y + 4, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'end' });
+          lbl.textContent = fmt1(minV + r * (maxV - minV));
+          svg.appendChild(lbl);
+        }
+
+        const coords = pts.map((p) => ({
+          ...p,
+          x: pts.length === 1 ? m.left + plotW / 2 : m.left + (p.idx / (pts.length - 1)) * plotW,
+          y: m.top + plotH - ((p.val - minV) / (maxV - minV)) * plotH,
+        }));
+
+        if (coords.length > 1) {
+          const areaD = `M ${coords[0].x} ${m.top + plotH} ` + coords.map((c) => `L ${c.x} ${c.y}`).join(' ') + ` L ${coords[coords.length - 1].x} ${m.top + plotH} Z`;
+          svg.appendChild(el('path', { d: areaD, fill: meta.color, 'fill-opacity': '0.14' }));
+          const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
+          svg.appendChild(el('path', { d: lineD, fill: 'none', stroke: meta.color, 'stroke-width': '3', 'stroke-linecap': 'round' }));
+        }
+
+        coords.forEach((c, i) => {
+          if (coords.length <= 6 || i === 0 || i === coords.length - 1 || i % Math.ceil(coords.length / 5) === 0) {
+            const xLbl = el('text', { x: c.x, y: H - 14, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'middle' });
+            xLbl.textContent = formatDateEs(c.rec.date);
+            svg.appendChild(xLbl);
+          }
+
+          const dot = el('circle', { cx: c.x, cy: c.y, r: '5.5', fill: '#070c14', stroke: meta.color, 'stroke-width': '3', class: 'cursor-pointer' });
+          const onTip = (e) => showTip(
+            dom.reportTrendTip,
+            e,
+            `<p class="font-bold text-white">${escapeHtml(meta.label)}</p>
+             <p class="text-slate-400">${escapeHtml(formatDateEs(c.rec.date))}</p>
+             <p class="font-mono text-emerald-300 font-semibold mt-0.5">${fmt1(c.val)} ${meta.unit}</p>`
+          );
+          dot.addEventListener('mousemove', onTip);
+          dot.addEventListener('touchstart', onTip, { passive: true });
+          dot.addEventListener('mouseleave', () => hideTip(dom.reportTrendTip));
+          svg.appendChild(dot);
+        });
+
+        dom.reportTrendCaption.textContent = `${meta.label}: actual ${fmt1(pts[pts.length - 1].val)} ${meta.unit} · cambio ${fmtSigned(pts[pts.length - 1].val - pts[0].val, meta.unit)}.`;
+      }
+
+      function renderSideCompareSvg(rec) {
+        const svg = dom.sideCompareSvg;
+        svg.innerHTML = '';
+        if (!rec) {
+          dom.sideCompareCaption.textContent = 'Sin toma seleccionada.';
+          return;
+        }
+
+        const groups = [
+          { label: 'Brazos', left: rec.armLeft, right: rec.armRight },
+          { label: 'Piernas', left: rec.legLeft, right: rec.legRight },
+        ];
+
+        const W = 480;
+        const H = 300;
+        const m = { top: 22, right: 20, bottom: 44, left: 44 };
+        const plotW = W - m.left - m.right;
+        const plotH = H - m.top - m.bottom;
+        const maxRaw = Math.max(...groups.flatMap((g) => [g.left, g.right]));
+        const maxVal = Math.ceil((maxRaw * 1.15) / 5) * 5 || 50;
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs = {}) => {
+          const n = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+          return n;
+        };
+
+        for (let t = 0; t <= 4; t += 1) {
+          const r = t / 4;
+          const y = m.top + plotH - r * plotH;
+          svg.appendChild(el('line', { x1: m.left, y1: y, x2: m.left + plotW, y2: y, stroke: '#1e293b', 'stroke-dasharray': t === 0 ? 'none' : '4,4' }));
+          const lbl = el('text', { x: m.left - 6, y: y + 4, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'end' });
+          lbl.textContent = fmt1(r * maxVal);
+          svg.appendChild(lbl);
+        }
+
+        const slotW = plotW / groups.length;
+        const barW = Math.min(44, slotW * 0.24);
+        const gap = 10;
+
+        groups.forEach((g, idx) => {
+          const cx = m.left + slotW * (idx + 0.5);
+          const hL = (g.left / maxVal) * plotH;
+          const hR = (g.right / maxVal) * plotH;
+          const xL = cx - gap / 2 - barW;
+          const xR = cx + gap / 2;
+          const yL = m.top + plotH - hL;
+          const yR = m.top + plotH - hR;
+
+          const bL = el('rect', { x: xL, y: yL, width: barW, height: Math.max(2, hL), rx: '5', fill: '#22d3ee', class: 'cursor-pointer' });
+          const bR = el('rect', { x: xR, y: yR, width: barW, height: Math.max(2, hR), rx: '5', fill: '#10b981', class: 'cursor-pointer' });
+
+          bL.addEventListener('mousemove', (e) => showTip(dom.sideCompareTip, e, `<p class="font-bold text-white">${escapeHtml(g.label)} · Izquierdo</p><p class="font-mono text-cyan-300 mt-0.5">${fmt1(g.left)} cm</p>`));
+          bL.addEventListener('mouseleave', () => hideTip(dom.sideCompareTip));
+          bR.addEventListener('mousemove', (e) => showTip(dom.sideCompareTip, e, `<p class="font-bold text-white">${escapeHtml(g.label)} · Derecho</p><p class="font-mono text-emerald-300 mt-0.5">${fmt1(g.right)} cm</p>`));
+          bR.addEventListener('mouseleave', () => hideTip(dom.sideCompareTip));
+
+          svg.appendChild(bL);
+          svg.appendChild(bR);
+
+          const vL = el('text', { x: xL + barW / 2, y: Math.max(m.top + 10, yL - 5), fill: '#e2e8f0', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'middle' });
+          vL.textContent = fmt1(g.left);
+          const vR = el('text', { x: xR + barW / 2, y: Math.max(m.top + 10, yR - 5), fill: '#e2e8f0', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'middle' });
+          vR.textContent = fmt1(g.right);
+          svg.appendChild(vL);
+          svg.appendChild(vR);
+
+          const xLbl = el('text', { x: cx, y: H - 14, fill: '#cbd5e1', 'font-size': '11', 'font-weight': '600', 'text-anchor': 'middle' });
+          xLbl.textContent = g.label;
+          svg.appendChild(xLbl);
+        });
+
+        dom.sideCompareCaption.textContent = `${formatDateEs(rec.date)} · Brazos dif: ${fmt1(Math.abs(rec.armRight - rec.armLeft))} cm · Piernas dif: ${fmt1(Math.abs(rec.legRight - rec.legLeft))} cm.`;
+      }
+
+      function renderReportPage() {
+        const list = sortedRecords();
+        if (!list.length) {
+          dom.reportDatePill.textContent = 'Sin registro aún';
+          dom.plainLanguageSummary.innerHTML = '<p class="text-slate-400">Aún no hay mediciones cargadas. Ve a <strong>Cargar Medidas (Privado)</strong> para ingresar el primer registro.</p>';
+          dom.summaryCardsGrid.innerHTML = '';
+          dom.sideCompareSelect.innerHTML = '<option value="">Sin fechas</option>';
+          dom.publicTableBody.innerHTML = '<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400">No hay mediciones registradas todavía.</td></tr>';
+          renderStartVsCurrentSvg([]);
+          renderTrendSvg([]);
+          renderSideCompareSvg(null);
+          return;
+        }
+
+        const first = list[0];
+        const last = list[list.length - 1];
+        const prev = list.length > 1 ? list[list.length - 2] : null;
+        const target = parseNum(state.person.targetWeight);
+        const heightCm = parseNum(state.person.height);
+
+        dom.reportDatePill.textContent = `Última toma: ${formatDateEs(last.date)}`;
+
+        const imc = Number.isFinite(heightCm) && heightCm > 0
+          ? (last.weight / ((heightCm / 100) * (heightCm / 100)))
+          : null;
+
+        const targetPart = Number.isFinite(target) && target > 0
+          ? ` Peso objetivo: <strong>${fmt1(target)} kg</strong> (diferencia actual: <strong>${fmtSigned(last.weight - target, 'kg')}</strong>).`
+          : '';
+
+        dom.plainLanguageSummary.innerHTML = `
+          <p>
+            <strong>${escapeHtml(state.person.name || 'Perfil actual')}</strong>: peso actual de <strong>${fmt1(last.weight)} kg</strong>${imc ? ` (IMC <strong>${fmt1(imc)}</strong>)` : ''}, cambio acumulado desde el inicio (${fmt1(first.weight)} kg) de <strong>${fmtSigned(last.weight - first.weight, 'kg')}</strong>.${targetPart}
+          </p>
+          <p>
+            Cintura: <strong>${fmt1(last.waist)} cm</strong> · Cadera: <strong>${fmt1(last.hip)} cm</strong> · Brazo izquierdo: <strong>${fmt1(last.armLeft)} cm</strong> · Brazo derecho: <strong>${fmt1(last.armRight)} cm</strong> · Pierna izquierda: <strong>${fmt1(last.legLeft)} cm</strong> · Pierna derecha: <strong>${fmt1(last.legRight)} cm</strong>.
+          </p>
+          ${last.notes ? `<p class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3.5 py-2"><strong>Observación:</strong> ${escapeHtml(last.notes)}</p>` : ''}
+        `;
+
+        dom.summaryCardsGrid.innerHTML = `
+          <div class="glass-panel rounded-2xl p-4 space-y-1">
+            <p class="text-xs font-semibold text-slate-400">Peso Actual</p>
+            <p class="text-2xl font-extrabold text-white tabular-nums">${fmt1(last.weight)} <span class="text-sm font-normal text-slate-400">kg</span></p>
+            <p class="text-xs text-emerald-300 tabular-nums">${prev ? `vs. anterior: ${fmtSigned(last.weight - prev.weight, 'kg')}` : `Inicio: ${fmt1(first.weight)} kg`}</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-4 space-y-1">
+            <p class="text-xs font-semibold text-slate-400">Cintura / Cadera</p>
+            <p class="text-xl font-extrabold text-white tabular-nums">${fmt1(last.waist)} / ${fmt1(last.hip)} <span class="text-xs font-normal text-slate-400">cm</span></p>
+            <p class="text-xs text-slate-400 tabular-nums">${prev ? `Cintura: ${fmtSigned(last.waist - prev.waist, 'cm')} · Cadera: ${fmtSigned(last.hip - prev.hip, 'cm')}` : 'Medida central'}</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-4 space-y-1">
+            <p class="text-xs font-semibold text-slate-400">Brazos (Izq / Der)</p>
+            <p class="text-xl font-extrabold text-white tabular-nums">${fmt1(last.armLeft)} / ${fmt1(last.armRight)} <span class="text-xs font-normal text-slate-400">cm</span></p>
+            <p class="text-xs text-cyan-300 tabular-nums">Dif: ${fmt1(Math.abs(last.armRight - last.armLeft))} cm</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-4 space-y-1">
+            <p class="text-xs font-semibold text-slate-400">Piernas (Izq / Der)</p>
+            <p class="text-xl font-extrabold text-white tabular-nums">${fmt1(last.legLeft)} / ${fmt1(last.legRight)} <span class="text-xs font-normal text-slate-400">cm</span></p>
+            <p class="text-xs text-violet-300 tabular-nums">Dif: ${fmt1(Math.abs(last.legRight - last.legLeft))} cm</p>
+          </div>
+        `;
+
+        const prevSel = state.selectedSideRecordId;
+        dom.sideCompareSelect.innerHTML = [...list]
+          .reverse()
+          .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(formatDateEs(r.date))} (${fmt1(r.weight)} kg)</option>`)
+          .join('');
+        const chosenId = list.some((r) => r.id === prevSel) ? prevSel : last.id;
+        state.selectedSideRecordId = chosenId;
+        dom.sideCompareSelect.value = chosenId;
+
+        renderStartVsCurrentSvg(list);
+        renderTrendSvg(list);
+        renderSideCompareSvg(list.find((r) => r.id === chosenId) || last);
+
+        dom.publicTableBody.innerHTML = [...list]
+          .reverse()
+          .map((r) => `
+            <tr class="hover:bg-slate-900/60 transition">
+              <td class="py-3 px-3 font-medium text-white whitespace-nowrap">${escapeHtml(formatDateEs(r.date))}</td>
+              <td class="py-3 px-3 text-emerald-300 font-semibold whitespace-nowrap">${fmt1(r.weight)} kg</td>
+              <td class="py-3 px-3 whitespace-nowrap">${fmt1(r.waist)} cm</td>
+              <td class="py-3 px-3 whitespace-nowrap">${fmt1(r.hip)} cm</td>
+              <td class="py-3 px-3 whitespace-nowrap">${fmt1(r.armLeft)} / ${fmt1(r.armRight)} cm</td>
+              <td class="py-3 px-3 whitespace-nowrap">${fmt1(r.legLeft)} / ${fmt1(r.legRight)} cm</td>
+              <td class="py-3 px-3 text-slate-400 max-w-[240px]">${r.notes ? escapeHtml(r.notes) : '<span class="text-slate-600">—</span>'}</td>
+            </tr>`)
+          .join('');
+      }
+
+      function renderEditor() {
+        dom.lockedBanner.classList.toggle('hidden', state.isUnlocked);
+        dom.editorWorkspace.classList.toggle('hidden', !state.isUnlocked);
+        if (!state.isUnlocked) return;
+
+        dom.personName.value = state.person.name;
+        dom.personAge.value = state.person.age;
+        dom.personHeight.value = state.person.height;
+        dom.personTargetWeight.value = state.person.targetWeight;
+        dom.newAdminPin.value = '';
+
+        const list = [...sortedRecords()].reverse();
+        if (!list.length) {
+          dom.adminRecordsList.innerHTML = '<p class="text-xs text-slate-400">Aún no hay registros guardados.</p>';
+          return;
+        }
+
+        dom.adminRecordsList.innerHTML = list
+          .map((r) => `
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-2.5 text-xs">
+              <div class="space-y-0.5 tabular-nums">
+                <p class="font-semibold text-white">${escapeHtml(formatDateEs(r.date))} · <span class="text-emerald-300">${fmt1(r.weight)} kg</span></p>
+                <p class="text-slate-400">
+                  Cintura ${fmt1(r.waist)} · Cadera ${fmt1(r.hip)} ·
+                  Brazos ${fmt1(r.armLeft)}/${fmt1(r.armRight)} ·
+                  Piernas ${fmt1(r.legLeft)}/${fmt1(r.legRight)} cm
+                </p>
+              </div>
+              <div class="flex items-center gap-2 self-end sm:self-center">
+                <button type="button" data-edit="${escapeHtml(r.id)}" class="btn-secondary px-2.5 py-1 rounded-lg">Editar</button>
+                <button type="button" data-del="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">Borrar</button>
+              </div>
+            </div>`)
+          .join('');
+
+        dom.adminRecordsList.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => startEditMeasure(b.getAttribute('data-edit'))));
+        dom.adminRecordsList.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => deleteMeasure(b.getAttribute('data-del'))));
+      }
+
+      function renderAll() {
+        renderChrome();
+        if (state.activePage === 'report') renderReportPage();
+        else renderEditor();
+      }
+
+      // Eventos
+      dom.toastClose.addEventListener('click', () => dom.toastBanner.classList.add('hidden'));
+      dom.tabReportBtn.addEventListener('click', () => setPage('report'));
+      dom.tabEditorBtn.addEventListener('click', () => {
+        setPage('editor');
+        if (!state.isUnlocked) openAuthModal();
+      });
+
+      dom.authActionBtn.addEventListener('click', () => {
+        if (state.isUnlocked) {
+          state.isUnlocked = false;
+          resetMeasureForm();
+          showToast('info', 'Carga bloqueada', 'Se cerró el modo de edición.');
+          renderAll();
+        } else {
+          openAuthModal();
+        }
+      });
+
+      dom.unlockFromBannerBtn.addEventListener('click', openAuthModal);
+      dom.lockEditorBtn.addEventListener('click', () => {
+        state.isUnlocked = false;
+        resetMeasureForm();
         renderAll();
       });
+
+      dom.closeAuthModalBtn.addEventListener('click', closeAuthModal);
+      dom.cancelAuthBtn.addEventListener('click', closeAuthModal);
+      dom.authModal.addEventListener('click', (e) => { if (e.target === dom.authModal) closeAuthModal(); });
+
+      dom.authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (dom.authPinInput.value.trim() === state.pin) {
+          state.isUnlocked = true;
+          closeAuthModal();
+          setPage('editor');
+          showToast('success', 'Acceso concedido', 'Ya puedes llenar los datos y mediciones.');
+        } else {
+          showToast('error', 'Clave incorrecta', 'Verifica la clave e inténtalo de nuevo.');
+        }
+      });
+
+      dom.openShareBtn.addEventListener('click', () => {
+        const payload = { person: state.person, records: sortedRecords() };
+        dom.shareUrlInput.value = `${window.location.origin}${window.location.pathname}#data=${encodeB64Url(payload)}`;
+        dom.shareJsonArea.value = JSON.stringify(payload, null, 2);
+        dom.shareModal.classList.remove('hidden');
+        dom.shareModal.classList.add('flex');
+      });
+
+      dom.closeShareModalBtn.addEventListener('click', () => {
+        dom.shareModal.classList.add('hidden');
+        dom.shareModal.classList.remove('flex');
+      });
+
+      dom.shareModal.addEventListener('click', (e) => {
+        if (e.target === dom.shareModal) {
+          dom.shareModal.classList.add('hidden');
+          dom.shareModal.classList.remove('flex');
+        }
+      });
+
+      const copyVal = async (val, msg) => {
+        try {
+          await navigator.clipboard.writeText(val);
+          showToast('success', 'Copiado', msg);
+        } catch (_) {
+          showToast('info', 'Copia manual', 'Selecciona y copia el texto.');
+        }
+      };
+
+      dom.copyShareUrlBtn.addEventListener('click', () => copyVal(dom.shareUrlInput.value, 'Enlace copiado.'));
+      dom.copyShareJsonBtn.addEventListener('click', () => copyVal(dom.shareJsonArea.value, 'JSON copiado.'));
+
+      dom.importShareJsonBtn.addEventListener('click', () => {
+        if (!state.isUnlocked) {
+          openAuthModal();
+          return;
+        }
+        try {
+          const parsed = JSON.parse(dom.shareJsonArea.value);
+          if (parsed.person && typeof parsed.person === 'object') {
+            state.person = {
+              name: String(parsed.person.name || '').trim(),
+              age: parsed.person.age === '' || parsed.person.age === undefined ? '' : String(parsed.person.age),
+              height: parsed.person.height === '' || parsed.person.height === undefined ? '' : String(parsed.person.height),
+              targetWeight: parsed.person.targetWeight === '' || parsed.person.targetWeight === undefined ? '' : String(parsed.person.targetWeight),
+            };
+          }
+          if (Array.isArray(parsed.records)) {
+            state.records = parsed.records.map(sanitizeRecord).filter(Boolean);
+          }
+          saveToLocal(true);
+          dom.shareModal.classList.add('hidden');
+          dom.shareModal.classList.remove('flex');
+          renderAll();
+        } catch (_) {
+          showToast('error', 'JSON inválido', 'Revisa el formato del JSON.');
+        }
+      });
+
+      dom.personForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!state.isUnlocked) return;
+        state.person = {
+          name: dom.personName.value.trim(),
+          age: dom.personAge.value.trim(),
+          height: dom.personHeight.value.trim(),
+          targetWeight: dom.personTargetWeight.value.trim(),
+        };
+        const nextPin = dom.newAdminPin.value.trim();
+        if (nextPin) {
+          state.pin = nextPin;
+          dom.newAdminPin.value = '';
+        }
+        saveToLocal(true);
+        renderChrome();
+      });
+
+      dom.clearAllBtn.addEventListener('click', () => {
+        if (!state.isUnlocked) return;
+        if (!window.confirm('¿Borrar todos los registros guardados?')) return;
+        state.records = [];
+        state.selectedSideRecordId = null;
+        resetMeasureForm();
+        saveToLocal(true);
+        renderAll();
+      });
+
+      dom.cancelEditMeasureBtn.addEventListener('click', resetMeasureForm);
+
+      dom.measureForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!state.isUnlocked) return;
+
+        const rec = sanitizeRecord({
+          id: dom.editMeasureId.value || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          date: dom.mDate.value,
+          weight: dom.mWeight.value,
+          waist: dom.mWaist.value,
+          hip: dom.mHip.value,
+          armLeft: dom.mArmLeft.value,
+          armRight: dom.mArmRight.value,
+          legLeft: dom.mLegLeft.value,
+          legRight: dom.mLegRight.value,
+          notes: dom.mNotes.value,
+        });
+
+        if (!rec) {
+          showToast('error', 'Datos incompletos o inválidos', 'Ingresa números mayores que cero en peso, cintura, cadera, brazos y piernas.');
+          return;
+        }
+
+        const idx = state.records.findIndex((r) => r.id === rec.id);
+        if (idx >= 0) state.records[idx] = rec;
+        else state.records.push(rec);
+
+        state.selectedSideRecordId = rec.id;
+        saveToLocal(true);
+        resetMeasureForm();
+        renderAll();
+      });
+
+      dom.reportTrendMetric.addEventListener('change', (e) => {
+        state.trendMetric = e.target.value;
+        renderTrendSvg(sortedRecords());
+      });
+
+      dom.sideCompareSelect.addEventListener('change', (e) => {
+        state.selectedSideRecordId = e.target.value;
+        const rec = state.records.find((r) => r.id === state.selectedSideRecordId) || null;
+        renderSideCompareSvg(rec);
+      });
+
+      loadInitialData();
+      resetMeasureForm();
+      renderAll();
     })();
   </script>
 </body>
