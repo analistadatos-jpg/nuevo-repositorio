@@ -1617,33 +1617,51 @@
         } catch (_) {}
       }
 
+      function extractCloudDataset(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        if (raw.data && typeof raw.data === 'object' && (Array.isArray(raw.data.students) || raw.data.person || Array.isArray(raw.data.records))) {
+          return { dataset: raw.data, rev: Number(raw.data.updatedAt || raw.updatedAt || 0) };
+        }
+        if (Array.isArray(raw.students) || raw.person || Array.isArray(raw.records)) {
+          return { dataset: raw, rev: Number(raw.updatedAt || 0) };
+        }
+        return null;
+      }
+
       async function pushToCloud(showSuccessToast = false) {
-        if (!state.cloudUrl) {
+        const endpoint = String(state.cloudUrl || '').trim();
+        if (!endpoint || !/^https?:\/\//i.test(endpoint)) {
           setSyncStatus('local', 'Modo local / sin URL en la nube');
           return false;
         }
         if (isSyncingNow) return false;
         isSyncingNow = true;
-        setSyncStatus('syncing', 'Sincronizando en la nube...');
+        setSyncStatus('syncing', 'Enviando cambios a la nube...');
         try {
           const rev = touchRevision();
+          const payload = {
+            accion: 'guardar_estado',
+            updatedAt: rev,
+            ...exportPayload(),
+          };
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
-          const res = await fetch(state.cloudUrl, {
+          const timeoutId = controller ? setTimeout(() => controller.abort(), 14000) : null;
+          const res = await fetch(endpoint, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ accion: 'guardar_estado', updatedAt: rev, ...exportPayload() }),
+            body: JSON.stringify(payload),
             signal: controller ? controller.signal : undefined,
           });
           if (timeoutId) clearTimeout(timeoutId);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           saveToLocal(false);
           setSyncStatus('synced', 'Sincronizado en la nube');
-          if (showSuccessToast) showToast('success', 'Sincronizado', 'Datos publicados en la nube para todos.');
+          if (showSuccessToast) showToast('success', 'Sincronizado', 'Datos guardados en la nube (POST).');
           return true;
         } catch (_) {
           setSyncStatus('error', 'Error de nube (guardado local)');
-          if (showSuccessToast) showToast('error', 'Sin conexión a la nube', 'Se guardó en respaldo local.');
+          if (showSuccessToast) showToast('error', 'Error al enviar (POST)', 'Se guardó en respaldo local.');
           return false;
         } finally {
           isSyncingNow = false;
@@ -1651,37 +1669,38 @@
       }
 
       async function pullFromCloud(notifyOnSuccess = false) {
-        if (!state.cloudUrl) {
+        const endpoint = String(state.cloudUrl || '').trim();
+        if (!endpoint || !/^https?:\/\//i.test(endpoint)) {
           setSyncStatus('local', 'Modo local / sin URL en la nube');
           return false;
         }
         if (isSyncingNow) return false;
         isSyncingNow = true;
-        setSyncStatus('syncing', 'Sincronizando en la nube...');
+        setSyncStatus('syncing', 'Consultando nube (GET)...');
         try {
-          const sep = state.cloudUrl.includes('?') ? '&' : '?';
+          const sep = endpoint.includes('?') ? '&' : '?';
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
-          const res = await fetch(`${state.cloudUrl}${sep}_t=${Date.now()}`, {
+          const timeoutId = controller ? setTimeout(() => controller.abort(), 14000) : null;
+          const res = await fetch(`${endpoint}${sep}_t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow',
             cache: 'no-store',
             signal: controller ? controller.signal : undefined,
           });
           if (timeoutId) clearTimeout(timeoutId);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const rawText = await res.text();
-          let data = null;
+          let parsed = null;
           try {
-            data = rawText ? JSON.parse(rawText) : null;
+            parsed = rawText && rawText.trim() ? JSON.parse(rawText) : null;
           } catch (_) {
-            data = null;
+            parsed = null;
           }
-          const candidate = data && typeof data === 'object' && data.data && typeof data.data === 'object'
-            ? data.data
-            : data;
-          if (candidate && typeof candidate === 'object' && (Array.isArray(candidate.students) || candidate.person || Array.isArray(candidate.records))) {
-            const remoteRev = Number(candidate.updatedAt || data?.updatedAt || 0);
+          const extracted = extractCloudDataset(parsed);
+          if (extracted && extracted.dataset) {
+            const remoteRev = extracted.rev;
             if (!remoteRev || remoteRev >= lastUpdatedAt || !localStorage.getItem(STORAGE_KEY)) {
-              const norm = normalizeDataset(candidate);
+              const norm = normalizeDataset(extracted.dataset);
               state.students = norm.students;
               state.activeStudentId = norm.activeStudentId;
               state.selectedSideRecordId = null;
@@ -1691,11 +1710,11 @@
           }
           setSyncStatus('synced', 'Sincronizado en la nube');
           renderAll();
-          if (notifyOnSuccess) showToast('success', 'Sincronizado', 'Datos actualizados desde la nube.');
+          if (notifyOnSuccess) showToast('success', 'Sincronizado', 'Datos obtenidos desde la nube (GET).');
           return true;
         } catch (_) {
           setSyncStatus('error', 'Error de nube (modo local)');
-          if (notifyOnSuccess) showToast('error', 'No se pudo sincronizar', 'Mostrando datos locales.');
+          if (notifyOnSuccess) showToast('error', 'Error al consultar (GET)', 'Mostrando datos locales.');
           return false;
         } finally {
           isSyncingNow = false;
@@ -1713,8 +1732,15 @@
 
       function loadInitialData() {
         try {
-          const savedUrl = localStorage.getItem(CLOUD_URL_KEY);
-          if (savedUrl && savedUrl.trim()) state.cloudUrl = savedUrl.trim();
+          const params = new URLSearchParams(window.location.search || '');
+          const qUrl = (params.get('endpoint') || params.get('cloud') || params.get('api') || '').trim();
+          if (qUrl && /^https?:\/\//i.test(qUrl)) {
+            state.cloudUrl = qUrl;
+            try { localStorage.setItem(CLOUD_URL_KEY, qUrl); } catch (_) {}
+          } else {
+            const savedUrl = localStorage.getItem(CLOUD_URL_KEY);
+            if (savedUrl && savedUrl.trim()) state.cloudUrl = savedUrl.trim();
+          }
         } catch (_) {}
 
         let fromUrl = null;
