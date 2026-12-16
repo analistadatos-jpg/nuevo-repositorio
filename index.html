@@ -1566,10 +1566,37 @@
         return JSON.parse(new TextDecoder().decode(bytes));
       }
 
+      let lastUpdatedAt = 0;
+      let isSyncingNow = false;
+
+      window.addEventListener('error', (event) => {
+        try {
+          if (event && event.message) {
+            setSyncStatus('error', 'Modo seguro activo (sin interrupciones)');
+          }
+        } catch (_) {}
+      });
+
+      window.addEventListener('unhandledrejection', () => {
+        try {
+          if (state.cloudUrl) {
+            setSyncStatus('error', 'Error de red temporal (respaldo local activo)');
+          }
+        } catch (_) {}
+      });
+
+      function touchRevision() {
+        const now = Date.now();
+        lastUpdatedAt = now > lastUpdatedAt ? now : lastUpdatedAt + 1;
+        return lastUpdatedAt;
+      }
+
       function saveToLocal(notify = false) {
         try {
+          const rev = lastUpdatedAt || touchRevision();
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             pin: state.pin,
+            updatedAt: rev,
             ...exportPayload(),
           }));
           if (!state.cloudUrl) {
@@ -1577,7 +1604,7 @@
           }
           if (notify) showToast('success', 'Guardado local', 'Datos guardados en este navegador.');
         } catch (_) {
-          showToast('error', 'Error', 'No se pudo guardar localmente.');
+          try { showToast('error', 'Error', 'No se pudo guardar localmente.'); } catch (__){}
         }
       }
 
@@ -1595,21 +1622,31 @@
           setSyncStatus('local', 'Modo local / sin URL en la nube');
           return false;
         }
-        setSyncStatus('syncing', 'Sincronizando...');
+        if (isSyncingNow) return false;
+        isSyncingNow = true;
+        setSyncStatus('syncing', 'Sincronizando en la nube...');
         try {
+          const rev = touchRevision();
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
           const res = await fetch(state.cloudUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ accion: 'guardar_estado', ...exportPayload() }),
+            body: JSON.stringify({ accion: 'guardar_estado', updatedAt: rev, ...exportPayload() }),
+            signal: controller ? controller.signal : undefined,
           });
+          if (timeoutId) clearTimeout(timeoutId);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          saveToLocal(false);
           setSyncStatus('synced', 'Sincronizado en la nube');
-          if (showSuccessToast) showToast('success', 'Sincronizado', 'Datos enviados a la nube.');
+          if (showSuccessToast) showToast('success', 'Sincronizado', 'Datos publicados en la nube para todos.');
           return true;
         } catch (_) {
           setSyncStatus('error', 'Error de nube (guardado local)');
-          if (showSuccessToast) showToast('error', 'Sin conexión a la nube', 'Se guardó localmente.');
+          if (showSuccessToast) showToast('error', 'Sin conexión a la nube', 'Se guardó en respaldo local.');
           return false;
+        } finally {
+          isSyncingNow = false;
         }
       }
 
@@ -1618,21 +1655,39 @@
           setSyncStatus('local', 'Modo local / sin URL en la nube');
           return false;
         }
-        setSyncStatus('syncing', 'Sincronizando...');
+        if (isSyncingNow) return false;
+        isSyncingNow = true;
+        setSyncStatus('syncing', 'Sincronizando en la nube...');
         try {
           const sep = state.cloudUrl.includes('?') ? '&' : '?';
-          const res = await fetch(`${state.cloudUrl}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
+          const res = await fetch(`${state.cloudUrl}${sep}_t=${Date.now()}`, {
+            cache: 'no-store',
+            signal: controller ? controller.signal : undefined,
+          });
+          if (timeoutId) clearTimeout(timeoutId);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
+          const rawText = await res.text();
+          let data = null;
+          try {
+            data = rawText ? JSON.parse(rawText) : null;
+          } catch (_) {
+            data = null;
+          }
           const candidate = data && typeof data === 'object' && data.data && typeof data.data === 'object'
             ? data.data
             : data;
           if (candidate && typeof candidate === 'object' && (Array.isArray(candidate.students) || candidate.person || Array.isArray(candidate.records))) {
-            const norm = normalizeDataset(candidate);
-            state.students = norm.students;
-            state.activeStudentId = norm.activeStudentId;
-            state.selectedSideRecordId = null;
-            saveToLocal(false);
+            const remoteRev = Number(candidate.updatedAt || data?.updatedAt || 0);
+            if (!remoteRev || remoteRev >= lastUpdatedAt || !localStorage.getItem(STORAGE_KEY)) {
+              const norm = normalizeDataset(candidate);
+              state.students = norm.students;
+              state.activeStudentId = norm.activeStudentId;
+              state.selectedSideRecordId = null;
+              if (remoteRev) lastUpdatedAt = Math.max(lastUpdatedAt, remoteRev);
+              saveToLocal(false);
+            }
           }
           setSyncStatus('synced', 'Sincronizado en la nube');
           renderAll();
@@ -1642,10 +1697,13 @@
           setSyncStatus('error', 'Error de nube (modo local)');
           if (notifyOnSuccess) showToast('error', 'No se pudo sincronizar', 'Mostrando datos locales.');
           return false;
+        } finally {
+          isSyncingNow = false;
         }
       }
 
       async function persistChanges(notifyLocal = true, notifyCloud = false) {
+        touchRevision();
         saveToLocal(notifyLocal);
         renderAll();
         if (state.cloudUrl) {
@@ -1674,10 +1732,14 @@
         const src = fromUrl || fromLocal;
         if (src && typeof src === 'object') {
           if (typeof src.pin === 'string' && src.pin.trim()) state.pin = src.pin.trim();
+          if (typeof src.updatedAt === 'number' && src.updatedAt > 0) lastUpdatedAt = src.updatedAt;
           const norm = normalizeDataset(src);
           state.students = norm.students;
           state.activeStudentId = norm.activeStudentId;
-          if (fromUrl) saveToLocal(false);
+          if (fromUrl) {
+            touchRevision();
+            saveToLocal(false);
+          }
         } else {
           const norm = normalizeDataset(SEED_DATA);
           state.students = norm.students;
@@ -1692,10 +1754,15 @@
       function startCloudPolling() {
         clearInterval(pollTimer);
         pollTimer = setInterval(() => {
-          if (state.cloudUrl && state.syncMode !== 'syncing') {
+          if (state.cloudUrl && state.syncMode !== 'syncing' && !isSyncingNow) {
             pullFromCloud(false);
           }
         }, 8000);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && state.cloudUrl && !isSyncingNow) {
+            pullFromCloud(false);
+          }
+        });
       }
 
       function downloadUpdatedHtml() {
