@@ -3,74 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AntropoLab — Control de Peso y Medidas Corporales</title>
+  <title>AntropoLab — Control de Peso, Medidas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
-    // Configure Tailwind fonts and theme extensions
+    // Configure Tailwind font stacks for UI and monospace telemetry
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
+          },
+        },
+      },
     };
   </script>
   <style>
-    /* Dark UI foundation with emerald and cyan accents */
+    /* Dark visual foundation with emerald and cyan accents */
     body {
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #070c14;
       color: #e2e8f0;
       overflow-x: hidden;
     }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    .glass-panel {
-      background: linear-gradient(180deg, rgba(18, 29, 48, 0.95) 0%, rgba(12, 20, 33, 0.99) 100%);
-      border: 1px solid rgba(51, 78, 122, 0.4);
-      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
+
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(17, 28, 46, 0.96) 0%, rgba(11, 18, 30, 0.99) 100%);
+      border: 1px solid rgba(51, 78, 122, 0.42);
+      box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.75);
+    }
+
     .input-field {
       width: 100%;
-      background-color: #09101c;
-      border: 1px solid #243757;
+      background-color: #080f1b;
+      border: 1px solid #243859;
       color: #f8fafc;
       border-radius: 0.65rem;
       padding: 0.58rem 0.72rem;
-      font-size: 0.88rem;
+      font-size: 0.875rem;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
     .input-field:focus {
       outline: none;
       border-color: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
     }
+
     .btn-primary {
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #04130e;
       font-weight: 700;
       transition: transform 0.12s ease, filter 0.15s ease;
     }
-    .btn-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
     .btn-secondary {
-      background-color: #121d30;
-      border: 1px solid #2c4369;
+      background-color: #121e33;
+      border: 1px solid #2d4670;
       color: #e2e8f0;
       font-weight: 600;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    .btn-secondary:hover { background-color: #18263e; border-color: #3e5e91; }
+
+    .btn-secondary:hover {
+      background-color: #192945;
+      border-color: #42669e;
+    }
+
+    .canvas-3d {
+      display: block;
+      width: 100%;
+      height: 310px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .canvas-3d:active {
+      cursor: grabbing;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-  <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+  <div class="max-w-[1460px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
 
-    <!-- Toast notification banner -->
+    <!-- Toast Notification Banner -->
     <div id="toastBanner" class="fixed bottom-5 right-5 z-50 max-w-md w-[calc(100vw-2.5rem)] hidden">
       <div id="toastCard" class="rounded-xl border px-4 py-3 shadow-2xl backdrop-blur-md flex items-start gap-3">
         <span id="toastIcon" class="mt-0.5 text-base font-extrabold"></span>
@@ -78,11 +106,11 @@
           <p id="toastTitle" class="font-semibold"></p>
           <p id="toastMessage" class="text-xs opacity-90 mt-0.5"></p>
         </div>
-        <button id="toastClose" type="button" class="text-xs opacity-70 hover:opacity-100 px-1.5 py-0.5 rounded">✕</button>
+        <button id="toastClose" type="button" aria-label="Cerrar notificación" class="text-xs opacity-75 hover:opacity-100 px-1.5 py-0.5 rounded">✕</button>
       </div>
     </div>
 
-    <!-- Private access modal -->
+    <!-- Private Access PIN Modal -->
     <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div class="glass-panel max-w-md w-full rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -90,12 +118,12 @@
             <h3 class="text-base font-bold text-white">Acceso de Carga y Edición</h3>
             <p class="text-xs text-slate-400 mt-0.5">Ingresa la clave autorizada para habilitar los formularios.</p>
           </div>
-          <button id="closeAuthModalBtn" type="button" class="btn-secondary px-2.5 py-1 rounded-lg text-xs">✕</button>
+          <button id="closeAuthModalBtn" type="button" aria-label="Cerrar modal de clave" class="btn-secondary px-2.5 py-1 rounded-lg text-xs">✕</button>
         </div>
         <form id="authForm" class="space-y-3">
           <div>
             <label for="authPinInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Clave de acceso</label>
-            <input id="authPinInput" type="password" required autocomplete="current-password" class="input-field" placeholder="Escribe la clave" />
+            <input id="authPinInput" type="password" required autocomplete="current-password" class="input-field font-mono" placeholder="Escribe la clave" />
           </div>
           <div class="flex justify-end gap-2 pt-1">
             <button id="cancelAuthBtn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs">Cancelar</button>
@@ -105,7 +133,7 @@
       </div>
     </div>
 
-    <!-- Share link, cloud endpoint & JSON backup modal -->
+    <!-- Cloud Endpoint, Shareable Link & JSON Backup Modal -->
     <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div class="glass-panel max-w-2xl w-full rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -113,38 +141,35 @@
             <h3 class="text-base font-bold text-white">Nube, Enlace de Lectura y Respaldo JSON</h3>
             <p class="text-xs text-slate-400 mt-0.5">Configura el endpoint en la nube, comparte el enlace embebido o respalda/importa JSON.</p>
           </div>
-          <button id="closeShareModalBtn" type="button" class="btn-secondary px-2.5 py-1 rounded-lg text-xs">✕</button>
+          <button id="closeShareModalBtn" type="button" aria-label="Cerrar modal de respaldo" class="btn-secondary px-2.5 py-1 rounded-lg text-xs">✕</button>
         </div>
 
-        <!-- Cloud HTTP endpoint configuration -->
-        <div class="space-y-1.5 rounded-xl bg-slate-950/75 border border-slate-800 p-3.5">
+        <div class="space-y-1.5 rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
           <label for="cloudEndpointInput" class="block text-xs font-semibold text-emerald-300">
-            URL del Endpoint en la Nube (Google Apps Script Web App / HTTP GET &amp; POST)
+            URL del Endpoint en la Nube (HTTP GET &amp; POST / Google Apps Script)
           </label>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="cloudEndpointInput" type="url" class="input-field font-mono text-xs" placeholder="https://script.google.com/macros/s/.../exec" />
             <button id="saveCloudEndpointBtn" type="button" class="btn-primary px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">
               Guardar y sincronizar
             </button>
-            <button id="clearCloudEndpointBtn" type="button" class="btn-secondary px-3 py-2 rounded-xl text-xs whitespace-nowrap">
+            <button id="clearCloudEndpointBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">
               Limpiar URL
             </button>
           </div>
           <p class="text-[11px] text-slate-400 leading-relaxed">
-            El endpoint debe aceptar <span class="font-mono text-slate-300">GET</span> devolviendo <span class="font-mono text-slate-300">{ person, records }</span> y <span class="font-mono text-slate-300">POST</span> guardando el mismo objeto JSON.
+            Acepta <span class="font-mono text-slate-300">GET</span> devolviendo <span class="font-mono text-slate-300">{ students, activeStudentId }</span> y <span class="font-mono text-slate-300">POST</span> guardando el mismo objeto JSON.
           </p>
         </div>
 
-        <!-- Shareable hash link -->
         <div class="space-y-1.5">
-          <label for="shareUrlInput" class="block text-xs font-semibold text-cyan-300">Enlace de visualización con datos</label>
+          <label for="shareUrlInput" class="block text-xs font-semibold text-cyan-300">Enlace de visualización con datos (#data=)</label>
           <div class="flex gap-2">
             <input id="shareUrlInput" type="text" readonly class="input-field font-mono text-xs" />
             <button id="copyShareUrlBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">Copiar enlace</button>
           </div>
         </div>
 
-        <!-- JSON backup and import -->
         <div class="space-y-1.5">
           <label for="shareJsonArea" class="block text-xs font-semibold text-slate-300">Respaldo JSON</label>
           <textarea id="shareJsonArea" rows="6" class="input-field font-mono text-xs"></textarea>
@@ -157,27 +182,33 @@
       </div>
     </div>
 
-    <!-- Top header with navigation, profile metrics, and live sync status -->
+    <!-- Top Header & Main Navigation -->
     <header class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
             <span id="roleBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
               Vista de Lectura
             </span>
-            <span class="text-xs text-slate-400">Peso · Cintura · Cadera · Brazos (Izq / Der) · Piernas (Izq / Der)</span>
+            <span class="text-xs text-slate-400">Peso · Cintura · Cadera · Brazos (Izq / Der) · Piernas (Izq / Der) · Gráficas 3D</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            AntropoLab <span class="text-emerald-400">Control de Peso y Medidas Corporales</span>
+          <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-white">
+            AntropoLab — Control de Peso, Medidas
           </h1>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex rounded-xl bg-slate-900/95 border border-slate-700/80 p-1">
-            <button id="tabReportBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition">
-              Datos y Gráficas
+          <div class="inline-flex flex-wrap rounded-xl bg-slate-950/90 border border-slate-700/80 p-1 gap-1">
+            <button id="tabReportBtn" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition">
+              Datos y Gráficas 3D
             </button>
-            <button id="tabEditorBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
+            <button id="tabStudentsBtn" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
+              Alumnos y Nutrición
+            </button>
+            <button id="tabMethodologyBtn" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
+              Ejercicios y Metodología
+            </button>
+            <button id="tabEditorBtn" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
               Cargar Medidas (Privado)
             </button>
           </div>
@@ -193,6 +224,7 @@
         </div>
       </div>
 
+      <!-- Active Student Profile & Sync Status Bar -->
       <div class="pt-3 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
         <div class="flex flex-wrap items-center gap-2">
           <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70">
@@ -219,105 +251,186 @@
       </div>
     </header>
 
+    <!-- Quick Student Switcher Bar -->
+    <section id="quickStudentBar" class="glass-panel rounded-2xl px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <span class="font-bold text-emerald-300">Alumno activo:</span>
+        <span id="quickStudentBadge" class="font-semibold text-white"></span>
+        <span id="quickStudentNutritionHint" class="text-xs text-slate-400"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="quickStudentSelect" class="text-xs font-semibold text-slate-300">Seleccionar alumno:</label>
+        <select id="quickStudentSelect" class="input-field py-1.5 px-3 text-xs sm:text-sm w-auto min-w-[210px]"></select>
+        <button id="jumpToNutritionBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-xl text-xs">
+          Ver Plan Nutricional
+        </button>
+      </div>
+    </section>
+
     <!-- ===================================================================== -->
-    <!-- VIEW 1: WRITTEN SUMMARY, KPI CARDS, SVG CHARTS & HISTORY TABLE        -->
+    <!-- TAB 1: DATOS Y GRÁFICAS 3D                                            -->
     <!-- ===================================================================== -->
     <main id="reportPage" class="space-y-6">
+      <!-- Written Summary -->
       <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="text-lg sm:text-xl font-bold text-white">Resumen Escrito del Estado Actual</h2>
-            <p class="text-xs text-slate-400">Lectura clara de peso, cintura, cadera, brazos (izq/der) y piernas (izq/der).</p>
+            <h2 id="summarySectionTitle" class="text-lg sm:text-xl font-bold text-white">RESUMEN</h2>
+            <p class="text-xs text-slate-400">Cómo empezó, cómo va con todas las medidas agregadas y detalle actual de peso, cintura, cadera, brazos y piernas.</p>
           </div>
           <span id="reportDatePill" class="text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 self-start sm:self-auto">
             Sin registro aún
           </span>
         </div>
-        <div id="plainLanguageSummary" class="space-y-3 text-sm text-slate-200 leading-relaxed">
-          <p class="text-slate-400">Aún no hay mediciones cargadas. Ve a <strong>Cargar Medidas (Privado)</strong> para ingresar el primer registro.</p>
-        </div>
+        <div id="plainLanguageSummary" class="space-y-3 text-sm text-slate-200 leading-relaxed"></div>
       </section>
 
+      <!-- KPI Cards -->
       <section id="summaryCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></section>
 
+      <!-- Interactive 3D Charts -->
       <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <!-- Chart 1: Start vs. Current -->
+        <!-- 3D Chart 1: Temporal Evolution Across All Measurements -->
         <div class="xl:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
-          <div>
-            <h3 class="text-lg font-bold text-white">Cómo Inició vs. Cómo Va</h3>
-            <p class="text-xs text-slate-400">Comparación entre primera toma y última toma registrada.</p>
-          </div>
-          <div class="flex items-center gap-4 text-xs">
-            <span class="flex items-center gap-1.5 text-slate-300 font-semibold">
-              <span class="w-3 h-3 rounded-sm bg-slate-500"></span> Inicio
-            </span>
-            <span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
-              <span class="w-3 h-3 rounded-sm bg-emerald-400"></span> Actual
-            </span>
-          </div>
-          <div class="relative rounded-xl bg-slate-950/90 border border-slate-800 p-3">
-            <svg id="startVsCurrentSvg" viewBox="0 0 480 300" class="w-full h-[260px] select-none touch-manipulation"></svg>
-            <div id="startVsCurrentTip" class="hidden pointer-events-none fixed sm:absolute z-30 rounded-xl bg-slate-900/95 border border-emerald-500/40 px-3 py-2 text-xs shadow-xl max-w-[230px]"></div>
-          </div>
-          <p id="startVsCurrentCaption" class="text-xs text-slate-400">Se requiere al menos 1 registro.</p>
-        </div>
-
-        <!-- Chart 2: Trend over time -->
-        <div class="xl:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
             <div>
-              <h3 class="text-lg font-bold text-white">Evolución en el Tiempo</h3>
-              <p class="text-xs text-slate-400">Toca o pasa el cursor por cada fecha registrada.</p>
+              <span class="inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1">
+                3D Evolución · Todas las Tomas
+              </span>
+              <h3 class="text-base sm:text-lg font-bold text-white">Trayectoria 3D por Métrica</h3>
+              <p class="text-xs text-slate-400">Arrastra para rotar. Muestra inicio, cada medida agregada y cómo va.</p>
             </div>
-            <select id="reportTrendMetric" class="input-field py-1.5 px-2.5 text-xs w-auto">
+            <select id="reportTrendMetric" class="input-field py-1.5 px-2 text-xs w-auto">
               <option value="weight">Peso (kg)</option>
               <option value="waist">Cintura (cm)</option>
               <option value="hip">Cadera (cm)</option>
-              <option value="armLeft">Brazo izquierdo (cm)</option>
-              <option value="armRight">Brazo derecho (cm)</option>
-              <option value="legLeft">Pierna izquierda (cm)</option>
-              <option value="legRight">Pierna derecha (cm)</option>
+              <option value="armLeft">Brazo izq (cm)</option>
+              <option value="armRight">Brazo der (cm)</option>
+              <option value="legLeft">Pierna izq (cm)</option>
+              <option value="legRight">Pierna der (cm)</option>
             </select>
           </div>
-          <div class="relative rounded-xl bg-slate-950/90 border border-slate-800 p-3">
-            <svg id="reportTrendSvg" viewBox="0 0 480 300" class="w-full h-[260px] select-none touch-manipulation"></svg>
-            <div id="reportTrendTip" class="hidden pointer-events-none fixed sm:absolute z-30 rounded-xl bg-slate-900/95 border border-emerald-500/40 px-3 py-2 text-xs shadow-xl max-w-[230px]"></div>
+
+          <div class="flex flex-wrap items-center gap-3 text-[11px]">
+            <span class="flex items-center gap-1.5 text-amber-300 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> Inicio (1ª toma)
+            </span>
+            <span class="flex items-center gap-1.5 text-cyan-300 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span> Medidas intermedias
+            </span>
+            <span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> Cómo va (última)
+            </span>
           </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-950/80 border border-slate-800/90 px-2.5 py-1.5 text-[11px]">
+            <span class="text-slate-400">Vista 3D:</span>
+            <div class="flex items-center gap-1.5">
+              <button id="angleTrendIsoBtn" type="button" class="btn-secondary px-2 py-0.5 rounded text-[11px]">Isométrica</button>
+              <button id="angleTrendFrontBtn" type="button" class="btn-secondary px-2 py-0.5 rounded text-[11px]">Frontal</button>
+              <button id="resetTrend3dBtn" type="button" class="btn-secondary px-2 py-0.5 rounded text-[11px]">Reset</button>
+            </div>
+          </div>
+
+          <div class="relative rounded-xl bg-slate-950/95 border border-slate-800 p-2 overflow-hidden">
+            <canvas id="trend3dCanvas" class="canvas-3d"></canvas>
+            <div id="trend3dTip" class="hidden pointer-events-none fixed z-40 rounded-xl bg-slate-900/95 border border-emerald-500/45 px-3 py-2 text-xs shadow-2xl max-w-[270px]"></div>
+          </div>
+
           <p id="reportTrendCaption" class="text-xs text-slate-400">Sin datos para graficar.</p>
         </div>
 
-        <!-- Chart 3: Left vs. Right symmetry -->
+        <!-- 3D Chart 2: How It Started vs How It Goes + All Added Measures -->
         <div class="xl:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
             <div>
-              <h3 class="text-lg font-bold text-white">Izquierda vs. Derecha</h3>
-              <p class="text-xs text-slate-400">Brazos y piernas en la fecha seleccionada.</p>
+              <span class="inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-1">
+                3D Inicio vs. Cómo Va · Todas las Medidas
+              </span>
+              <h3 class="text-base sm:text-lg font-bold text-white">Cómo Empezó vs. Cómo Va 3D</h3>
+              <p class="text-xs text-slate-400">Barras 3D de inicio, recorrido de tomas y estado actual en todas las medidas.</p>
             </div>
-            <select id="sideCompareSelect" class="input-field py-1.5 px-2.5 text-xs w-auto">
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-[11px]">
+            <span class="flex items-center gap-1.5 text-slate-300 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-sm bg-slate-500"></span> Empezó (1ª toma)
+            </span>
+            <span class="flex items-center gap-1.5 text-cyan-300 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span> Prom. tomas intermedias
+            </span>
+            <span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> Cómo va (última)
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-950/80 border border-slate-800/90 px-2.5 py-1.5 text-[11px]">
+            <span class="text-slate-400">Vista 3D:</span>
+            <div class="flex items-center gap-1.5">
+              <button id="angleStartIsoBtn" type="button" class="btn-secondary px-2 py-0.5 rounded text-[11px]">Isométrica</button>
+              <button id="angleStartFrontBtn" type="button" class="btn-secondary px-2 py-0.5 rounded text-[11px]">Frontal</button>
+              <button id="resetStart3dBtn" type="button" class="btn-secondary px-2 py-0.5 rounded text-[11px]">Reset</button>
+            </div>
+          </div>
+
+          <div class="relative rounded-xl bg-slate-950/95 border border-slate-800 p-2 overflow-hidden">
+            <canvas id="start3dCanvas" class="canvas-3d"></canvas>
+            <div id="start3dTip" class="hidden pointer-events-none fixed z-40 rounded-xl bg-slate-900/95 border border-cyan-500/45 px-3 py-2 text-xs shadow-2xl max-w-[270px]"></div>
+          </div>
+
+          <p id="startVsCurrentCaption" class="text-xs text-slate-400">Se requiere al menos 1 registro.</p>
+        </div>
+
+        <!-- 3D Chart 3: Left vs Right Symmetry Across Measurements -->
+        <div class="xl:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30 mb-1">
+                3D Simetría · Inicio y Toma Elegida
+              </span>
+              <h3 class="text-base sm:text-lg font-bold text-white">Simetría 3D Izquierda vs. Derecha</h3>
+              <p class="text-xs text-slate-400">Compara el inicio (1ª toma) y la toma elegida en brazos y piernas.</p>
+            </div>
+            <select id="sideCompareSelect" class="input-field py-1.5 px-2 text-xs w-auto">
               <option value="">Sin fechas</option>
             </select>
           </div>
-          <div class="flex items-center gap-4 text-xs">
+
+          <div class="flex flex-wrap items-center gap-3 text-[11px]">
+            <span class="flex items-center gap-1.5 text-slate-300 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-sm bg-slate-500"></span> Inicio (1ª toma)
+            </span>
             <span class="flex items-center gap-1.5 text-cyan-300 font-semibold">
-              <span class="w-3 h-3 rounded-sm bg-cyan-400"></span> Izquierdo / Izq
+              <span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span> Izquierdo (toma)
             </span>
             <span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
-              <span class="w-3 h-3 rounded-sm bg-emerald-400"></span> Derecho / Der
+              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> Derecho (toma)
             </span>
           </div>
-          <div class="relative rounded-xl bg-slate-950/90 border border-slate-800 p-3">
-            <svg id="sideCompareSvg" viewBox="0 0 480 300" class="w-full h-[260px] select-none touch-manipulation"></svg>
-            <div id="sideCompareTip" class="hidden pointer-events-none fixed sm:absolute z-30 rounded-xl bg-slate-900/95 border border-cyan-500/40 px-3 py-2 text-xs shadow-xl max-w-[230px]"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-950/80 border border-slate-800/90 px-2.5 py-1.5 text-[11px]">
+            <span class="text-slate-400">Vista 3D:</span>
+            <div class="flex items-center gap-1.5">
+              <button id="angleSideIsoBtn" type="button" class="btn-secondary px-2 py-0.5 rounded text-[11px]">Isométrica</button>
+              <button id="angleSideFrontBtn" type="button" class="btn-secondary px-2 py-0.5 rounded text-[11px]">Frontal</button>
+              <button id="resetSide3dBtn" type="button" class="btn-secondary px-2 py-0.5 rounded text-[11px]">Reset</button>
+            </div>
           </div>
+
+          <div class="relative rounded-xl bg-slate-950/95 border border-slate-800 p-2 overflow-hidden">
+            <canvas id="side3dCanvas" class="canvas-3d"></canvas>
+            <div id="side3dTip" class="hidden pointer-events-none fixed z-40 rounded-xl bg-slate-900/95 border border-violet-500/45 px-3 py-2 text-xs shadow-2xl max-w-[270px]"></div>
+          </div>
+
           <p id="sideCompareCaption" class="text-xs text-slate-400">Selecciona una toma para comparar lados.</p>
         </div>
       </section>
 
-      <!-- Chronological measurements history table -->
+      <!-- Chronological Measurements Table -->
       <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
         <div>
           <h3 class="text-lg font-bold text-white">Historial Detallado de Mediciones</h3>
-          <p class="text-xs text-slate-400">Registro cronológico con fecha, peso, cintura, cadera, brazos y piernas.</p>
+          <p class="text-xs text-slate-400">Todas las medidas agregadas para el alumno activo con fecha, peso, cintura, cadera, brazos y piernas.</p>
         </div>
         <div class="overflow-x-auto rounded-xl border border-slate-800">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -339,150 +452,383 @@
     </main>
 
     <!-- ===================================================================== -->
-    <!-- VIEW 2: PRIVATE DATA ENTRY & MEASUREMENT FORMS                        -->
+    <!-- TAB 2: ALUMNOS Y NUTRICIÓN INDEPENDIENTE                              -->
+    <!-- ===================================================================== -->
+    <section id="studentsPage" class="hidden space-y-6">
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Sección de Alumnos — Resultados Independientes</h2>
+            <p class="text-xs text-slate-400">
+              Cada alumno consulta su propio progreso, gráficas 3D y apartado nutricional independiente.
+            </p>
+          </div>
+          <button id="openAddStudentFromTabBtn" type="button" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm self-start md:self-auto">
+            + Crear / Editar Alumno (Privado)
+          </button>
+        </div>
+        <div id="studentsDirectoryCards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Individual Nutrition Section for Active Student -->
+      <div id="individualNutritionPanel" class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 mb-1.5">
+              Apartado Nutricional Individual del Alumno
+            </span>
+            <h3 id="nutritionPlanHeading" class="text-lg sm:text-xl font-bold text-white">Plan Nutricional</h3>
+            <p id="nutritionPlanSubheading" class="text-xs text-slate-400"></p>
+          </div>
+          <span id="nutritionPlanTag" class="text-xs font-mono px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 self-start lg:self-auto"></span>
+        </div>
+        <div id="nutritionPlanBody" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: EJERCICIOS REALIZADOS Y METODOLOGÍA                            -->
+    <!-- ===================================================================== -->
+    <section id="methodologyPage" class="hidden space-y-6">
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="border-b border-slate-800 pb-3">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 mb-1.5">
+            Ejercicios Realizados y Metodología
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">Biseries + Cardio de Aceleración y Cuidado Articular</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Nomenclatura técnica, beneficios metabólicos y selección de ejercicios según postura, peso, posición y protección articular.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-slate-950/85 border border-emerald-500/30 p-5 space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <h3 class="text-base font-bold text-emerald-300">1. Trabajo en Biseries + Cardio de Aceleración</h3>
+            <p>
+              <strong>Hemos implementado el trabajo en biseries + cardio de aceleración</strong> combinando dos ejercicios consecutivos con transiciones ágiles e intervalos de <strong>cardio de aceleración</strong>.
+            </p>
+            <p class="text-slate-300">
+              <strong>Nomenclatura técnica de referencia:</strong> <em>Compound Set / Superset</em> (biserie) combinado con <em>Cardio Finisher / Sprint-Interval Metabolic Conditioning (HIIT de aceleración)</em> según el contexto de acondicionamiento metabólico.
+            </p>
+            <p class="text-slate-300">
+              <strong>¿Qué nos permite?</strong> Incrementar la densidad metabólica y el gasto energético total, optimizar el tiempo de sesión, sostener el estímulo cardiorrespiratorio y potenciar el consumo de oxígeno post-esfuerzo (<strong>EPOC</strong>).
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/85 border border-cyan-500/30 p-5 space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <h3 class="text-base font-bold text-cyan-300">2. Postura, Peso, Posición y Protección Articular</h3>
+            <p>
+              Analizando la <strong>postura</strong>, el <strong>peso corporal</strong>, la <strong>posición</strong> y demás variables individuales de cada alumno, seleccionamos ejercicios que permiten el trabajo efectivo <strong>sin afectar las articulaciones</strong>.
+            </p>
+            <p class="text-slate-300">
+              Ajustamos la alineación postural, la carga, el ángulo/posición corporal, el rango de movimiento seguro y el nivel de impacto para proteger rodillas, cadera, columna, hombros y tobillos.
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950/90 border border-violet-500/30 p-5 space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h3 class="text-base font-bold text-violet-300">3. Control tras Biseries + Cardio de Aceleración</h3>
+            <button id="copyObservationBtn" type="button" class="btn-secondary px-3.5 py-1.5 rounded-xl text-xs self-start sm:self-auto">
+              Copiar observación estándar
+            </button>
+          </div>
+          <p class="font-mono text-xs bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-emerald-200">
+            Control tras biseries + cardio de aceleración: evaluación tras trabajo en biseries y cardio de aceleración adaptado a postura, peso, posición y cuidado articular para verificar respuesta corporal, simetría y ajustes.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="methodologyExercisesTitle" class="text-base sm:text-lg font-bold text-white">Ejercicios Realizados por el Alumno</h3>
+            <span id="methodologyExercisesCount" class="text-xs font-mono text-cyan-300">0 registros</span>
+          </div>
+          <div id="methodologyExercisesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: CARGAR MEDIDAS (PRIVADO)                                       -->
     <!-- ===================================================================== -->
     <section id="editorPage" class="hidden space-y-6">
       <div id="lockedBanner" class="glass-panel rounded-2xl p-6 text-center space-y-3">
         <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-300 flex items-center justify-center text-xl">🔒</div>
         <h2 class="text-lg font-bold text-white">Carga Privada Bloqueada</h2>
         <p class="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto">
-          Ingresa la clave de acceso para mostrar los formularios y guardar o editar medidas.
+          Ingresa la clave de acceso para crear alumnos, editar perfiles, cargar mediciones, registrar ejercicios o editar el apartado nutricional de cada alumno.
         </p>
         <button id="unlockFromBannerBtn" type="button" class="btn-primary px-5 py-2.5 rounded-xl text-sm">
           Ingresar clave para cargar medidas
         </button>
       </div>
 
-      <div id="editorWorkspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Profile form (4 cols) -->
-        <div class="lg:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div>
-              <h2 class="text-lg font-bold text-white">Datos del Perfil</h2>
-              <p class="text-xs text-slate-400">Nombre, edad, estatura y peso objetivo.</p>
+      <div id="editorWorkspace" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left Column: Students & Profile (4 cols) -->
+          <div class="lg:col-span-4 glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h2 class="text-lg font-bold text-white">Alumnos y Perfil</h2>
+                <p class="text-xs text-slate-400">Selecciona, crea o edita el perfil del alumno.</p>
+              </div>
+              <button id="lockEditorBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-xl text-xs">
+                Bloquear
+              </button>
             </div>
-            <button id="lockEditorBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-xl text-xs">
-              Bloquear
-            </button>
+
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="editorStudentSelect" class="text-xs font-semibold text-cyan-300">Alumno activo</label>
+                <button id="deleteActiveStudentBtn" type="button" class="text-[11px] font-semibold text-rose-300 hover:text-rose-200 underline">
+                  Eliminar alumno
+                </button>
+              </div>
+              <select id="editorStudentSelect" class="input-field text-xs sm:text-sm"></select>
+
+              <form id="newStudentForm" class="pt-2 border-t border-slate-800/90 flex gap-2">
+                <input id="newStudentNameInput" type="text" required class="input-field text-xs" placeholder="Nombre del nuevo alumno..." />
+                <button type="submit" class="btn-primary px-3 py-2 rounded-xl text-xs whitespace-nowrap">
+                  + Crear alumno
+                </button>
+              </form>
+            </div>
+
+            <form id="personForm" class="space-y-4">
+              <div>
+                <label for="personName" class="block text-xs font-semibold text-slate-300 mb-1.5">Nombre o identificador</label>
+                <input id="personName" type="text" class="input-field" placeholder="Ej. Doña Angela / Doña Ayda" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="personAge" class="block text-xs font-semibold text-slate-300 mb-1.5">Edad (años)</label>
+                  <input id="personAge" type="text" inputmode="numeric" class="input-field tabular-nums" placeholder="Ej. 42" />
+                </div>
+                <div>
+                  <label for="personHeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Estatura (cm)</label>
+                  <input id="personHeight" type="text" inputmode="decimal" class="input-field tabular-nums" placeholder="Ej. 154" />
+                </div>
+                <div>
+                  <label for="personTargetWeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso objetivo (kg)</label>
+                  <input id="personTargetWeight" type="text" inputmode="decimal" class="input-field tabular-nums" placeholder="Ej. 62" />
+                </div>
+              </div>
+
+              <div>
+                <label for="personPostureFocus" class="block text-xs font-semibold text-slate-300 mb-1.5">Postura, peso, posición y cuidado articular</label>
+                <input id="personPostureFocus" type="text" maxlength="220" class="input-field text-xs" placeholder="Ej. Selección de ejercicios sin afectar articulaciones..." />
+              </div>
+
+              <div>
+                <label for="newAdminPin" class="block text-xs font-semibold text-slate-300 mb-1.5">Cambiar clave de acceso (opcional)</label>
+                <input id="newAdminPin" type="password" autocomplete="new-password" class="input-field font-mono text-xs" placeholder="Déjalo vacío para mantener actual" />
+              </div>
+
+              <button type="submit" class="w-full btn-primary py-2.5 px-4 rounded-xl text-sm">
+                Guardar perfil
+              </button>
+            </form>
+
+            <div class="pt-3 border-t border-slate-800 space-y-2">
+              <button id="downloadHtmlBtn" type="button" class="w-full btn-secondary py-2.5 px-4 rounded-xl text-xs sm:text-sm">
+                Descargar index.html actualizado
+              </button>
+              <button id="clearAllBtn" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">
+                Borrar mediciones del alumno activo
+              </button>
+            </div>
           </div>
 
-          <form id="personForm" class="space-y-4">
-            <div>
-              <label for="personName" class="block text-xs font-semibold text-slate-300 mb-1.5">Nombre o identificador</label>
-              <input id="personName" type="text" class="input-field" placeholder="Ej. Doña Angela" />
+          <!-- Right Column: Measurements Form & History (8 cols) -->
+          <div class="lg:col-span-8 glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h2 id="measureFormTitle" class="text-lg font-bold text-white">Nueva Medición</h2>
+                <p class="text-xs text-slate-400">Completa fecha, peso, cintura, cadera, brazos (izq/der) y piernas (izq/der).</p>
+              </div>
+              <button id="cancelEditMeasureBtn" type="button" class="hidden btn-secondary px-3 py-1.5 rounded-xl text-xs">
+                Cancelar edición
+              </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label for="personAge" class="block text-xs font-semibold text-slate-300 mb-1.5">Edad (años)</label>
-                <input id="personAge" type="text" inputmode="numeric" class="input-field tabular-nums" placeholder="Ej. 42" />
+            <form id="measureForm" class="space-y-5">
+              <input type="hidden" id="editMeasureId" value="" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="mDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Fecha *</label>
+                  <input id="mDate" type="date" required class="input-field tabular-nums" />
+                </div>
+                <div>
+                  <label for="mWeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso (kg) *</label>
+                  <input id="mWeight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 67.7" />
+                </div>
+                <div>
+                  <label for="mWaist" class="block text-xs font-semibold text-slate-300 mb-1.5">Cintura (cm) *</label>
+                  <input id="mWaist" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 84.0" />
+                </div>
               </div>
-              <div>
-                <label for="personHeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Estatura (cm)</label>
-                <input id="personHeight" type="text" inputmode="decimal" class="input-field tabular-nums" placeholder="Ej. 154" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="mHip" class="block text-xs font-semibold text-slate-300 mb-1.5">Cadera (cm) *</label>
+                  <input id="mHip" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 92.0" />
+                </div>
+                <div>
+                  <label for="mArmLeft" class="block text-xs font-semibold text-slate-300 mb-1.5">Brazo izquierdo (cm) *</label>
+                  <input id="mArmLeft" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 35.0" />
+                </div>
+                <div>
+                  <label for="mArmRight" class="block text-xs font-semibold text-slate-300 mb-1.5">Brazo derecho (cm) *</label>
+                  <input id="mArmRight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 35.0" />
+                </div>
               </div>
-              <div>
-                <label for="personTargetWeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso objetivo (kg)</label>
-                <input id="personTargetWeight" type="text" inputmode="decimal" class="input-field tabular-nums" placeholder="Ej. 62" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="mLegLeft" class="block text-xs font-semibold text-slate-300 mb-1.5">Pierna izquierda (cm) *</label>
+                  <input id="mLegLeft" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 51.0" />
+                </div>
+                <div>
+                  <label for="mLegRight" class="block text-xs font-semibold text-slate-300 mb-1.5">Pierna derecha (cm) *</label>
+                  <input id="mLegRight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 49.0" />
+                </div>
               </div>
+
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label for="mNotes" class="block text-xs font-semibold text-slate-300">Observación (opcional)</label>
+                  <button id="insertControlObsBtn" type="button" class="text-xs font-semibold text-emerald-300 hover:text-emerald-200 underline">
+                    Insertar observación: Control tras biseries + cardio de aceleración
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                  <div class="md:col-span-8">
+                    <input id="mNotes" type="text" maxlength="320" class="input-field" placeholder="Ej. Control tras biseries + cardio de aceleración..." />
+                  </div>
+                  <div class="md:col-span-4">
+                    <button type="submit" class="w-full btn-primary py-2.5 px-4 rounded-xl text-sm">
+                      Guardar medición
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <div class="pt-4 border-t border-slate-800 space-y-3">
+              <h3 class="text-sm font-bold text-white">Mediciones Guardadas del Alumno</h3>
+              <div id="adminRecordsList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
             </div>
-
-            <div>
-              <label for="newAdminPin" class="block text-xs font-semibold text-slate-300 mb-1.5">Cambiar clave de acceso (opcional)</label>
-              <input id="newAdminPin" type="password" autocomplete="new-password" class="input-field font-mono text-xs" placeholder="Déjalo vacío para mantener actual" />
-            </div>
-
-            <button type="submit" class="w-full btn-primary py-2.5 px-4 rounded-xl text-sm">
-              Guardar perfil
-            </button>
-          </form>
-
-          <div class="pt-3 border-t border-slate-800 space-y-2">
-            <button id="downloadHtmlBtn" type="button" class="w-full btn-secondary py-2.5 px-4 rounded-xl text-xs sm:text-sm">
-              Descargar index.html actualizado para GitHub
-            </button>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Con la URL de la nube configurada, los cambios se publican automáticamente en línea; también puedes descargar este archivo como respaldo.
-            </p>
-            <button id="clearAllBtn" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">
-              Borrar todos los registros
-            </button>
           </div>
         </div>
 
-        <!-- Measurement form & record management (8 cols) -->
-        <div class="lg:col-span-8 glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+        <!-- Private Exercises Form & List -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
           <div class="flex items-center justify-between border-b border-slate-800 pb-3">
             <div>
-              <h2 id="measureFormTitle" class="text-lg font-bold text-white">Nueva Medición</h2>
-              <p class="text-xs text-slate-400">Completa fecha, peso, cintura, cadera, brazos (izq/der) y piernas (izq/der).</p>
+              <h2 id="exerciseFormTitle" class="text-lg font-bold text-white">Registrar Ejercicio / Biserie Realizada</h2>
+              <p class="text-xs text-slate-400">Registra biseries + cardio de aceleración y postura/peso/posición/cuidado articular para el alumno activo.</p>
             </div>
-            <button id="cancelEditMeasureBtn" type="button" class="hidden btn-secondary px-3 py-1.5 rounded-xl text-xs">
+            <button id="cancelEditExerciseBtn" type="button" class="hidden btn-secondary px-3 py-1.5 rounded-xl text-xs">
               Cancelar edición
             </button>
           </div>
 
-          <form id="measureForm" class="space-y-5">
-            <input type="hidden" id="editMeasureId" value="" />
-
+          <form id="exerciseForm" class="space-y-4">
+            <input type="hidden" id="editExerciseId" value="" />
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label for="mDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Fecha *</label>
-                <input id="mDate" type="date" required class="input-field tabular-nums" />
+                <label for="exDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Fecha *</label>
+                <input id="exDate" type="date" required class="input-field tabular-nums" />
               </div>
               <div>
-                <label for="mWeight" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso (kg) *</label>
-                <input id="mWeight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 67.7" />
+                <label for="exMethod" class="block text-xs font-semibold text-slate-300 mb-1.5">Método aplicado *</label>
+                <select id="exMethod" class="input-field text-xs sm:text-sm">
+                  <option value="Biseries + Cardio de aceleración">Biseries + Cardio de aceleración</option>
+                  <option value="Compound set + Cardio finisher / HIIT de aceleración">Compound set + Cardio finisher / HIIT de aceleración</option>
+                  <option value="Biserie sin impacto articular">Biserie sin impacto articular</option>
+                  <option value="Postura, posición y aceleración">Postura, posición y aceleración</option>
+                </select>
               </div>
               <div>
-                <label for="mWaist" class="block text-xs font-semibold text-slate-300 mb-1.5">Cintura (cm) *</label>
-                <input id="mWaist" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 84.0" />
+                <label for="exName" class="block text-xs font-semibold text-slate-300 mb-1.5">Ejercicios / combinación *</label>
+                <input id="exName" type="text" required class="input-field text-xs sm:text-sm" placeholder="Ej. Biserie de empuje/tracción + Cardio de aceleración" />
               </div>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label for="mHip" class="block text-xs font-semibold text-slate-300 mb-1.5">Cadera (cm) *</label>
-                <input id="mHip" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 92.0" />
-              </div>
-              <div>
-                <label for="mArmLeft" class="block text-xs font-semibold text-slate-300 mb-1.5">Brazo izquierdo (cm) *</label>
-                <input id="mArmLeft" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 35.0" />
-              </div>
-              <div>
-                <label for="mArmRight" class="block text-xs font-semibold text-slate-300 mb-1.5">Brazo derecho (cm) *</label>
-                <input id="mArmRight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 35.0" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="mLegLeft" class="block text-xs font-semibold text-slate-300 mb-1.5">Pierna izquierda (cm) *</label>
-                <input id="mLegLeft" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 51.0" />
-              </div>
-              <div>
-                <label for="mLegRight" class="block text-xs font-semibold text-slate-300 mb-1.5">Pierna derecha (cm) *</label>
-                <input id="mLegRight" type="text" inputmode="decimal" required class="input-field tabular-nums" placeholder="Ej. 49.0" />
-              </div>
-            </div>
-
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-              <div class="md:col-span-8">
-                <label for="mNotes" class="block text-xs font-semibold text-slate-300 mb-1.5">Observación (opcional)</label>
-                <input id="mNotes" type="text" maxlength="200" class="input-field" placeholder="Ej. Entreno 8, control matutino..." />
+              <div class="md:col-span-9">
+                <label for="exBiomechanics" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Postura, peso, posición y cuidado articular *
+                </label>
+                <input id="exBiomechanics" type="text" required maxlength="280" class="input-field text-xs sm:text-sm" placeholder="Ej. Postura neutra, peso controlado y posición segura sin afectar articulaciones" />
               </div>
-              <div class="md:col-span-4">
+              <div class="md:col-span-3">
                 <button type="submit" class="w-full btn-primary py-2.5 px-4 rounded-xl text-sm">
-                  Guardar medición
+                  Guardar ejercicio
                 </button>
               </div>
             </div>
           </form>
 
-          <div class="pt-4 border-t border-slate-800 space-y-3">
-            <h3 class="text-sm font-bold text-white">Registros Guardados</h3>
-            <div id="adminRecordsList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          <div class="pt-3 border-t border-slate-800 space-y-2.5">
+            <h3 class="text-sm font-bold text-white">Ejercicios Registrados del Alumno</h3>
+            <div id="adminExercisesList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1"></div>
           </div>
+        </div>
+
+        <!-- Private Individual Nutrition Plan Editor -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 id="nutritionEditorTitle" class="text-lg font-bold text-white">Apartado Nutricional del Alumno</h2>
+              <p class="text-xs text-slate-400">
+                Apartado nutricional propio para cada alumno. El Plan Nutricional TNT BOX Diciembre es exclusivo de Doña Ayda.
+              </p>
+            </div>
+            <button id="clearStudentNutritionBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 self-start sm:self-auto">
+              Limpiar apartado de este alumno
+            </button>
+          </div>
+
+          <form id="nutritionForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label for="nutTitle" class="block text-xs font-semibold text-slate-300 mb-1.5">Título del plan</label>
+                <input id="nutTitle" type="text" class="input-field text-xs sm:text-sm" placeholder="Ej. Plan Nutricional Personalizado" />
+              </div>
+              <div>
+                <label for="nutCalories" class="block text-xs font-semibold text-slate-300 mb-1.5">Calorías diarias</label>
+                <input id="nutCalories" type="text" class="input-field text-xs sm:text-sm" placeholder="Ej. 1,480-1,540 kcal" />
+              </div>
+              <div>
+                <label for="nutMacros" class="block text-xs font-semibold text-slate-300 mb-1.5">Macros objetivo</label>
+                <input id="nutMacros" type="text" class="input-field text-xs sm:text-sm" placeholder="Ej. P: 130-140g · C: 115-125g · G: 48-52g" />
+              </div>
+              <div>
+                <label for="nutStructure" class="block text-xs font-semibold text-slate-300 mb-1.5">Estructura</label>
+                <input id="nutStructure" type="text" class="input-field text-xs sm:text-sm" placeholder="Ej. 6 Días + 1 Libre" />
+              </div>
+            </div>
+
+            <div>
+              <label for="nutSummary" class="block text-xs font-semibold text-slate-300 mb-1.5">Pautas generales del alumno</label>
+              <textarea id="nutSummary" rows="3" class="input-field text-xs sm:text-sm" placeholder="Escribe las indicaciones nutricionales propias de este alumno..."></textarea>
+            </div>
+
+            <div>
+              <label for="nutBlocksJson" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                Bloques semanales, hábitos, compras y suplementos (JSON estructurado opcional)
+              </label>
+              <textarea id="nutBlocksJson" rows="6" class="input-field font-mono text-xs" placeholder='{"blocks": [], "habits": [], "shoppingList": [], "supplements": []}'></textarea>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="btn-primary py-2.5 px-5 rounded-xl text-sm">
+                Guardar plan del alumno
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </section>
@@ -492,83 +838,330 @@
     (function () {
       'use strict';
 
-      // Local storage keys and default private access PIN
-      const STORAGE_KEY = 'antropolab_clean_v1';
+      const STORAGE_KEY = 'antropolab_suite_v1';
       const CLOUD_URL_KEY = 'antropolab_cloud_endpoint_v1';
       const DEFAULT_PIN = '3226218061Cris$';
-
-      // Optional default HTTP endpoint (e.g. Google Apps Script Web App URL)
       const DEFAULT_CLOUD_API_URL = '';
 
-      // /* SEED_START */
-      // Initial baseline dataset used when cloud and local storage have no saved state yet
-      const SEED_DATA = {
-        person: {
-          name: 'Doña Angela',
-          age: '42',
-          height: '154.0',
-          targetWeight: '62.0',
+      const CONTROL_OBS_TEXT =
+        'Control tras biseries + cardio de aceleración: evaluación tras trabajo en biseries y cardio de aceleración adaptado a postura, peso, posición y cuidado articular para verificar respuesta corporal, simetría y ajustes.';
+
+      // TNT BOX December nutrition plan assigned exclusively to Doña Ayda
+      const DONA_AYDA_NUTRITION_PLAN = {
+        assignedTo: 'Doña Ayda',
+        title: 'TNT BOX — Plan Nutricional Personalizado · Diciembre',
+        subtitle: 'Recomposición Corporal y Pérdida de Grasa · Enfoque Flexible y Sostenible',
+        clinicalProfile: 'Mujer 42 años · 70 kg · 1.54 m · Objetivo: 62.0 kg',
+        mindset:
+          '¡TU CAMBIO VIENE POR TI, Y EMPIEZA HOY! (MENTALIDAD TNT BOX): Nadie puede entrenar, elegir tus alimentos ni construir tu disciplina por ti: tú eres el proyecto más importante de tu vida. Este mes no se trata de sufrir ni de hacer dietas imposibles, sino de demostrarte de lo que eres capaz cuando te priorizas. Cada vaso de agua, cada comida bien hecha y cada entrenamiento suman a la mujer fuerte, saludable y segura en la que te estás convirtiendo. ¡Confía en el proceso, sé constante y haz que diciembre sea el inicio de tu mejor versión!',
+        targets: {
+          calories: '1,480-1,540 kcal/día',
+          protein: '130-140 g/día',
+          carbs: '115-125 g/día',
+          fats: '48-52 g/día',
+          structure: '6 días + 1 libre',
         },
-        records: [
+        summary:
+          'Enfoque flexible y sostenible de recomposición corporal y pérdida de grasa. Porciones medidas en peso cocido / escurrido y acompañadas con 1-2 vasos de agua en cada comida.',
+        blocks: [
           {
-            id: 'seed_2026_11_26',
-            date: '2026-11-26',
-            weight: 70.0,
-            waist: 86.0,
-            hip: 106.0,
-            armLeft: 36.0,
-            armRight: 35.0,
-            legLeft: 50.0,
-            legRight: 50.5,
-            notes: '',
+            blockTitle: 'BLOQUE 1: SEMANAS 1 Y 2',
+            note: 'Porciones medidas en peso cocido / escurrido · Acompañar cada comida con 1-2 vasos de agua',
+            days: [
+              {
+                day: 'Lunes',
+                breakfast: '4 huevos cocidos, 1 arepa mediana (80 g), 1 taza de sandía picada, café negro (sin azúcar o con stevia) + 1 a 2 vasos de agua.',
+                lunch: '170 g de pechuga a la plancha, 90 g de espaguetis largos con salsa de tomate natural, ensalada (lechuga batavia, pepino, tomate y limón) + 1 a 2 vasos de agua.',
+                snack: '1 cuadro grande (20 g) de chocolate oscuro (mín. 70% cacao) + 1 a 2 vasos de agua.',
+                dinner: '160 g de lomo de cerdo asado, 70 g de papa amarilla cocida, ensalada: espinaca fresca, tomate en rodajas y cilantro + 1 a 2 vasos de agua.',
+              },
+              {
+                day: 'Martes',
+                breakfast: '4 huevos pericos (tomate y cebolla, sin aceite), 2 tostadas, 1 taza de papaya picada, café negro + 1 a 2 vasos de agua.',
+                lunch: '130 g de pechuga en trozos, 120 g de lentejas guisadas, 40 g de arroz blanco (2 cdas.), ensalada (lechuga crespa, tomate, cebolla y limón) + 1 a 2 vasos de agua.',
+                snack: '1 bocadillo veleño pequeño (25 g) + 1 a 2 vasos de agua.',
+                dinner: '160 g de pechuga desmechada, 1/2 arepa pequeña (40 g), ensalada: pepino, tomate picado, lechuga y vinagre + 1 a 2 vasos de agua.',
+              },
+              {
+                day: 'Miércoles',
+                breakfast: '3 huevos revueltos, 2 rodajas finas de salchichón (30 g, dorado en sartén), 1 pan pequeño (50 g), 1 taza de melón + 1 a 2 vasos de agua.',
+                lunch: '170 g de lomo de cerdo sudado en tomate y cebolla, 90 g de espaguetis largos cocidos, ensalada (espinaca, pepino, tomate y limón) + 1 a 2 vasos de agua.',
+                snack: '1 chocolatina pequeña tradicional (18-20 g) + 1 a 2 vasos de agua.',
+                dinner: '160 g de pechuga a la plancha, 60 g de plátano verde cocido o asado, ensalada: lechuga batavia, tomate y cebolla roja + 1 a 2 vasos de agua.',
+              },
+              {
+                day: 'Jueves',
+                breakfast: '4 huevos cocidos, 1 arepa mediana (80 g), 1 taza de papaya o fresas, café negro + 1 a 2 vasos de agua.',
+                lunch: '1 lata grande de atún en agua (150 g escurrido), 80 g de plátano maduro asado o en airfryer, ensalada (lechuga, tomate, cilantro y 1/4 de aguacate) + 1 a 2 vasos de agua.',
+                snack: '1 galleta tipo oblea o galleta dulce individual (20 g) + 1 a 2 vasos de agua.',
+                dinner: '160 g de pechuga a la plancha, 60 g de espaguetis largos con tomate natural, ensalada: pepino en rodajas, espinaca y tomate + 1 a 2 vasos de agua.',
+              },
+              {
+                day: 'Viernes',
+                breakfast: '4 huevos revueltos con tomate, 2 tostadas, 1 taza de piña picada, café negro + 1 a 2 vasos de agua.',
+                lunch: '130 g de lomo de cerdo asado, 120 g de lentejas guisadas, 60 g de papa guata cocida, ensalada (lechuga crespa, pepino, tomate y limón) + 1 a 2 vasos de agua.',
+                snack: '1 cucharadita colmada de arequipe (20 g) sobre 1 tostada + 1 a 2 vasos de agua.',
+                dinner: '160 g de pechuga sudada, ensalada abundante: lechuga, espinaca, tomate, cebolla y limón + 1 a 2 vasos de agua.',
+              },
+              {
+                day: 'Sábado',
+                breakfast: '3 huevos cocidos, 2 rodajas finas de salchichón (30 g), 1 arepa mediana (80 g), 1 taza de sandía + 1 a 2 vasos de agua.',
+                lunch: '170 g de pechuga a la plancha, 120 g de papa amarilla cocida, ensalada (lechuga batavia, tomate picado y cilantro) + 1 a 2 vasos de agua.',
+                snack: '1 paleta de agua o helado sencillo de fruta (aprox. 100 kcal) + 1 a 2 vasos de agua.',
+                dinner: '1 lata grande de atún en agua (150 g escurrido), 60 g de espaguetis largos cocidos, ensalada: pepino, tomate, cebolla y limón + 1 a 2 vasos de agua.',
+              },
+            ],
           },
           {
-            id: 'seed_2026_12_08',
-            date: '2026-12-08',
-            weight: 67.7,
-            waist: 84.0,
-            hip: 92.0,
-            armLeft: 35.0,
-            armRight: 35.0,
-            legLeft: 51.0,
-            legRight: 49.0,
-            notes: '',
+            blockTitle: 'BLOQUE 2: SEMANAS 3 Y 4',
+            note: 'Rotación de fin de mes para mantener resultados sin monotonía · Acompañar con agua',
+            days: [
+              {
+                day: 'Lunes',
+                breakfast: '4 huevos pericos, 1 arepa mediana (80 g), 1 taza de papaya, café negro + 1 a 2 vasos de agua.',
+                lunch: '170 g de lomo de cerdo a la plancha, 90 g de arroz blanco, ensalada (espinaca, lechuga, tomate, cebolla y limón) + 1 a 2 vasos de agua.',
+                snack: '1 cuadro grande (20 g) de chocolate oscuro (70% cacao) + 1 a 2 vasos de agua.',
+                dinner: '160 g de pechuga desmechada, 70 g de papa guata cocida, ensalada: pepino, tomate en rodajas y cilantro + 1 a 2 vasos de agua.',
+              },
+              {
+                day: 'Martes',
+                breakfast: '4 huevos cocidos, 2 tostadas, 1 taza de melón, café negro + 1 a 2 vasos de agua.',
+                lunch: '130 g de pechuga sudada, 120 g de lentejas guisadas, 50 g de plátano verde cocido, ensalada (lechuga batavia, tomate y pepino) + 1 a 2 vasos de agua.',
+                snack: '1 bocadillo veleño pequeño (25 g) + 1 a 2 vasos de agua.',
+                dinner: '160 g de lomo de cerdo asado, ensalada abundante: lechuga crespa, espinaca, tomate y limón + 1 a 2 vasos de agua.',
+              },
+              {
+                day: 'Miércoles',
+                breakfast: '3 huevos revueltos, 2 rodajas finas de salchichón (30 g), 1 arepa mediana (80 g), 1 taza de piña + 1 a 2 vasos de agua.',
+                lunch: '170 g de pechuga en tiras, 90 g de espaguetis largos con salsa de tomate natural, ensalada (pepino, tomate, cebolla y cilantro) + 1 a 2 vasos de agua.',
+                snack: '1 chocolatina pequeña tradicional (18-20 g) + 1 a 2 vasos de agua.',
+                dinner: '1 lata grande de atún en agua (150 g), 70 g de papa amarilla cocida, ensalada: lechuga, tomate y 1/4 de aguacate + 1 a 2 vasos de agua.',
+              },
+              {
+                day: 'Jueves',
+                breakfast: '4 huevos cocidos, 1 pan pequeño (50 g), 1 taza de sandía, café negro + 1 a 2 vasos de agua.',
+                lunch: '170 g de lomo de cerdo sudado, 120 g de papa guata cocida, ensalada (lechuga batavia, espinaca, tomate y limón) + 1 a 2 vasos de agua.',
+                snack: '1 galleta tipo oblea o galleta dulce individual (20 g) + 1 a 2 vasos de agua.',
+                dinner: '160 g de pechuga a la plancha, 60 g de plátano maduro asado, ensalada: pepino en rodajas, tomate y cebolla + 1 a 2 vasos de agua.',
+              },
+              {
+                day: 'Viernes',
+                breakfast: '4 huevos revueltos, 2 tostadas, 1 taza de melón, café negro + 1 a 2 vasos de agua.',
+                lunch: '130 g de lomo de cerdo asado, 120 g de lentejas guisadas, 40 g de arroz blanco, ensalada (lechuga crespa, tomate, cilantro y limón) + 1 a 2 vasos de agua.',
+                snack: '1 cucharadita colmada de arequipe (20 g) sobre 1 tostada + 1 a 2 vasos de agua.',
+                dinner: '160 g de pechuga a la plancha, 60 g de espaguetis largos cocidos, ensalada: espinaca, tomate y pepino + 1 a 2 vasos de agua.',
+              },
+              {
+                day: 'Sábado',
+                breakfast: '3 huevos pericos, 2 rodajas finas de salchichón (30 g), 1 arepa mediana (80 g), 1 taza de papaya + 1 a 2 vasos de agua.',
+                lunch: '1 lata grande de atún en agua (150 g), 90 g de espaguetis largos con tomate y cebolla, ensalada (lechuga, pepino, tomate y limón) + 1 a 2 vasos de agua.',
+                snack: '1 paleta de agua o helado sencillo de fruta (aprox. 100 kcal) + 1 a 2 vasos de agua.',
+                dinner: '160 g de lomo de cerdo a la plancha, 1/2 arepa pequeña (40 g), ensalada: tomate en rodajas, lechuga y cilantro + 1 a 2 vasos de agua.',
+              },
+            ],
+          },
+        ],
+        habits: [
+          'Al levantarte (en ayunas): Toma 1 vaso de agua tibia con jengibre (rallado o en rodajas). Estimula la digestión, reduce la inflamación abdominal, activa el metabolismo matutino y refuerza las defensas.',
+          'Todas las comidas con agua: Acompaña cada comida con 1 a 2 vasos de agua natural para mejorar la saciedad y la digestión.',
+          'Hambre en la noche: Si sientes ansiedad o hambre después de cenar, come gelatina sin azúcar. Aporta colágeno (ayuda a la firmeza de la piel, protege articulaciones, fortalece uñas/cabello y brinda saciedad con mínimas calorías). Úsala con moderación, sin excederte.',
+          'Evita aderezos y embutidos: No uses mayonesas, salsas cremosas, vinagretas comerciales ni embutidos procesados adicionales (solo respeta las 2 rodajas finas de salchichón indicadas).',
+          'Séptimo día (Domingo - Día Trampa / Libre): Puedes comer lo que quieras para disfrutar en familia y recargar energía mental, sin embargo, no te excedas en cantidades ni en bebidas azucaradas o alcohol.',
+        ],
+        shoppingList: [
+          {
+            category: 'Proteínas',
+            items: '1 cubeta de 30 huevos, 2.5 libras de pechuga de pollo sin piel, 1.5 libras de lomo de cerdo magro, 4 latas de atún en agua (140-160 g), 1 paquete pequeño de salchichón (para 4 rodajas finas).',
+          },
+          {
+            category: 'Granos, Pastas y Tubérculos',
+            items: '1½ libra de lentejas secas, 1/2 paquete de espaguetis largos (125 g), 1½ libra de arroz blanco, 1 libra de papa amarilla, 1 libra de papa guata, 1 plátano verde, 1 plátano maduro, 1 paquete de 5 arepas medianas, tostadas y 2 panes pequeños.',
+          },
+          {
+            category: 'Verduras y Frutas',
+            items: '2 lechugas, 1 manojo de espinaca, 2 pepinos, 2 libras de tomate maduro, 1 libra de cebolla, cilantro, limones, jengibre fresco, sandía, papaya, piña y melón.',
+          },
+          {
+            category: 'Extras Flexibles',
+            items: '1 caja de gelatina sin azúcar y tus 6 porciones individuales del dulce diario elegido.',
+          },
+        ],
+        supplements: [
+          {
+            name: 'Creatina Monohidrato',
+            dose: '3 a 5 g diarios (1 scoop raso) disueltos en agua, a cualquier hora (incluso días de descanso).',
+            benefits: 'Aumenta la fuerza y el rendimiento en tus entrenamientos, mejora la recuperación muscular, ayuda a dar firmeza y tono evitando flacidez al bajar grasa, y favorece la hidratación celular.',
+          },
+          {
+            name: 'Burner Stack (Termogénico / Quemador)',
+            dose: 'Según etiqueta (1 cápsula 20-30 min antes de entrenar o en la mañana). Evitar en la noche.',
+            benefits: 'Apoya el gasto calórico diario, favorece la movilización y uso de grasas como fuente de energía, mejora el enfoque y la vitalidad durante el déficit calórico y ayuda a controlar el apetito.',
+          },
+          {
+            name: 'Magnesio (Citrato o Bisglicinato)',
+            dose: '200 a 400 mg en la noche (30-45 min antes de dormir).',
+            benefits: 'Mejora la calidad del sueño profundo y la relajación muscular nocturna, previene calambres, reduce el cansancio y el estrés, y apoya el metabolismo energético y de la glucosa.',
+          },
+          {
+            name: 'Zinc',
+            dose: '15 a 25 mg diarios junto con una comida principal (almuerzo o cena).',
+            benefits: 'Participa en la síntesis de proteínas y reparación de tejidos después de entrenar, fortalece el sistema inmune, y contribuye al equilibrio hormonal femenino y la salud de la piel y cabello.',
+          },
+        ],
+        finalNote:
+          'NOTA FINAL: CONSTRUYENDO UN HÁBITO REAL: No debes seguir esta dieta al 100% de manera rígida ni perfecta: este plan es una guía flexible que se debe ir adaptando poco a poco a tu vida diaria, tus horarios y tu entorno. Cada semana revisaremos cómo va tu adherencia, evaluando los beneficios que vas sintiendo (energía, medidas, digestión, fuerza) y los contras o dificultades que aparezcan para hacer los ajustes necesarios. ¡La constancia supera a la perfección!',
+      };
+
+      function cloneObj(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function createEmptyNutrition() {
+        return {
+          title: '',
+          calories: '',
+          macros: '',
+          structure: '',
+          summary: '',
+          blocks: [],
+          habits: [],
+          shoppingList: [],
+          supplements: [],
+          finalNote: '',
+        };
+      }
+
+      function hasNutritionData(plan) {
+        if (!plan || typeof plan !== 'object') return false;
+        const hasFields = Boolean(
+          String(plan.title || '').trim() ||
+          String(plan.calories || plan.targets?.calories || '').trim() ||
+          String(plan.macros || '').trim() ||
+          String(plan.structure || plan.targets?.structure || '').trim() ||
+          String(plan.summary || '').trim()
+        );
+        const hasLists =
+          (Array.isArray(plan.blocks) && plan.blocks.length > 0) ||
+          (Array.isArray(plan.habits) && plan.habits.length > 0) ||
+          (Array.isArray(plan.shoppingList) && plan.shoppingList.length > 0) ||
+          (Array.isArray(plan.supplements) && plan.supplements.length > 0);
+        return hasFields || hasLists;
+      }
+
+      function isDonaAyda(name) {
+        const clean = String(name || '').trim().toLowerCase();
+        return clean === 'ayda matabajoy alvarez' || clean === 'doña ayda' || clean === 'dona ayda' || clean.includes('ayda');
+      }
+
+      // /* SEED_START */
+      const SEED_DATA = {
+        activeStudentId: 'stu_ayda_matabajoy',
+        students: [
+          {
+            id: 'stu_ayda_matabajoy',
+            person: {
+              name: 'Ayda Matabajoy Alvarez',
+              age: '42',
+              height: '154.0',
+              targetWeight: '62.0',
+              postureFocus: 'Biseries + cardio de aceleración con análisis de postura, peso y posición sin afectar articulaciones.',
+            },
+            records: [
+              {
+                id: 'seed_2026_11_26',
+                date: '2026-11-26',
+                weight: 70.0,
+                waist: 86.0,
+                hip: 106.0,
+                armLeft: 36.0,
+                armRight: 35.0,
+                legLeft: 50.0,
+                legRight: 50.5,
+                notes: 'Medición inicial',
+              },
+              {
+                id: 'seed_2026_12_08',
+                date: '2026-12-08',
+                weight: 67.7,
+                waist: 84.0,
+                hip: 92.0,
+                armLeft: 35.0,
+                armRight: 35.0,
+                legLeft: 51.0,
+                legRight: 49.0,
+                notes: 'Control tras biseries + cardio de aceleración',
+              },
+            ],
+            exercises: [
+              {
+                id: 'ex_ayda_1',
+                date: '2026-12-08',
+                method: 'Biseries + Cardio de aceleración',
+                name: 'Compound set / biserie + Cardio finisher de aceleración',
+                biomechanics: 'Ejercicios elegidos según postura, peso y posición sin afectar articulaciones.',
+              },
+            ],
+            nutritionPlan: cloneObj(DONA_AYDA_NUTRITION_PLAN),
+          },
+          {
+            id: 'stu_companero_2',
+            person: {
+              name: 'Alumno / Compañero 2',
+              age: '',
+              height: '',
+              targetWeight: '',
+              postureFocus: 'Selección de ejercicios según postura, peso y posición sin afectar articulaciones en biseries + cardio de aceleración.',
+            },
+            records: [],
+            exercises: [
+              {
+                id: 'ex_stu2_1',
+                date: '2026-12-08',
+                method: 'Biseries + Cardio de aceleración',
+                name: 'Biserie metabólica + Cardio de aceleración',
+                biomechanics: 'Postura, peso y posición regulados sin afectar articulaciones.',
+              },
+            ],
+            nutritionPlan: createEmptyNutrition(),
           },
         ],
       };
       // /* SEED_END */
 
-      // Metadata for interactive trend chart metrics
       const METRIC_META = {
         weight: { label: 'Peso', unit: 'kg', color: '#10b981', getter: (r) => r.weight },
         waist: { label: 'Cintura', unit: 'cm', color: '#f59e0b', getter: (r) => r.waist },
         hip: { label: 'Cadera', unit: 'cm', color: '#38bdf8', getter: (r) => r.hip },
-        armLeft: { label: 'Brazo izquierdo', unit: 'cm', color: '#22d3ee', getter: (r) => r.armLeft },
-        armRight: { label: 'Brazo derecho', unit: 'cm', color: '#34d399', getter: (r) => r.armRight },
-        legLeft: { label: 'Pierna izquierda', unit: 'cm', color: '#60a5fa', getter: (r) => r.legLeft },
-        legRight: { label: 'Pierna derecha', unit: 'cm', color: '#c084fc', getter: (r) => r.legRight },
+        armLeft: { label: 'Brazo izq', unit: 'cm', color: '#22d3ee', getter: (r) => r.armLeft },
+        armRight: { label: 'Brazo der', unit: 'cm', color: '#34d399', getter: (r) => r.armRight },
+        legLeft: { label: 'Pierna izq', unit: 'cm', color: '#60a5fa', getter: (r) => r.legLeft },
+        legRight: { label: 'Pierna der', unit: 'cm', color: '#c084fc', getter: (r) => r.legRight },
       };
 
-      // Application state
       const state = {
         activePage: 'report',
         isUnlocked: false,
         pin: DEFAULT_PIN,
         cloudUrl: DEFAULT_CLOUD_API_URL,
-        syncMode: 'local', // 'local' | 'syncing' | 'synced' | 'error'
+        syncMode: 'local',
         syncLabel: 'Modo local / sin URL en la nube',
-        person: {
-          name: SEED_DATA.person.name,
-          age: SEED_DATA.person.age,
-          height: SEED_DATA.person.height,
-          targetWeight: SEED_DATA.person.targetWeight,
-        },
-        records: SEED_DATA.records.map((r) => ({ ...r })),
+        activeStudentId: SEED_DATA.activeStudentId,
+        students: [],
         trendMetric: 'weight',
         selectedSideRecordId: null,
+        rot3d: {
+          trend: { yaw: 0.56, pitch: 0.42 },
+          start: { yaw: 0.56, pitch: 0.42 },
+          side: { yaw: 0.56, pitch: 0.42 },
+        },
       };
 
-      // DOM references
+      const hitboxes3d = {
+        trend: [],
+        start: [],
+        side: [],
+      };
+
       const dom = {
         toastBanner: document.getElementById('toastBanner'),
         toastCard: document.getElementById('toastCard'),
@@ -579,6 +1172,8 @@
 
         roleBadge: document.getElementById('roleBadge'),
         tabReportBtn: document.getElementById('tabReportBtn'),
+        tabStudentsBtn: document.getElementById('tabStudentsBtn'),
+        tabMethodologyBtn: document.getElementById('tabMethodologyBtn'),
         tabEditorBtn: document.getElementById('tabEditorBtn'),
         syncNowBtn: document.getElementById('syncNowBtn'),
         authActionBtn: document.getElementById('authActionBtn'),
@@ -591,6 +1186,12 @@
         hdrCount: document.getElementById('hdrCount'),
         syncDot: document.getElementById('syncDot'),
         hdrSyncStatus: document.getElementById('hdrSyncStatus'),
+
+        quickStudentBar: document.getElementById('quickStudentBar'),
+        quickStudentBadge: document.getElementById('quickStudentBadge'),
+        quickStudentNutritionHint: document.getElementById('quickStudentNutritionHint'),
+        quickStudentSelect: document.getElementById('quickStudentSelect'),
+        jumpToNutritionBtn: document.getElementById('jumpToNutritionBtn'),
 
         authModal: document.getElementById('authModal'),
         closeAuthModalBtn: document.getElementById('closeAuthModalBtn'),
@@ -610,25 +1211,49 @@
         importShareJsonBtn: document.getElementById('importShareJsonBtn'),
 
         reportPage: document.getElementById('reportPage'),
+        summarySectionTitle: document.getElementById('summarySectionTitle'),
         reportDatePill: document.getElementById('reportDatePill'),
         plainLanguageSummary: document.getElementById('plainLanguageSummary'),
         summaryCardsGrid: document.getElementById('summaryCardsGrid'),
 
-        startVsCurrentSvg: document.getElementById('startVsCurrentSvg'),
-        startVsCurrentTip: document.getElementById('startVsCurrentTip'),
-        startVsCurrentCaption: document.getElementById('startVsCurrentCaption'),
-
         reportTrendMetric: document.getElementById('reportTrendMetric'),
-        reportTrendSvg: document.getElementById('reportTrendSvg'),
-        reportTrendTip: document.getElementById('reportTrendTip'),
+        trend3dCanvas: document.getElementById('trend3dCanvas'),
+        trend3dTip: document.getElementById('trend3dTip'),
         reportTrendCaption: document.getElementById('reportTrendCaption'),
+        angleTrendIsoBtn: document.getElementById('angleTrendIsoBtn'),
+        angleTrendFrontBtn: document.getElementById('angleTrendFrontBtn'),
+        resetTrend3dBtn: document.getElementById('resetTrend3dBtn'),
+
+        start3dCanvas: document.getElementById('start3dCanvas'),
+        start3dTip: document.getElementById('start3dTip'),
+        startVsCurrentCaption: document.getElementById('startVsCurrentCaption'),
+        angleStartIsoBtn: document.getElementById('angleStartIsoBtn'),
+        angleStartFrontBtn: document.getElementById('angleStartFrontBtn'),
+        resetStart3dBtn: document.getElementById('resetStart3dBtn'),
 
         sideCompareSelect: document.getElementById('sideCompareSelect'),
-        sideCompareSvg: document.getElementById('sideCompareSvg'),
-        sideCompareTip: document.getElementById('sideCompareTip'),
+        side3dCanvas: document.getElementById('side3dCanvas'),
+        side3dTip: document.getElementById('side3dTip'),
         sideCompareCaption: document.getElementById('sideCompareCaption'),
+        angleSideIsoBtn: document.getElementById('angleSideIsoBtn'),
+        angleSideFrontBtn: document.getElementById('angleSideFrontBtn'),
+        resetSide3dBtn: document.getElementById('resetSide3dBtn'),
 
         publicTableBody: document.getElementById('publicTableBody'),
+
+        studentsPage: document.getElementById('studentsPage'),
+        openAddStudentFromTabBtn: document.getElementById('openAddStudentFromTabBtn'),
+        studentsDirectoryCards: document.getElementById('studentsDirectoryCards'),
+        nutritionPlanHeading: document.getElementById('nutritionPlanHeading'),
+        nutritionPlanSubheading: document.getElementById('nutritionPlanSubheading'),
+        nutritionPlanTag: document.getElementById('nutritionPlanTag'),
+        nutritionPlanBody: document.getElementById('nutritionPlanBody'),
+
+        methodologyPage: document.getElementById('methodologyPage'),
+        copyObservationBtn: document.getElementById('copyObservationBtn'),
+        methodologyExercisesTitle: document.getElementById('methodologyExercisesTitle'),
+        methodologyExercisesCount: document.getElementById('methodologyExercisesCount'),
+        methodologyExercisesGrid: document.getElementById('methodologyExercisesGrid'),
 
         editorPage: document.getElementById('editorPage'),
         lockedBanner: document.getElementById('lockedBanner'),
@@ -636,11 +1261,17 @@
         editorWorkspace: document.getElementById('editorWorkspace'),
         lockEditorBtn: document.getElementById('lockEditorBtn'),
 
+        editorStudentSelect: document.getElementById('editorStudentSelect'),
+        deleteActiveStudentBtn: document.getElementById('deleteActiveStudentBtn'),
+        newStudentForm: document.getElementById('newStudentForm'),
+        newStudentNameInput: document.getElementById('newStudentNameInput'),
+
         personForm: document.getElementById('personForm'),
         personName: document.getElementById('personName'),
         personAge: document.getElementById('personAge'),
         personHeight: document.getElementById('personHeight'),
         personTargetWeight: document.getElementById('personTargetWeight'),
+        personPostureFocus: document.getElementById('personPostureFocus'),
         newAdminPin: document.getElementById('newAdminPin'),
         downloadHtmlBtn: document.getElementById('downloadHtmlBtn'),
         clearAllBtn: document.getElementById('clearAllBtn'),
@@ -657,22 +1288,42 @@
         mArmRight: document.getElementById('mArmRight'),
         mLegLeft: document.getElementById('mLegLeft'),
         mLegRight: document.getElementById('mLegRight'),
+        insertControlObsBtn: document.getElementById('insertControlObsBtn'),
         mNotes: document.getElementById('mNotes'),
         adminRecordsList: document.getElementById('adminRecordsList'),
+
+        exerciseFormTitle: document.getElementById('exerciseFormTitle'),
+        cancelEditExerciseBtn: document.getElementById('cancelEditExerciseBtn'),
+        exerciseForm: document.getElementById('exerciseForm'),
+        editExerciseId: document.getElementById('editExerciseId'),
+        exDate: document.getElementById('exDate'),
+        exMethod: document.getElementById('exMethod'),
+        exName: document.getElementById('exName'),
+        exBiomechanics: document.getElementById('exBiomechanics'),
+        adminExercisesList: document.getElementById('adminExercisesList'),
+
+        nutritionEditorTitle: document.getElementById('nutritionEditorTitle'),
+        clearStudentNutritionBtn: document.getElementById('clearStudentNutritionBtn'),
+        nutritionForm: document.getElementById('nutritionForm'),
+        nutTitle: document.getElementById('nutTitle'),
+        nutCalories: document.getElementById('nutCalories'),
+        nutMacros: document.getElementById('nutMacros'),
+        nutStructure: document.getElementById('nutStructure'),
+        nutSummary: document.getElementById('nutSummary'),
+        nutBlocksJson: document.getElementById('nutBlocksJson'),
       };
 
       let toastTimer = null;
       let pollTimer = null;
 
-      // Display a non-blocking toast message
       function showToast(type, title, message) {
         try {
-          const map = {
+          const styles = {
             success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
             error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
             info: 'bg-slate-900/95 border-cyan-500/50 text-slate-100',
           };
-          dom.toastCard.className = `rounded-xl border px-4 py-3 shadow-2xl backdrop-blur-md flex items-start gap-3 ${map[type] || map.info}`;
+          dom.toastCard.className = `rounded-xl border px-4 py-3 shadow-2xl backdrop-blur-md flex items-start gap-3 ${styles[type] || styles.info}`;
           dom.toastIcon.textContent = type === 'success' ? '✓' : type === 'error' ? '!' : 'i';
           dom.toastTitle.textContent = title;
           dom.toastMessage.textContent = message;
@@ -682,7 +1333,6 @@
         } catch (_) {}
       }
 
-      // Update sync status indicator in header
       function setSyncStatus(mode, label) {
         state.syncMode = mode;
         state.syncLabel = label;
@@ -703,7 +1353,6 @@
         dom.hdrSyncStatus.textContent = label;
       }
 
-      // Escape strings injected into HTML templates
       function escapeHtml(v) {
         return String(v ?? '')
           .replace(/&/g, '&amp;')
@@ -713,7 +1362,6 @@
           .replace(/'/g, '&#39;');
       }
 
-      // Parse decimal strings supporting commas or dots
       function parseNum(raw) {
         if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
         const cleaned = String(raw ?? '').trim().replace(',', '.');
@@ -744,14 +1392,6 @@
         return dt.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
       }
 
-      function sortedRecords() {
-        return [...state.records].sort((a, b) => {
-          if (a.date !== b.date) return a.date.localeCompare(b.date);
-          return String(a.id).localeCompare(String(b.id));
-        });
-      }
-
-      // Validate and normalize a single measurement record
       function sanitizeRecord(raw) {
         if (!raw || typeof raw !== 'object') return null;
         const weight = parseNum(raw.weight);
@@ -761,14 +1401,13 @@
         const armRight = parseNum(raw.armRight);
         const legLeft = parseNum(raw.legLeft);
         const legRight = parseNum(raw.legRight);
-
-        const vals = [weight, waist, hip, armLeft, armRight, legLeft, legRight];
-        if (vals.some((v) => Number.isNaN(v) || v <= 0)) return null;
-
+        if ([weight, waist, hip, armLeft, armRight, legLeft, legRight].some((v) => Number.isNaN(v) || v <= 0)) {
+          return null;
+        }
         const cleanDate = String(raw.date || '').split('T')[0];
         const date = /^\d{4}-\d{2}-\d{2}$/.test(cleanDate) ? cleanDate : todayIso();
         return {
-          id: String(raw.id || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+          id: String(raw.id || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
           date,
           weight,
           waist,
@@ -777,24 +1416,140 @@
           armRight,
           legLeft,
           legRight,
-          notes: String(raw.notes || '').trim().slice(0, 200),
+          notes: String(raw.notes || '').trim().slice(0, 320),
         };
       }
 
-      // Normalize profile object
-      function sanitizePerson(rawPerson) {
+      function sanitizeExercise(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const name = String(raw.name || '').trim();
+        if (!name) return null;
+        const cleanDate = String(raw.date || '').split('T')[0];
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(cleanDate) ? cleanDate : todayIso();
+        return {
+          id: String(raw.id || `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
+          date,
+          method: String(raw.method || 'Biseries + Cardio de aceleración').trim().slice(0, 120),
+          name: name.slice(0, 220),
+          biomechanics: String(
+            raw.biomechanics ||
+            'Postura, peso y posición regulados sin afectar articulaciones.'
+          ).trim().slice(0, 280),
+        };
+      }
+
+      function sanitizePerson(rawPerson, fallbackName = '') {
         if (!rawPerson || typeof rawPerson !== 'object') {
-          return { name: '', age: '', height: '', targetWeight: '' };
+          return { name: fallbackName, age: '', height: '', targetWeight: '', postureFocus: '' };
         }
         return {
-          name: String(rawPerson.name || '').trim(),
+          name: String(rawPerson.name || fallbackName || '').trim(),
           age: rawPerson.age === '' || rawPerson.age === undefined ? '' : String(rawPerson.age),
           height: rawPerson.height === '' || rawPerson.height === undefined ? '' : String(rawPerson.height),
           targetWeight: rawPerson.targetWeight === '' || rawPerson.targetWeight === undefined ? '' : String(rawPerson.targetWeight),
+          postureFocus: String(rawPerson.postureFocus || '').trim().slice(0, 220),
         };
       }
 
-      // Base64 URL-safe helpers for shareable #data= links
+      function sanitizeStudent(rawStudent, idx = 0) {
+        const id = String(rawStudent?.id || `stu_${idx + 1}_${Math.random().toString(36).slice(2, 6)}`);
+        const person = sanitizePerson(rawStudent?.person, `Alumno ${idx + 1}`);
+        const records = Array.isArray(rawStudent?.records)
+          ? rawStudent.records.map(sanitizeRecord).filter(Boolean)
+          : [];
+        const exercises = Array.isArray(rawStudent?.exercises)
+          ? rawStudent.exercises.map(sanitizeExercise).filter(Boolean)
+          : [];
+
+        // Ensure TNT BOX December plan is assigned exclusively to Doña Ayda
+        let nutritionPlan = createEmptyNutrition();
+        if (isDonaAyda(person.name)) {
+          nutritionPlan = rawStudent?.nutritionPlan && hasNutritionData(rawStudent.nutritionPlan)
+            ? { ...createEmptyNutrition(), ...cloneObj(rawStudent.nutritionPlan) }
+            : cloneObj(DONA_AYDA_NUTRITION_PLAN);
+        } else if (rawStudent?.nutritionPlan && typeof rawStudent.nutritionPlan === 'object') {
+          const cloned = { ...createEmptyNutrition(), ...cloneObj(rawStudent.nutritionPlan) };
+          if (String(cloned.title || '').toLowerCase().includes('tnt box')) {
+            nutritionPlan = createEmptyNutrition();
+          } else {
+            nutritionPlan = cloned;
+          }
+        }
+
+        return { id, person, records, exercises, nutritionPlan };
+      }
+
+      function normalizeDataset(src) {
+        if (!src || typeof src !== 'object') {
+          return {
+            activeStudentId: SEED_DATA.activeStudentId,
+            students: SEED_DATA.students.map((s, i) => sanitizeStudent(s, i)),
+          };
+        }
+        if (Array.isArray(src.students) && src.students.length > 0) {
+          const students = src.students.map((s, i) => sanitizeStudent(s, i));
+          const activeStudentId = students.some((s) => s.id === src.activeStudentId)
+            ? src.activeStudentId
+            : students[0].id;
+          return { activeStudentId, students };
+        }
+        if (src.person || Array.isArray(src.records)) {
+          const st = sanitizeStudent({
+            id: 'stu_imported_1',
+            person: src.person,
+            records: src.records,
+            exercises: src.exercises || [],
+            nutritionPlan: src.nutritionPlan,
+          }, 0);
+          return { activeStudentId: st.id, students: [st] };
+        }
+        return {
+          activeStudentId: SEED_DATA.activeStudentId,
+          students: SEED_DATA.students.map((s, i) => sanitizeStudent(s, i)),
+        };
+      }
+
+      function getActiveStudent() {
+        if (!Array.isArray(state.students) || !state.students.length) {
+          const st = sanitizeStudent(SEED_DATA.students[0], 0);
+          state.students = [st];
+          state.activeStudentId = st.id;
+        }
+        let found = state.students.find((s) => s.id === state.activeStudentId);
+        if (!found) {
+          found = state.students[0];
+          state.activeStudentId = found.id;
+        }
+        return found;
+      }
+
+      function sortedStudentRecords(student = getActiveStudent()) {
+        return [...(student.records || [])].sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return String(a.id).localeCompare(String(b.id));
+        });
+      }
+
+      function sortedStudentExercises(student = getActiveStudent()) {
+        return [...(student.exercises || [])].sort((a, b) => {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return String(b.id).localeCompare(String(a.id));
+        });
+      }
+
+      function exportPayload() {
+        return {
+          activeStudentId: getActiveStudent().id,
+          students: state.students.map((s) => ({
+            id: s.id,
+            person: { ...s.person },
+            records: sortedStudentRecords(s),
+            exercises: sortedStudentExercises(s),
+            nutritionPlan: cloneObj(s.nutritionPlan || createEmptyNutrition()),
+          })),
+        };
+      }
+
       function encodeB64Url(obj) {
         const bytes = new TextEncoder().encode(JSON.stringify(obj));
         let bin = '';
@@ -811,24 +1566,21 @@
         return JSON.parse(new TextDecoder().decode(bytes));
       }
 
-      // Persist state to localStorage
       function saveToLocal(notify = false) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             pin: state.pin,
-            person: state.person,
-            records: sortedRecords(),
+            ...exportPayload(),
           }));
           if (!state.cloudUrl) {
             setSyncStatus('local', 'Modo local / sin URL en la nube');
           }
-          if (notify) showToast('success', 'Guardado local', 'Los datos se guardaron en este navegador.');
-        } catch (err) {
+          if (notify) showToast('success', 'Guardado local', 'Datos guardados en este navegador.');
+        } catch (_) {
           showToast('error', 'Error', 'No se pudo guardar localmente.');
         }
       }
 
-      // Save cloud endpoint URL in localStorage
       function saveCloudUrl(url) {
         const trimmed = String(url || '').trim();
         state.cloudUrl = trimmed;
@@ -838,7 +1590,6 @@
         } catch (_) {}
       }
 
-      // Push current data payload to configured HTTP cloud endpoint via POST
       async function pushToCloud(showSuccessToast = false) {
         if (!state.cloudUrl) {
           setSyncStatus('local', 'Modo local / sin URL en la nube');
@@ -846,32 +1597,22 @@
         }
         setSyncStatus('syncing', 'Sincronizando...');
         try {
-          const payload = {
-            accion: 'guardar_estado',
-            person: state.person,
-            records: sortedRecords(),
-          };
           const res = await fetch(state.cloudUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload),
+            body: JSON.stringify({ accion: 'guardar_estado', ...exportPayload() }),
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           setSyncStatus('synced', 'Sincronizado en la nube');
-          if (showSuccessToast) {
-            showToast('success', 'Sincronizado en la nube', 'Actualización enviada correctamente.');
-          }
+          if (showSuccessToast) showToast('success', 'Sincronizado', 'Datos enviados a la nube.');
           return true;
-        } catch (err) {
+        } catch (_) {
           setSyncStatus('error', 'Error de nube (guardado local)');
-          if (showSuccessToast) {
-            showToast('error', 'Sin conexión a la nube', 'Se guardó localmente; revisa la URL del endpoint.');
-          }
+          if (showSuccessToast) showToast('error', 'Sin conexión a la nube', 'Se guardó localmente.');
           return false;
         }
       }
 
-      // Pull latest state from HTTP cloud endpoint via GET
       async function pullFromCloud(notifyOnSuccess = false) {
         if (!state.cloudUrl) {
           setSyncStatus('local', 'Modo local / sin URL en la nube');
@@ -883,40 +1624,27 @@
           const res = await fetch(`${state.cloudUrl}${sep}_t=${Date.now()}`, { cache: 'no-store' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-
           const candidate = data && typeof data === 'object' && data.data && typeof data.data === 'object'
             ? data.data
             : data;
-
-          if (candidate && typeof candidate === 'object') {
-            if (candidate.person && typeof candidate.person === 'object') {
-              state.person = sanitizePerson(candidate.person);
-            }
-            if (Array.isArray(candidate.records)) {
-              const valid = candidate.records.map(sanitizeRecord).filter(Boolean);
-              if (valid.length > 0 || candidate.explicitEmpty === true) {
-                state.records = valid;
-              }
-            }
+          if (candidate && typeof candidate === 'object' && (Array.isArray(candidate.students) || candidate.person || Array.isArray(candidate.records))) {
+            const norm = normalizeDataset(candidate);
+            state.students = norm.students;
+            state.activeStudentId = norm.activeStudentId;
+            state.selectedSideRecordId = null;
             saveToLocal(false);
           }
-
           setSyncStatus('synced', 'Sincronizado en la nube');
           renderAll();
-          if (notifyOnSuccess) {
-            showToast('success', 'Sincronizado en la nube', 'Datos actualizados desde el servidor.');
-          }
+          if (notifyOnSuccess) showToast('success', 'Sincronizado', 'Datos actualizados desde la nube.');
           return true;
-        } catch (err) {
+        } catch (_) {
           setSyncStatus('error', 'Error de nube (modo local)');
-          if (notifyOnSuccess) {
-            showToast('error', 'No se pudo sincronizar', 'Mostrando datos locales guardados.');
-          }
+          if (notifyOnSuccess) showToast('error', 'No se pudo sincronizar', 'Mostrando datos locales.');
           return false;
         }
       }
 
-      // Save both locally and to the cloud endpoint when available
       async function persistChanges(notifyLocal = true, notifyCloud = false) {
         saveToLocal(notifyLocal);
         renderAll();
@@ -925,13 +1653,10 @@
         }
       }
 
-      // Load cloud URL, URL hash data, or localStorage data on startup
       function loadInitialData() {
         try {
           const savedUrl = localStorage.getItem(CLOUD_URL_KEY);
-          if (savedUrl && savedUrl.trim()) {
-            state.cloudUrl = savedUrl.trim();
-          }
+          if (savedUrl && savedUrl.trim()) state.cloudUrl = savedUrl.trim();
         } catch (_) {}
 
         let fromUrl = null;
@@ -949,25 +1674,21 @@
         const src = fromUrl || fromLocal;
         if (src && typeof src === 'object') {
           if (typeof src.pin === 'string' && src.pin.trim()) state.pin = src.pin.trim();
-          if (src.person && typeof src.person === 'object') {
-            state.person = sanitizePerson(src.person);
-          }
-          if (Array.isArray(src.records)) {
-            state.records = src.records.map(sanitizeRecord).filter(Boolean);
-          }
+          const norm = normalizeDataset(src);
+          state.students = norm.students;
+          state.activeStudentId = norm.activeStudentId;
           if (fromUrl) saveToLocal(false);
         } else {
+          const norm = normalizeDataset(SEED_DATA);
+          state.students = norm.students;
+          state.activeStudentId = norm.activeStudentId;
           saveToLocal(false);
         }
 
-        if (state.cloudUrl) {
-          setSyncStatus('syncing', 'Sincronizando...');
-        } else {
-          setSyncStatus('local', 'Modo local / sin URL en la nube');
-        }
+        if (state.cloudUrl) setSyncStatus('syncing', 'Sincronizando...');
+        else setSyncStatus('local', 'Modo local / sin URL en la nube');
       }
 
-      // Start periodic background cloud polling
       function startCloudPolling() {
         clearInterval(pollTimer);
         pollTimer = setInterval(() => {
@@ -977,17 +1698,11 @@
         }, 8000);
       }
 
-      // Export current state embedded inside a standalone index.html download
       function downloadUpdatedHtml() {
         try {
-          const payload = {
-            person: state.person,
-            records: sortedRecords(),
-          };
-          const replacement = `// /* SEED_START */\n      const SEED_DATA = ${JSON.stringify(payload, null, 2)};\n      // /* SEED_END */`;
+          const replacement = `// /* SEED_START */\n      const SEED_DATA = ${JSON.stringify(exportPayload(), null, 2)};\n      // /* SEED_END */`;
           const currentHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
           const updatedHtml = currentHtml.replace(/\/\/ \/\* SEED_START \*\/[\s\S]*?\/\/ \/\* SEED_END \*\//, replacement);
-
           const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -997,27 +1712,46 @@
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast('success', 'index.html descargado', 'Archivo listo para respaldar o subir a tu repositorio.');
+          showToast('success', 'index.html descargado', 'Archivo listo con todos los datos y planes.');
         } catch (_) {
-          showToast('error', 'Error al exportar', 'No se pudo generar el archivo HTML.');
+          showToast('error', 'Error al exportar', 'No se pudo generar index.html.');
         }
       }
 
-      // Switch between report view and private editor view
       function setPage(page) {
         state.activePage = page;
-        const isReport = page === 'report';
-        dom.reportPage.classList.toggle('hidden', !isReport);
-        dom.editorPage.classList.toggle('hidden', isReport);
+        dom.reportPage.classList.toggle('hidden', page !== 'report');
+        dom.studentsPage.classList.toggle('hidden', page !== 'students');
+        dom.methodologyPage.classList.toggle('hidden', page !== 'methodology');
+        dom.editorPage.classList.toggle('hidden', page !== 'editor');
+        dom.quickStudentBar.classList.toggle('hidden', page === 'editor');
 
-        dom.tabReportBtn.className = isReport
-          ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition'
-          : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition';
+        const tabs = [
+          [dom.tabReportBtn, page === 'report', 'cyan'],
+          [dom.tabStudentsBtn, page === 'students', 'cyan'],
+          [dom.tabMethodologyBtn, page === 'methodology', 'cyan'],
+          [dom.tabEditorBtn, page === 'editor', 'emerald'],
+        ];
 
-        dom.tabEditorBtn.className = !isReport
-          ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 transition'
-          : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition';
+        tabs.forEach(([btn, active, accent]) => {
+          if (active) {
+            btn.className = accent === 'emerald'
+              ? 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 transition'
+              : 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition';
+          } else {
+            btn.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition';
+          }
+        });
 
+        renderAll();
+      }
+
+      function selectStudent(id) {
+        if (!state.students.some((s) => s.id === id)) return;
+        state.activeStudentId = id;
+        state.selectedSideRecordId = null;
+        resetMeasureForm();
+        resetExerciseForm();
         renderAll();
       }
 
@@ -1049,7 +1783,8 @@
       }
 
       function startEditMeasure(id) {
-        const rec = state.records.find((r) => r.id === id);
+        const student = getActiveStudent();
+        const rec = (student.records || []).find((r) => r.id === id);
         if (!rec) return;
         dom.editMeasureId.value = rec.id;
         dom.measureFormTitle.textContent = `Editando Medición (${formatDateEs(rec.date)})`;
@@ -1067,23 +1802,642 @@
       }
 
       async function deleteMeasure(id) {
-        state.records = state.records.filter((r) => r.id !== id);
+        const student = getActiveStudent();
+        student.records = (student.records || []).filter((r) => r.id !== id);
         if (state.selectedSideRecordId === id) state.selectedSideRecordId = null;
         if (dom.editMeasureId.value === id) resetMeasureForm();
         await persistChanges(true, Boolean(state.cloudUrl));
       }
 
-      // Update header summary and access badge
-      function renderChrome() {
-        const ageNum = parseNum(state.person.age);
-        const heightNum = parseNum(state.person.height);
-        const targetNum = parseNum(state.person.targetWeight);
+      function resetExerciseForm() {
+        dom.editExerciseId.value = '';
+        dom.exerciseFormTitle.textContent = 'Registrar Ejercicio / Biserie Realizada';
+        dom.cancelEditExerciseBtn.classList.add('hidden');
+        dom.exDate.value = todayIso();
+        dom.exMethod.value = 'Biseries + Cardio de aceleración';
+        dom.exName.value = '';
+        dom.exBiomechanics.value = 'Postura, peso y posición regulados sin afectar articulaciones.';
+      }
 
-        dom.hdrPersonName.textContent = state.person.name || 'Sin registrar';
+      function startEditExercise(id) {
+        const student = getActiveStudent();
+        const ex = (student.exercises || []).find((x) => x.id === id);
+        if (!ex) return;
+        dom.editExerciseId.value = ex.id;
+        dom.exerciseFormTitle.textContent = `Editando Ejercicio (${formatDateEs(ex.date)})`;
+        dom.cancelEditExerciseBtn.classList.remove('hidden');
+        dom.exDate.value = ex.date;
+        dom.exMethod.value = ex.method;
+        dom.exName.value = ex.name;
+        dom.exBiomechanics.value = ex.biomechanics;
+        dom.exerciseForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      async function deleteExercise(id) {
+        const student = getActiveStudent();
+        student.exercises = (student.exercises || []).filter((x) => x.id !== id);
+        if (dom.editExerciseId.value === id) resetExerciseForm();
+        await persistChanges(true, Boolean(state.cloudUrl));
+      }
+
+      // 3D Projection and Prism Rendering Engine
+      function project3D(x, y, z, yaw, pitch, cx, cy, scale) {
+        const cosY = Math.cos(yaw);
+        const sinY = Math.sin(yaw);
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+
+        const cosP = Math.cos(pitch);
+        const sinP = Math.sin(pitch);
+        const y2 = y * cosP - z1 * sinP;
+        const z2 = y * sinP + z1 * cosP;
+
+        const fov = 780;
+        const persp = fov / Math.max(260, fov + z2);
+        return {
+          px: cx + x1 * scale * persp,
+          py: cy - y2 * scale * persp,
+          depth: z2,
+        };
+      }
+
+      function shadeHex(hex, factor) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
+        const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
+        const b = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      function drawBox3D(ctx, x0, x1, y0, y1, z0, z1, baseHex, yaw, pitch, cx, cy, scale, hitList, tipHtml) {
+        const pts = {
+          b000: project3D(x0, y0, z0, yaw, pitch, cx, cy, scale),
+          b100: project3D(x1, y0, z0, yaw, pitch, cx, cy, scale),
+          b101: project3D(x1, y0, z1, yaw, pitch, cx, cy, scale),
+          b001: project3D(x0, y0, z1, yaw, pitch, cx, cy, scale),
+          t000: project3D(x0, y1, z0, yaw, pitch, cx, cy, scale),
+          t100: project3D(x1, y1, z0, yaw, pitch, cx, cy, scale),
+          t101: project3D(x1, y1, z1, yaw, pitch, cx, cy, scale),
+          t001: project3D(x0, y1, z1, yaw, pitch, cx, cy, scale),
+        };
+
+        const faces = [
+          { verts: [pts.b000, pts.b100, pts.t100, pts.t000], shade: 0.62 },
+          { verts: [pts.b100, pts.b101, pts.t101, pts.t100], shade: 0.82 },
+          { verts: [pts.b101, pts.b001, pts.t001, pts.t101], shade: 0.92 },
+          { verts: [pts.b001, pts.b000, pts.t000, pts.t001], shade: 0.56 },
+          { verts: [pts.t000, pts.t100, pts.t101, pts.t001], shade: 1.16 },
+        ];
+
+        faces.sort((a, b) => {
+          const za = a.verts.reduce((s, v) => s + v.depth, 0) / 4;
+          const zb = b.verts.reduce((s, v) => s + v.depth, 0) / 4;
+          return zb - za;
+        });
+
+        faces.forEach((f) => {
+          ctx.beginPath();
+          f.verts.forEach((v, i) => {
+            if (i === 0) ctx.moveTo(v.px, v.py);
+            else ctx.lineTo(v.px, v.py);
+          });
+          ctx.closePath();
+          ctx.fillStyle = shadeHex(baseHex, f.shade);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+
+        const allX = Object.values(pts).map((p) => p.px);
+        const allY = Object.values(pts).map((p) => p.py);
+        if (hitList && tipHtml) {
+          hitList.push({
+            minX: Math.min(...allX),
+            maxX: Math.max(...allX),
+            minY: Math.min(...allY),
+            maxY: Math.max(...allY),
+            html: tipHtml,
+          });
+        }
+      }
+
+      function prepareCanvas(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(260, Math.round(rect.width || 420));
+        const h = Math.max(220, Math.round(rect.height || 310));
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function draw3DFloorGrid(ctx, yaw, pitch, cx, cy, scale, halfW, halfD, yFloor) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(51, 78, 122, 0.28)';
+        ctx.lineWidth = 1;
+        const stepX = (halfW * 2) / 4;
+        for (let i = 0; i <= 4; i += 1) {
+          const x = -halfW + i * stepX;
+          const p1 = project3D(x, yFloor, -halfD, yaw, pitch, cx, cy, scale);
+          const p2 = project3D(x, yFloor, halfD, yaw, pitch, cx, cy, scale);
+          ctx.beginPath();
+          ctx.moveTo(p1.px, p1.py);
+          ctx.lineTo(p2.px, p2.py);
+          ctx.stroke();
+        }
+        const stepZ = (halfD * 2) / 4;
+        for (let j = 0; j <= 4; j += 1) {
+          const z = -halfD + j * stepZ;
+          const p1 = project3D(-halfW, yFloor, z, yaw, pitch, cx, cy, scale);
+          const p2 = project3D(halfW, yFloor, z, yaw, pitch, cx, cy, scale);
+          ctx.beginPath();
+          ctx.moveTo(p1.px, p1.py);
+          ctx.lineTo(p2.px, p2.py);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 3D Chart 1: Chronological evolution across ALL measurements (Start -> Each Added Measurement -> How it goes)
+      function renderTrend3D(list) {
+        const { ctx, w, h } = prepareCanvas(dom.trend3dCanvas);
+        ctx.clearRect(0, 0, w, h);
+        hitboxes3d.trend = [];
+
+        if (!list.length) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Sin mediciones para mostrar en 3D', w / 2, h / 2);
+          dom.reportTrendCaption.textContent = 'Sin datos para graficar.';
+          return;
+        }
+
+        const meta = METRIC_META[state.trendMetric] || METRIC_META.weight;
+        const { yaw, pitch } = state.rot3d.trend;
+        const cx = w * 0.5;
+        const cy = h * 0.66;
+        const scale = Math.min(w, h) * 0.43;
+        const yFloor = -0.84;
+        const maxBarH = 1.82;
+
+        draw3DFloorGrid(ctx, yaw, pitch, cx, cy, scale, 1.38, 0.76, yFloor);
+
+        const vals = list.map((r) => Number(meta.getter(r)));
+        const startVal = vals[0];
+        const minRaw = Math.min(...vals);
+        const maxRaw = Math.max(...vals);
+        const span = Math.max(0.5, maxRaw - minRaw);
+        const floorVal = Math.max(0, minRaw - span * 0.35);
+        const ceilVal = maxRaw + span * 0.2;
+
+        const normH = (v) => Math.max(0.14, ((v - floorVal) / Math.max(0.1, ceilVal - floorVal)) * maxBarH);
+        const startY = yFloor + normH(startVal);
+
+        // Baseline marker line at the initial measurement value
+        const refLeft = project3D(-1.25, startY, -0.36, yaw, pitch, cx, cy, scale);
+        const refRight = project3D(1.25, startY, -0.36, yaw, pitch, cx, cy, scale);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(refLeft.px, refLeft.py);
+        ctx.lineTo(refRight.px, refRight.py);
+        ctx.stroke();
+        ctx.restore();
+
+        const n = list.length;
+        const spanX = 2.22;
+        const colDepth = Math.min(0.4, (spanX / Math.max(n, 2)) * 0.52);
+        const colWidth = colDepth;
+        const topPoints3D = [];
+
+        list.forEach((rec, idx) => {
+          const val = Number(meta.getter(rec));
+          const yTop = yFloor + normH(val);
+          const xCenter = n === 1 ? 0 : -spanX / 2 + (idx / (n - 1)) * spanX;
+          const isStart = idx === 0;
+          const isLatest = idx === n - 1;
+          const barColor = isStart ? '#f59e0b' : (isLatest ? '#10b981' : '#22d3ee');
+          const diffFromStart = val - startVal;
+          const stageLabel = isStart ? 'Inicio (1ª toma)' : (isLatest ? 'Cómo va (última toma)' : `Toma ${idx + 1}`);
+
+          const tipHtml = `
+            <p class="font-bold text-white">${escapeHtml(meta.label)} · ${escapeHtml(stageLabel)}</p>
+            <p class="text-slate-400">${escapeHtml(formatDateEs(rec.date))}</p>
+            <p class="font-mono text-emerald-300 font-semibold mt-0.5">${fmt1(val)} ${meta.unit}</p>
+            <p class="font-mono text-[11px] text-amber-300">vs Inicio (${fmt1(startVal)}): ${fmtSigned(diffFromStart, meta.unit)}</p>
+          `;
+
+          drawBox3D(
+            ctx,
+            xCenter - colWidth / 2,
+            xCenter + colWidth / 2,
+            yFloor,
+            yTop,
+            -colDepth / 2,
+            colDepth / 2,
+            barColor,
+            yaw,
+            pitch,
+            cx,
+            cy,
+            scale,
+            hitboxes3d.trend,
+            tipHtml
+          );
+
+          topPoints3D.push(project3D(xCenter, yTop + 0.04, 0, yaw, pitch, cx, cy, scale));
+
+          const lblPt = project3D(xCenter, yFloor - 0.14, colDepth / 2 + 0.14, yaw, pitch, cx, cy, scale);
+          ctx.fillStyle = isStart ? '#fbbf24' : (isLatest ? '#34d399' : '#cbd5e1');
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(formatDateEs(rec.date).replace(/\s+de\s+/g, ' '), lblPt.px, lblPt.py);
+        });
+
+        if (topPoints3D.length > 1) {
+          ctx.save();
+          ctx.beginPath();
+          topPoints3D.forEach((p, i) => {
+            if (i === 0) ctx.moveTo(p.px, p.py);
+            else ctx.lineTo(p.px, p.py);
+          });
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          topPoints3D.forEach((p, idx) => {
+            ctx.beginPath();
+            ctx.arc(p.px, p.py, 4, 0, Math.PI * 2);
+            ctx.fillStyle = idx === 0 ? '#fbbf24' : (idx === topPoints3D.length - 1 ? '#10b981' : '#22d3ee');
+            ctx.fill();
+            ctx.strokeStyle = '#070c14';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        const lastV = vals[vals.length - 1];
+        dom.reportTrendCaption.textContent = `${meta.label}: empezó ${fmt1(startVal)} → va en ${fmt1(lastV)} ${meta.unit} (${fmtSigned(lastV - startVal, meta.unit)} en ${n} ${n === 1 ? 'toma' : 'tomas'})`;
+      }
+
+      // 3D Chart 2: All measures showing Start, Intermediate Progression & How It Goes
+      function renderStart3D(list) {
+        const { ctx, w, h } = prepareCanvas(dom.start3dCanvas);
+        ctx.clearRect(0, 0, w, h);
+        hitboxes3d.start = [];
+
+        if (!list.length) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Se requiere al menos 1 registro', w / 2, h / 2);
+          dom.startVsCurrentCaption.textContent = 'Se requiere al menos 1 registro.';
+          return;
+        }
+
+        const first = list[0];
+        const last = list[list.length - 1];
+        const mids = list.slice(1, -1);
+
+        const zones = [
+          { label: 'Peso', unit: 'kg', get: (r) => r.weight },
+          { label: 'Cintura', unit: 'cm', get: (r) => r.waist },
+          { label: 'Cadera', unit: 'cm', get: (r) => r.hip },
+          { label: 'Brazo I', unit: 'cm', get: (r) => r.armLeft },
+          { label: 'Brazo D', unit: 'cm', get: (r) => r.armRight },
+          { label: 'Pierna I', unit: 'cm', get: (r) => r.legLeft },
+          { label: 'Pierna D', unit: 'cm', get: (r) => r.legRight },
+        ];
+
+        const { yaw, pitch } = state.rot3d.start;
+        const cx = w * 0.5;
+        const cy = h * 0.66;
+        const scale = Math.min(w, h) * 0.43;
+        const yFloor = -0.84;
+        const maxBarH = 1.78;
+        const maxRaw = Math.max(10, ...list.flatMap((r) => zones.map((z) => z.get(r))));
+
+        draw3DFloorGrid(ctx, yaw, pitch, cx, cy, scale, 1.45, 0.78, yFloor);
+
+        const n = zones.length;
+        const spanX = 2.4;
+        const barW = 0.11;
+        const depth = 0.36;
+
+        zones.forEach((z, idx) => {
+          const gcx = -spanX / 2 + (idx / Math.max(1, n - 1)) * spanX;
+          const vStart = z.get(first);
+          const vLast = z.get(last);
+          const hStart = Math.max(0.12, (vStart / maxRaw) * maxBarH);
+          const hLast = Math.max(0.12, (vLast / maxRaw) * maxBarH);
+
+          drawBox3D(
+            ctx,
+            gcx - barW - 0.04,
+            gcx - 0.04,
+            yFloor,
+            yFloor + hStart,
+            -depth / 2,
+            depth / 2,
+            '#64748b',
+            yaw,
+            pitch,
+            cx,
+            cy,
+            scale,
+            hitboxes3d.start,
+            `<p class="font-bold text-white">${escapeHtml(z.label)} · Empezó (${escapeHtml(formatDateEs(first.date))})</p><p class="font-mono text-slate-300 mt-0.5">${fmt1(vStart)} ${z.unit}</p>`
+          );
+
+          if (mids.length > 0) {
+            const avgMid = mids.reduce((s, r) => s + z.get(r), 0) / mids.length;
+            const hMid = Math.max(0.12, (avgMid / maxRaw) * maxBarH);
+            drawBox3D(
+              ctx,
+              gcx - barW * 0.45,
+              gcx + barW * 0.45,
+              yFloor,
+              yFloor + hMid,
+              -depth / 2,
+              depth / 2,
+              '#22d3ee',
+              yaw,
+              pitch,
+              cx,
+              cy,
+              scale,
+              hitboxes3d.start,
+              `<p class="font-bold text-white">${escapeHtml(z.label)} · Intermedias (${mids.length} tomas)</p><p class="font-mono text-cyan-300 mt-0.5">Prom: ${fmt1(avgMid)} ${z.unit}</p>`
+            );
+          }
+
+          drawBox3D(
+            ctx,
+            gcx + 0.04,
+            gcx + barW + 0.04,
+            yFloor,
+            yFloor + hLast,
+            -depth / 2,
+            depth / 2,
+            '#10b981',
+            yaw,
+            pitch,
+            cx,
+            cy,
+            scale,
+            hitboxes3d.start,
+            `<p class="font-bold text-white">${escapeHtml(z.label)} · Cómo va (${escapeHtml(formatDateEs(last.date))})</p><p class="font-mono text-emerald-300 mt-0.5">${fmt1(vLast)} ${z.unit}</p><p class="font-mono text-[11px] text-amber-300">vs Inicio: ${fmtSigned(vLast - vStart, z.unit)}</p>`
+          );
+
+          const lblPt = project3D(gcx, yFloor - 0.14, depth / 2 + 0.14, yaw, pitch, cx, cy, scale);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '600 9.5px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(z.label, lblPt.px, lblPt.py);
+        });
+
+        dom.startVsCurrentCaption.textContent = `${list.length} ${list.length === 1 ? 'toma' : 'tomas'} · Cintura: ${fmt1(first.waist)}→${fmt1(last.waist)} cm · Cadera: ${fmt1(first.hip)}→${fmt1(last.hip)} cm`;
+      }
+
+      // 3D Chart 3: Left vs Right symmetry showing Start baseline alongside Selected/Current date
+      function renderSide3D(list, rec) {
+        const { ctx, w, h } = prepareCanvas(dom.side3dCanvas);
+        ctx.clearRect(0, 0, w, h);
+        hitboxes3d.side = [];
+
+        if (!list.length || !rec) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Selecciona una toma para ver simetría 3D', w / 2, h / 2);
+          dom.sideCompareCaption.textContent = 'Selecciona una toma para comparar lados.';
+          return;
+        }
+
+        const first = list[0];
+        const groups = [
+          {
+            label: 'Brazos',
+            startLeft: first.armLeft,
+            startRight: first.armRight,
+            currLeft: rec.armLeft,
+            currRight: rec.armRight,
+          },
+          {
+            label: 'Piernas',
+            startLeft: first.legLeft,
+            startRight: first.legRight,
+            currLeft: rec.legLeft,
+            currRight: rec.legRight,
+          },
+        ];
+
+        const { yaw, pitch } = state.rot3d.side;
+        const cx = w * 0.5;
+        const cy = h * 0.66;
+        const scale = Math.min(w, h) * 0.43;
+        const yFloor = -0.84;
+        const maxBarH = 1.8;
+        const maxRaw = Math.max(10, ...groups.flatMap((g) => [g.startLeft, g.startRight, g.currLeft, g.currRight]));
+
+        draw3DFloorGrid(ctx, yaw, pitch, cx, cy, scale, 1.32, 0.76, yFloor);
+
+        const groupCenters = [-0.66, 0.66];
+        const barW = 0.16;
+        const depth = 0.4;
+
+        groups.forEach((g, idx) => {
+          const gcx = groupCenters[idx];
+          const hSL = Math.max(0.12, (g.startLeft / maxRaw) * maxBarH);
+          const hSR = Math.max(0.12, (g.startRight / maxRaw) * maxBarH);
+          const hCL = Math.max(0.12, (g.currLeft / maxRaw) * maxBarH);
+          const hCR = Math.max(0.12, (g.currRight / maxRaw) * maxBarH);
+
+          drawBox3D(
+            ctx,
+            gcx - barW * 2.1,
+            gcx - barW * 1.1,
+            yFloor,
+            yFloor + hSL,
+            -depth / 2,
+            depth / 2,
+            '#64748b',
+            yaw,
+            pitch,
+            cx,
+            cy,
+            scale,
+            hitboxes3d.side,
+            `<p class="font-bold text-white">${escapeHtml(g.label)} · Inicio Izq (${escapeHtml(formatDateEs(first.date))})</p><p class="font-mono text-slate-300 mt-0.5">${fmt1(g.startLeft)} cm</p>`
+          );
+
+          drawBox3D(
+            ctx,
+            gcx - barW * 0.95,
+            gcx + barW * 0.05,
+            yFloor,
+            yFloor + hSR,
+            -depth / 2,
+            depth / 2,
+            '#475569',
+            yaw,
+            pitch,
+            cx,
+            cy,
+            scale,
+            hitboxes3d.side,
+            `<p class="font-bold text-white">${escapeHtml(g.label)} · Inicio Der (${escapeHtml(formatDateEs(first.date))})</p><p class="font-mono text-slate-300 mt-0.5">${fmt1(g.startRight)} cm</p>`
+          );
+
+          drawBox3D(
+            ctx,
+            gcx + barW * 0.22,
+            gcx + barW * 1.22,
+            yFloor,
+            yFloor + hCL,
+            -depth / 2,
+            depth / 2,
+            '#22d3ee',
+            yaw,
+            pitch,
+            cx,
+            cy,
+            scale,
+            hitboxes3d.side,
+            `<p class="font-bold text-white">${escapeHtml(g.label)} · Izq (${escapeHtml(formatDateEs(rec.date))})</p><p class="font-mono text-cyan-300 mt-0.5">${fmt1(g.currLeft)} cm</p><p class="font-mono text-[11px] text-slate-300">Inicio: ${fmt1(g.startLeft)} cm (${fmtSigned(g.currLeft - g.startLeft, 'cm')})</p>`
+          );
+
+          drawBox3D(
+            ctx,
+            gcx + barW * 1.35,
+            gcx + barW * 2.35,
+            yFloor,
+            yFloor + hCR,
+            -depth / 2,
+            depth / 2,
+            '#10b981',
+            yaw,
+            pitch,
+            cx,
+            cy,
+            scale,
+            hitboxes3d.side,
+            `<p class="font-bold text-white">${escapeHtml(g.label)} · Der (${escapeHtml(formatDateEs(rec.date))})</p><p class="font-mono text-emerald-300 mt-0.5">${fmt1(g.currRight)} cm</p><p class="font-mono text-[11px] text-slate-300">Inicio: ${fmt1(g.startRight)} cm (${fmtSigned(g.currRight - g.startRight, 'cm')})</p>`
+          );
+
+          const lblPt = project3D(gcx + 0.04, yFloor - 0.15, depth / 2 + 0.15, yaw, pitch, cx, cy, scale);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '700 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(g.label, lblPt.px, lblPt.py);
+        });
+
+        dom.sideCompareCaption.textContent = `Inicio (${fmt1(first.armLeft)}/${fmt1(first.armRight)} brazos · ${fmt1(first.legLeft)}/${fmt1(first.legRight)} piernas) → ${formatDateEs(rec.date)}: ${fmt1(rec.armLeft)}/${fmt1(rec.armRight)} · ${fmt1(rec.legLeft)}/${fmt1(rec.legRight)} cm`;
+      }
+
+      function bind3DCanvasInteractions(canvas, tipEl, rotKey, hitKey) {
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        const hideTip = () => {
+          if (tipEl) tipEl.classList.add('hidden');
+        };
+
+        const checkHit = (clientX, clientY) => {
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          const y = clientY - rect.top;
+          const list = hitboxes3d[hitKey] || [];
+          const hit = list.find((b) => x >= b.minX && x <= b.maxX && y >= b.minY && y <= b.maxY);
+          if (hit && tipEl) {
+            tipEl.innerHTML = hit.html;
+            tipEl.classList.remove('hidden');
+            const left = Math.max(12, Math.min(clientX + 14, window.innerWidth - 280));
+            const top = Math.max(12, Math.min(clientY + 14, window.innerHeight - 135));
+            tipEl.style.left = `${left}px`;
+            tipEl.style.top = `${top}px`;
+          } else {
+            hideTip();
+          }
+        };
+
+        canvas.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          canvas.setPointerCapture?.(e.pointerId);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (dragging) {
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            state.rot3d[rotKey].yaw += dx * 0.012;
+            state.rot3d[rotKey].pitch = Math.max(0.12, Math.min(1.15, state.rot3d[rotKey].pitch + dy * 0.009));
+            renderAll3DCharts();
+          } else {
+            checkHit(e.clientX, e.clientY);
+          }
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+          dragging = false;
+          canvas.releasePointerCapture?.(e.pointerId);
+        });
+
+        canvas.addEventListener('pointercancel', () => {
+          dragging = false;
+          hideTip();
+        });
+
+        canvas.addEventListener('pointerleave', () => {
+          if (!dragging) hideTip();
+        });
+      }
+
+      function renderAll3DCharts() {
+        const student = getActiveStudent();
+        const list = sortedStudentRecords(student);
+        renderTrend3D(list);
+        renderStart3D(list);
+        const rec = (student.records || []).find((r) => r.id === state.selectedSideRecordId) || list[list.length - 1] || null;
+        renderSide3D(list, rec);
+      }
+
+      function renderChrome() {
+        const student = getActiveStudent();
+        const person = student.person || {};
+        const ageNum = parseNum(person.age);
+        const heightNum = parseNum(person.height);
+        const targetNum = parseNum(person.targetWeight);
+
+        dom.hdrPersonName.textContent = person.name || 'Sin registrar';
         dom.hdrAge.textContent = Number.isFinite(ageNum) && ageNum > 0 ? String(Math.round(ageNum)) : '--';
         dom.hdrHeight.textContent = Number.isFinite(heightNum) && heightNum > 0 ? fmt1(heightNum) : '--';
         dom.hdrTargetWeight.textContent = Number.isFinite(targetNum) && targetNum > 0 ? fmt1(targetNum) : '--';
-        dom.hdrCount.textContent = String(state.records.length);
+        dom.hdrCount.textContent = String((student.records || []).length);
+
+        dom.quickStudentBadge.textContent = person.name || 'Alumno';
+        dom.quickStudentNutritionHint.textContent = hasNutritionData(student.nutritionPlan)
+          ? `· Nutrición: ${student.nutritionPlan.title || 'Asignado'}`
+          : '· Apartado nutricional individual disponible';
+
+        dom.quickStudentSelect.innerHTML = state.students
+          .map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === student.id ? 'selected' : ''}>${escapeHtml(s.person.name || 'Alumno')}</option>`)
+          .join('');
 
         if (state.isUnlocked) {
           dom.roleBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
@@ -1098,295 +2452,67 @@
         }
       }
 
-      // Floating chart tooltip helpers
-      function hideTip(el) {
-        if (el) el.classList.add('hidden');
-      }
-
-      function showTip(el, evt, html) {
-        if (!el) return;
-        const cx = evt.touches && evt.touches[0] ? evt.touches[0].clientX : evt.clientX;
-        const cy = evt.touches && evt.touches[0] ? evt.touches[0].clientY : evt.clientY;
-        el.innerHTML = html;
-        el.classList.remove('hidden');
-        const left = Math.max(12, Math.min((cx || 120) + 14, window.innerWidth - 245));
-        const top = Math.max(12, Math.min((cy || 120) + 14, window.innerHeight - 115));
-        el.style.left = `${left}px`;
-        el.style.top = `${top}px`;
-      }
-
-      // Render SVG grouped bar chart comparing first vs. latest measurements
-      function renderStartVsCurrentSvg(list) {
-        const svg = dom.startVsCurrentSvg;
-        svg.innerHTML = '';
-        if (!list.length) {
-          dom.startVsCurrentCaption.textContent = 'Sin registros aún.';
-          return;
-        }
-        const first = list[0];
-        const last = list[list.length - 1];
-        const items = [
-          { label: 'Peso (kg)', start: first.weight, curr: last.weight, unit: 'kg' },
-          { label: 'Brazo I (cm)', start: first.armLeft, curr: last.armLeft, unit: 'cm' },
-          { label: 'Brazo D (cm)', start: first.armRight, curr: last.armRight, unit: 'cm' },
-          { label: 'Pierna I (cm)', start: first.legLeft, curr: last.legLeft, unit: 'cm' },
-          { label: 'Pierna D (cm)', start: first.legRight, curr: last.legRight, unit: 'cm' },
-        ];
-
-        const W = 480;
-        const H = 300;
-        const m = { top: 20, right: 16, bottom: 44, left: 42 };
-        const plotW = W - m.left - m.right;
-        const plotH = H - m.top - m.bottom;
-        const maxRaw = Math.max(...items.flatMap((x) => [x.start, x.curr]));
-        const maxVal = Math.ceil((maxRaw * 1.15) / 10) * 10 || 80;
-
-        const ns = 'http://www.w3.org/2000/svg';
-        const el = (tag, attrs = {}) => {
-          const n = document.createElementNS(ns, tag);
-          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-          return n;
-        };
-
-        for (let t = 0; t <= 4; t += 1) {
-          const r = t / 4;
-          const y = m.top + plotH - r * plotH;
-          svg.appendChild(el('line', { x1: m.left, y1: y, x2: m.left + plotW, y2: y, stroke: '#1e293b', 'stroke-dasharray': t === 0 ? 'none' : '4,4' }));
-          const lbl = el('text', { x: m.left - 6, y: y + 4, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'end' });
-          lbl.textContent = fmt1(r * maxVal);
-          svg.appendChild(lbl);
-        }
-
-        const slotW = plotW / items.length;
-        const barW = Math.min(20, slotW * 0.28);
-        const gap = 4;
-
-        items.forEach((it, idx) => {
-          const cx = m.left + slotW * (idx + 0.5);
-          const h1 = (it.start / maxVal) * plotH;
-          const h2 = (it.curr / maxVal) * plotH;
-          const x1 = cx - gap / 2 - barW;
-          const x2 = cx + gap / 2;
-          const y1 = m.top + plotH - h1;
-          const y2 = m.top + plotH - h2;
-
-          const r1 = el('rect', { x: x1, y: y1, width: barW, height: Math.max(2, h1), rx: '4', fill: '#64748b', class: 'cursor-pointer' });
-          const r2 = el('rect', { x: x2, y: y2, width: barW, height: Math.max(2, h2), rx: '4', fill: '#10b981', class: 'cursor-pointer' });
-
-          r1.addEventListener('mousemove', (e) => showTip(dom.startVsCurrentTip, e, `<p class="font-bold text-white">${escapeHtml(it.label)} · Inicio</p><p class="font-mono text-slate-300 mt-0.5">${fmt1(it.start)} ${it.unit}</p>`));
-          r1.addEventListener('mouseleave', () => hideTip(dom.startVsCurrentTip));
-          r2.addEventListener('mousemove', (e) => showTip(dom.startVsCurrentTip, e, `<p class="font-bold text-white">${escapeHtml(it.label)} · Actual</p><p class="font-mono text-emerald-300 mt-0.5">${fmt1(it.curr)} ${it.unit}</p>`));
-          r2.addEventListener('mouseleave', () => hideTip(dom.startVsCurrentTip));
-
-          svg.appendChild(r1);
-          svg.appendChild(r2);
-
-          const xLbl = el('text', { x: cx, y: H - 14, fill: '#cbd5e1', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'middle' });
-          xLbl.textContent = it.label.split(' ')[0];
-          svg.appendChild(xLbl);
-        });
-
-        dom.startVsCurrentCaption.textContent = `Peso: ${fmt1(first.weight)} → ${fmt1(last.weight)} kg (${fmtSigned(last.weight - first.weight, 'kg')}).`;
-      }
-
-      // Render SVG trend chart for the selected body metric
-      function renderTrendSvg(list) {
-        const svg = dom.reportTrendSvg;
-        const meta = METRIC_META[state.trendMetric] || METRIC_META.weight;
-        svg.innerHTML = '';
-
-        if (!list.length) {
-          dom.reportTrendCaption.textContent = 'Sin datos para graficar.';
-          return;
-        }
-
-        const W = 480;
-        const H = 300;
-        const m = { top: 20, right: 18, bottom: 44, left: 44 };
-        const plotW = W - m.left - m.right;
-        const plotH = H - m.top - m.bottom;
-
-        const pts = list.map((rec, idx) => ({ idx, rec, val: Number(meta.getter(rec)) }));
-        let minV = Math.min(...pts.map((p) => p.val));
-        let maxV = Math.max(...pts.map((p) => p.val));
-        if (minV === maxV) {
-          minV -= 1;
-          maxV += 1;
-        } else {
-          const sp = maxV - minV;
-          minV -= sp * 0.12;
-          maxV += sp * 0.12;
-        }
-
-        const ns = 'http://www.w3.org/2000/svg';
-        const el = (tag, attrs = {}) => {
-          const n = document.createElementNS(ns, tag);
-          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-          return n;
-        };
-
-        for (let t = 0; t <= 4; t += 1) {
-          const r = t / 4;
-          const y = m.top + plotH - r * plotH;
-          svg.appendChild(el('line', { x1: m.left, y1: y, x2: m.left + plotW, y2: y, stroke: '#1e293b', 'stroke-dasharray': t === 0 ? 'none' : '4,4' }));
-          const lbl = el('text', { x: m.left - 6, y: y + 4, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'end' });
-          lbl.textContent = fmt1(minV + r * (maxV - minV));
-          svg.appendChild(lbl);
-        }
-
-        const coords = pts.map((p) => ({
-          ...p,
-          x: pts.length === 1 ? m.left + plotW / 2 : m.left + (p.idx / (pts.length - 1)) * plotW,
-          y: m.top + plotH - ((p.val - minV) / (maxV - minV)) * plotH,
-        }));
-
-        if (coords.length > 1) {
-          const areaD = `M ${coords[0].x} ${m.top + plotH} ` + coords.map((c) => `L ${c.x} ${c.y}`).join(' ') + ` L ${coords[coords.length - 1].x} ${m.top + plotH} Z`;
-          svg.appendChild(el('path', { d: areaD, fill: meta.color, 'fill-opacity': '0.14' }));
-          const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
-          svg.appendChild(el('path', { d: lineD, fill: 'none', stroke: meta.color, 'stroke-width': '3', 'stroke-linecap': 'round' }));
-        }
-
-        coords.forEach((c, i) => {
-          if (coords.length <= 6 || i === 0 || i === coords.length - 1 || i % Math.ceil(coords.length / 5) === 0) {
-            const xLbl = el('text', { x: c.x, y: H - 14, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'middle' });
-            xLbl.textContent = formatDateEs(c.rec.date);
-            svg.appendChild(xLbl);
-          }
-
-          const dot = el('circle', { cx: c.x, cy: c.y, r: '5.5', fill: '#070c14', stroke: meta.color, 'stroke-width': '3', class: 'cursor-pointer' });
-          const onTip = (e) => showTip(
-            dom.reportTrendTip,
-            e,
-            `<p class="font-bold text-white">${escapeHtml(meta.label)}</p>
-             <p class="text-slate-400">${escapeHtml(formatDateEs(c.rec.date))}</p>
-             <p class="font-mono text-emerald-300 font-semibold mt-0.5">${fmt1(c.val)} ${meta.unit}</p>`
-          );
-          dot.addEventListener('mousemove', onTip);
-          dot.addEventListener('touchstart', onTip, { passive: true });
-          dot.addEventListener('mouseleave', () => hideTip(dom.reportTrendTip));
-          svg.appendChild(dot);
-        });
-
-        dom.reportTrendCaption.textContent = `${meta.label}: actual ${fmt1(pts[pts.length - 1].val)} ${meta.unit} · cambio ${fmtSigned(pts[pts.length - 1].val - pts[0].val, meta.unit)}.`;
-      }
-
-      // Render SVG comparison of left vs. right arms and legs
-      function renderSideCompareSvg(rec) {
-        const svg = dom.sideCompareSvg;
-        svg.innerHTML = '';
-        if (!rec) {
-          dom.sideCompareCaption.textContent = 'Sin toma seleccionada.';
-          return;
-        }
-
-        const groups = [
-          { label: 'Brazos', left: rec.armLeft, right: rec.armRight },
-          { label: 'Piernas', left: rec.legLeft, right: rec.legRight },
-        ];
-
-        const W = 480;
-        const H = 300;
-        const m = { top: 22, right: 20, bottom: 44, left: 44 };
-        const plotW = W - m.left - m.right;
-        const plotH = H - m.top - m.bottom;
-        const maxRaw = Math.max(...groups.flatMap((g) => [g.left, g.right]));
-        const maxVal = Math.ceil((maxRaw * 1.15) / 5) * 5 || 50;
-
-        const ns = 'http://www.w3.org/2000/svg';
-        const el = (tag, attrs = {}) => {
-          const n = document.createElementNS(ns, tag);
-          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-          return n;
-        };
-
-        for (let t = 0; t <= 4; t += 1) {
-          const r = t / 4;
-          const y = m.top + plotH - r * plotH;
-          svg.appendChild(el('line', { x1: m.left, y1: y, x2: m.left + plotW, y2: y, stroke: '#1e293b', 'stroke-dasharray': t === 0 ? 'none' : '4,4' }));
-          const lbl = el('text', { x: m.left - 6, y: y + 4, fill: '#94a3b8', 'font-size': '10', 'text-anchor': 'end' });
-          lbl.textContent = fmt1(r * maxVal);
-          svg.appendChild(lbl);
-        }
-
-        const slotW = plotW / groups.length;
-        const barW = Math.min(44, slotW * 0.24);
-        const gap = 10;
-
-        groups.forEach((g, idx) => {
-          const cx = m.left + slotW * (idx + 0.5);
-          const hL = (g.left / maxVal) * plotH;
-          const hR = (g.right / maxVal) * plotH;
-          const xL = cx - gap / 2 - barW;
-          const xR = cx + gap / 2;
-          const yL = m.top + plotH - hL;
-          const yR = m.top + plotH - hR;
-
-          const bL = el('rect', { x: xL, y: yL, width: barW, height: Math.max(2, hL), rx: '5', fill: '#22d3ee', class: 'cursor-pointer' });
-          const bR = el('rect', { x: xR, y: yR, width: barW, height: Math.max(2, hR), rx: '5', fill: '#10b981', class: 'cursor-pointer' });
-
-          bL.addEventListener('mousemove', (e) => showTip(dom.sideCompareTip, e, `<p class="font-bold text-white">${escapeHtml(g.label)} · Izquierdo</p><p class="font-mono text-cyan-300 mt-0.5">${fmt1(g.left)} cm</p>`));
-          bL.addEventListener('mouseleave', () => hideTip(dom.sideCompareTip));
-          bR.addEventListener('mousemove', (e) => showTip(dom.sideCompareTip, e, `<p class="font-bold text-white">${escapeHtml(g.label)} · Derecho</p><p class="font-mono text-emerald-300 mt-0.5">${fmt1(g.right)} cm</p>`));
-          bR.addEventListener('mouseleave', () => hideTip(dom.sideCompareTip));
-
-          svg.appendChild(bL);
-          svg.appendChild(bR);
-
-          const vL = el('text', { x: xL + barW / 2, y: Math.max(m.top + 10, yL - 5), fill: '#e2e8f0', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'middle' });
-          vL.textContent = fmt1(g.left);
-          const vR = el('text', { x: xR + barW / 2, y: Math.max(m.top + 10, yR - 5), fill: '#e2e8f0', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'middle' });
-          vR.textContent = fmt1(g.right);
-          svg.appendChild(vL);
-          svg.appendChild(vR);
-
-          const xLbl = el('text', { x: cx, y: H - 14, fill: '#cbd5e1', 'font-size': '11', 'font-weight': '600', 'text-anchor': 'middle' });
-          xLbl.textContent = g.label;
-          svg.appendChild(xLbl);
-        });
-
-        dom.sideCompareCaption.textContent = `${formatDateEs(rec.date)} · Brazos dif: ${fmt1(Math.abs(rec.armRight - rec.armLeft))} cm · Piernas dif: ${fmt1(Math.abs(rec.legRight - rec.legLeft))} cm.`;
-      }
-
-      // Render written summary, KPI cards, charts, and history table
       function renderReportPage() {
-        const list = sortedRecords();
+        const student = getActiveStudent();
+        const person = student.person || {};
+        const list = sortedStudentRecords(student);
+        dom.summarySectionTitle.textContent = 'RESUMEN';
+
         if (!list.length) {
           dom.reportDatePill.textContent = 'Sin registro aún';
-          dom.plainLanguageSummary.innerHTML = '<p class="text-slate-400">Aún no hay mediciones cargadas. Ve a <strong>Cargar Medidas (Privado)</strong> para ingresar el primer registro.</p>';
+          dom.plainLanguageSummary.innerHTML = `<p class="text-slate-400">Aún no hay mediciones cargadas para <strong>${escapeHtml(person.name || 'este alumno')}</strong>. Ve a <strong>Cargar Medidas (Privado)</strong> para ingresar el primer registro.</p>`;
           dom.summaryCardsGrid.innerHTML = '';
           dom.sideCompareSelect.innerHTML = '<option value="">Sin fechas</option>';
-          dom.publicTableBody.innerHTML = '<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400">No hay mediciones registradas todavía.</td></tr>';
-          renderStartVsCurrentSvg([]);
-          renderTrendSvg([]);
-          renderSideCompareSvg(null);
+          dom.publicTableBody.innerHTML = '<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400">No hay mediciones registradas todavía para este alumno.</td></tr>';
+          renderAll3DCharts();
           return;
         }
 
         const first = list[0];
         const last = list[list.length - 1];
         const prev = list.length > 1 ? list[list.length - 2] : null;
-        const target = parseNum(state.person.targetWeight);
-        const heightCm = parseNum(state.person.height);
+        const target = parseNum(person.targetWeight);
+        const heightCm = parseNum(person.height);
 
         dom.reportDatePill.textContent = `Última toma: ${formatDateEs(last.date)}`;
 
-        const imc = Number.isFinite(heightCm) && heightCm > 0
-          ? (last.weight / ((heightCm / 100) * (heightCm / 100)))
-          : null;
+        const heightM = Number.isFinite(heightCm) && heightCm > 0 ? heightCm / 100 : null;
+        const imc = heightM ? last.weight / (heightM * heightM) : null;
+        const imcStart = heightM ? first.weight / (heightM * heightM) : null;
 
         const targetPart = Number.isFinite(target) && target > 0
           ? ` Peso objetivo: <strong>${fmt1(target)} kg</strong> (diferencia actual: <strong>${fmtSigned(last.weight - target, 'kg')}</strong>).`
           : '';
 
+        const cleanObs = last.notes && last.notes.includes(':')
+          ? last.notes.split(':')[0].trim()
+          : (last.notes || 'Control tras biseries + cardio de aceleración');
+
+        const profileName = person.name || 'el alumno';
+        const ageLabel = Number.isFinite(parseNum(person.age)) && parseNum(person.age) > 0
+          ? `${Math.round(parseNum(person.age))} años`
+          : 'edad registrada';
+        const legDiff = Math.abs(last.legRight - last.legLeft);
+        const targetText = Number.isFinite(target) && target > 0 ? `${fmt1(target)} kg` : '--';
+
+        // Dynamically recalculates whenever the latest measurement is added, edited, or deleted
+        const whyUsedForPerson = isDonaAyda(profileName)
+          ? `<strong>Por qué lo utilizamos en ${escapeHtml(profileName)} (actualizado a la toma del ${escapeHtml(formatDateEs(last.date))}):</strong> Con perfil de mujer de ${escapeHtml(ageLabel)}, estatura de ${heightCm ? `${fmt1(heightCm)} cm` : '--'} e inicio en <strong>${fmt1(first.weight)} kg</strong>${imcStart ? ` (IMC inicial ~<strong>${fmt1(imcStart)}</strong>)` : ''} hacia un objetivo de <strong>${targetText}</strong> (última toma: <strong>${fmt1(last.weight)} kg</strong>${imc ? `, IMC actual ~<strong>${fmt1(imc)}</strong>` : ''}), el trabajo en <strong>biseries + cardio de aceleración</strong> maximiza el gasto calórico y metabólico en tiempo eficiente mientras acompaña la recomposición corporal (cintura <strong>${fmt1(first.waist)} → ${fmt1(last.waist)} cm</strong> y cadera <strong>${fmt1(first.hip)} → ${fmt1(last.hip)} cm</strong>). Seleccionar los ejercicios según su <strong>postura</strong>, <strong>peso corporal</strong>, <strong>posición</strong> y control de simetría (piernas <strong>${fmt1(last.legLeft)} / ${fmt1(last.legRight)} cm</strong>, dif. ${fmt1(legDiff)} cm) permite entrenar con alta intensidad sin sobrecargar ni afectar las articulaciones.`
+          : `<strong>Por qué lo utilizamos en ${escapeHtml(profileName)} (última toma ${escapeHtml(formatDateEs(last.date))}):</strong> Las <strong>biseries + cardio de aceleración</strong> elevan el estímulo metabólico y cardiorrespiratorio con eficiencia de tiempo (peso <strong>${fmt1(first.weight)} → ${fmt1(last.weight)} kg</strong>, cintura <strong>${fmt1(first.waist)} → ${fmt1(last.waist)} cm</strong>, cadera <strong>${fmt1(first.hip)} → ${fmt1(last.hip)} cm</strong>), mientras la elección de ejercicios según <strong>postura</strong>, <strong>peso corporal</strong>, <strong>posición</strong> y simetría de piernas (<strong>${fmt1(last.legLeft)} / ${fmt1(last.legRight)} cm</strong>, dif. ${fmt1(legDiff)} cm) protege las articulaciones y ajusta la progresión a cada medición.`;
+
         dom.plainLanguageSummary.innerHTML = `
           <p>
-            <strong>${escapeHtml(state.person.name || 'Perfil actual')}</strong>: peso actual de <strong>${fmt1(last.weight)} kg</strong>${imc ? ` (IMC <strong>${fmt1(imc)}</strong>)` : ''}, cambio acumulado desde el inicio (${fmt1(first.weight)} kg) de <strong>${fmtSigned(last.weight - first.weight, 'kg')}</strong>.${targetPart}
+            <strong>${escapeHtml(profileName)}</strong>: empezó el <strong>${escapeHtml(formatDateEs(first.date))}</strong> con <strong>${fmt1(first.weight)} kg</strong> y en la última toma (${escapeHtml(formatDateEs(last.date))}) va en <strong>${fmt1(last.weight)} kg</strong>${imc ? ` (IMC <strong>${fmt1(imc)}</strong>)` : ''}, con cambio acumulado de <strong>${fmtSigned(last.weight - first.weight, 'kg')}</strong> en <strong>${list.length}</strong> ${list.length === 1 ? 'toma' : 'tomas'}.${targetPart}
           </p>
           <p>
-            Cintura: <strong>${fmt1(last.waist)} cm</strong> · Cadera: <strong>${fmt1(last.hip)} cm</strong> · Brazo izquierdo: <strong>${fmt1(last.armLeft)} cm</strong> · Brazo derecho: <strong>${fmt1(last.armRight)} cm</strong> · Pierna izquierda: <strong>${fmt1(last.legLeft)} cm</strong> · Pierna derecha: <strong>${fmt1(last.legRight)} cm</strong>.
+            Cintura: <strong>${fmt1(first.waist)} → ${fmt1(last.waist)} cm</strong> (${fmtSigned(last.waist - first.waist, 'cm')}) · Cadera: <strong>${fmt1(first.hip)} → ${fmt1(last.hip)} cm</strong> (${fmtSigned(last.hip - first.hip, 'cm')}) · Brazos (Izq/Der): <strong>${fmt1(last.armLeft)} / ${fmt1(last.armRight)} cm</strong> · Piernas (Izq/Der): <strong>${fmt1(last.legLeft)} / ${fmt1(last.legRight)} cm</strong>.
           </p>
-          ${last.notes ? `<p class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3.5 py-2"><strong>Observación:</strong> ${escapeHtml(last.notes)}</p>` : ''}
+          <p class="text-xs sm:text-sm text-cyan-100 bg-cyan-500/10 border border-cyan-500/25 rounded-xl px-3.5 py-2.5 leading-relaxed">
+            ${whyUsedForPerson}
+          </p>
+          <p class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3.5 py-2">
+            <strong>Observación:</strong> ${escapeHtml(cleanObs)}
+          </p>
         `;
 
         dom.summaryCardsGrid.innerHTML = `
@@ -1421,9 +2547,7 @@
         state.selectedSideRecordId = chosenId;
         dom.sideCompareSelect.value = chosenId;
 
-        renderStartVsCurrentSvg(list);
-        renderTrendSvg(list);
-        renderSideCompareSvg(list.find((r) => r.id === chosenId) || last);
+        renderAll3DCharts();
 
         dom.publicTableBody.innerHTML = [...list]
           .reverse()
@@ -1435,68 +2559,424 @@
               <td class="py-3 px-3 whitespace-nowrap">${fmt1(r.hip)} cm</td>
               <td class="py-3 px-3 whitespace-nowrap">${fmt1(r.armLeft)} / ${fmt1(r.armRight)} cm</td>
               <td class="py-3 px-3 whitespace-nowrap">${fmt1(r.legLeft)} / ${fmt1(r.legRight)} cm</td>
-              <td class="py-3 px-3 text-slate-400 max-w-[240px]">${r.notes ? escapeHtml(r.notes) : '<span class="text-slate-600">—</span>'}</td>
+              <td class="py-3 px-3 text-slate-400 max-w-[300px]">${r.notes ? escapeHtml(r.notes) : '<span class="text-slate-600">—</span>'}</td>
             </tr>`)
           .join('');
       }
 
-      // Render private editor workspace and record actions
+      function renderStudentsPage() {
+        const active = getActiveStudent();
+
+        dom.studentsDirectoryCards.innerHTML = state.students
+          .map((s) => {
+            const recs = sortedStudentRecords(s);
+            const first = recs[0] || null;
+            const last = recs[recs.length - 1] || null;
+            const isSel = s.id === active.id;
+            const hasPlan = hasNutritionData(s.nutritionPlan);
+
+            return `
+              <div class="rounded-2xl p-4 border transition flex flex-col justify-between gap-3 ${
+                isSel ? 'bg-emerald-950/35 border-emerald-400/60' : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+              }">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-white">${escapeHtml(s.person.name || 'Alumno')}</h3>
+                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                      isSel ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'
+                    }">${isSel ? 'Seleccionado' : 'Ver resultados'}</span>
+                  </div>
+                  <p class="text-xs text-slate-400 tabular-nums">
+                    ${s.person.age ? `${escapeHtml(s.person.age)} años · ` : ''}${s.person.height ? `${fmt1(parseNum(s.person.height))} cm · ` : ''}${recs.length} ${recs.length === 1 ? 'medición' : 'mediciones'}
+                  </p>
+                  <p class="text-xs text-slate-300 tabular-nums">
+                    Peso actual: <strong class="text-emerald-300">${last ? `${fmt1(last.weight)} kg` : '--'}</strong>
+                    ${first && last ? ` · Cambio: <strong class="text-cyan-300">${fmtSigned(last.weight - first.weight, 'kg')}</strong>` : ''}
+                  </p>
+                  <p class="text-[11px] ${hasPlan ? 'text-cyan-300' : 'text-amber-300/90'}">
+                    ${hasPlan ? escapeHtml(s.nutritionPlan.title || 'Plan nutricional asignado') : 'Apartado nutricional listo para asignar'}
+                  </p>
+                </div>
+                <button type="button" data-pick-stu="${escapeHtml(s.id)}" class="w-full py-2 px-3 rounded-xl text-xs ${isSel ? 'btn-primary' : 'btn-secondary'}">
+                  ${isSel ? 'Resultados activos' : `Consultar resultados de ${escapeHtml(s.person.name || 'alumno')}`}
+                </button>
+              </div>`;
+          })
+          .join('');
+
+        dom.studentsDirectoryCards.querySelectorAll('[data-pick-stu]').forEach((btn) => {
+          btn.addEventListener('click', () => selectStudent(btn.getAttribute('data-pick-stu')));
+        });
+
+        const plan = active.nutritionPlan || createEmptyNutrition();
+        const studentName = active.person.name || 'Alumno';
+        dom.nutritionPlanHeading.textContent = `Apartado Nutricional — ${studentName}`;
+
+        if (!hasNutritionData(plan)) {
+          dom.nutritionPlanSubheading.textContent = `Apartado nutricional propio de ${studentName} (el Plan Nutricional TNT BOX Diciembre es exclusivo de Doña Ayda).`;
+          dom.nutritionPlanTag.textContent = 'Sin plan asignado';
+          dom.nutritionPlanBody.innerHTML = `
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-5 space-y-2 text-xs sm:text-sm text-slate-300">
+              <p class="font-bold text-white">Apartado Nutricional de ${escapeHtml(studentName)}</p>
+              <p class="text-slate-400 leading-relaxed">
+                Este alumno aún no tiene un plan nutricional cargado. Entra a <strong>Cargar Medidas (Privado)</strong> con la clave para agregar o editar el plan nutricional exclusivo de ${escapeHtml(studentName)}.
+              </p>
+            </div>`;
+          return;
+        }
+
+        dom.nutritionPlanSubheading.textContent = plan.subtitle || `Plan nutricional de ${studentName}`;
+        dom.nutritionPlanTag.textContent = plan.targets?.structure || plan.structure || 'Plan activo';
+
+        const cal = plan.targets?.calories || plan.calories || '--';
+        const prot = plan.targets?.protein || '--';
+        const carbs = plan.targets?.carbs || '--';
+        const fats = plan.targets?.fats || '--';
+        const struct = plan.targets?.structure || plan.structure || '--';
+
+        const blocksHtml = Array.isArray(plan.blocks) && plan.blocks.length
+          ? plan.blocks.map((blk) => `
+              <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-slate-800 pb-2">
+                  <h4 class="text-sm sm:text-base font-bold text-emerald-300">${escapeHtml(blk.blockTitle || 'Bloque')}</h4>
+                  ${blk.note ? `<span class="text-xs text-slate-400">${escapeHtml(blk.note)}</span>` : ''}
+                </div>
+                ${Array.isArray(blk.days) && blk.days.length ? `
+                  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    ${blk.days.map((d) => `
+                      <div class="rounded-xl bg-slate-900/75 border border-slate-800/90 p-3.5 space-y-1.5 text-xs">
+                        <p class="font-bold text-white border-b border-slate-800 pb-1">${escapeHtml(d.day || 'Día')}</p>
+                        ${d.breakfast ? `<p class="text-slate-300"><strong class="text-cyan-300">Desayuno:</strong> ${escapeHtml(d.breakfast)}</p>` : ''}
+                        ${d.lunch ? `<p class="text-slate-300"><strong class="text-emerald-300">Almuerzo:</strong> ${escapeHtml(d.lunch)}</p>` : ''}
+                        ${d.snack ? `<p class="text-slate-300"><strong class="text-amber-300">Media tarde / Snack:</strong> ${escapeHtml(d.snack)}</p>` : ''}
+                        ${d.dinner ? `<p class="text-slate-300"><strong class="text-violet-300">Cena:</strong> ${escapeHtml(d.dinner)}</p>` : ''}
+                      </div>`).join('')}
+                  </div>` : ''}
+              </div>`).join('')
+          : '';
+
+        const habitsHtml = Array.isArray(plan.habits) && plan.habits.length
+          ? `
+            <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-2">
+              <h4 class="text-sm sm:text-base font-bold text-cyan-300">Recomendaciones Clave y Hábitos</h4>
+              <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                ${plan.habits.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
+              </ul>
+            </div>`
+          : '';
+
+        const shoppingHtml = Array.isArray(plan.shoppingList) && plan.shoppingList.length
+          ? `
+            <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-2.5">
+              <h4 class="text-sm sm:text-base font-bold text-emerald-300">Lista de Compras Semanal (6 Días)</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-300">
+                ${plan.shoppingList.map((s) => `
+                  <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5">
+                    <p class="font-bold text-white mb-1">${escapeHtml(s.category || 'Grupo')}</p>
+                    <p class="text-xs leading-relaxed text-slate-300">${escapeHtml(s.items || '')}</p>
+                  </div>`).join('')}
+              </div>
+            </div>`
+          : '';
+
+        const suppHtml = Array.isArray(plan.supplements) && plan.supplements.length
+          ? `
+            <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-2.5">
+              <h4 class="text-sm sm:text-base font-bold text-violet-300">Suplementos Recomendados</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-300">
+                ${plan.supplements.map((sp) => `
+                  <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 space-y-1">
+                    <p class="font-bold text-white">${escapeHtml(sp.name || 'Suplemento')}</p>
+                    <p class="text-xs text-cyan-300"><strong>Dosis y momento:</strong> ${escapeHtml(sp.dose || '--')}</p>
+                    <p class="text-xs leading-relaxed text-slate-300">${escapeHtml(sp.benefits || '')}</p>
+                  </div>`).join('')}
+              </div>
+            </div>`
+          : '';
+
+        dom.nutritionPlanBody.innerHTML = `
+          <div class="rounded-2xl bg-slate-950/85 border border-emerald-500/25 p-4 space-y-3">
+            <div>
+              <h4 class="text-base font-bold text-white">${escapeHtml(plan.title || 'Plan Nutricional')}</h4>
+              ${plan.clinicalProfile ? `<p class="text-xs text-slate-400">Perfil clínico: ${escapeHtml(plan.clinicalProfile)}</p>` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+                <span class="text-slate-400 block">Calorías diarias</span>
+                <strong class="text-emerald-300">${escapeHtml(cal)}</strong>
+              </div>
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+                <span class="text-slate-400 block">Proteína objetivo</span>
+                <strong class="text-cyan-300">${escapeHtml(prot)}</strong>
+              </div>
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+                <span class="text-slate-400 block">Carbohidratos</span>
+                <strong class="text-white">${escapeHtml(carbs)}</strong>
+              </div>
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+                <span class="text-slate-400 block">Grasas saludables</span>
+                <strong class="text-amber-300">${escapeHtml(fats)}</strong>
+              </div>
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 col-span-2 sm:col-span-1">
+                <span class="text-slate-400 block">Estructura</span>
+                <strong class="text-violet-300">${escapeHtml(struct)}</strong>
+              </div>
+            </div>
+
+            ${plan.summary ? `<p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(plan.summary)}</p>` : ''}
+            ${plan.macros && !plan.targets ? `<p class="text-xs text-cyan-300 font-mono">Macros: ${escapeHtml(plan.macros)}</p>` : ''}
+            ${plan.mindset ? `<p class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 leading-relaxed">${escapeHtml(plan.mindset)}</p>` : ''}
+          </div>
+          ${blocksHtml}
+          ${habitsHtml}
+          ${shoppingHtml}
+          ${suppHtml}
+          ${plan.finalNote ? `<p class="text-xs sm:text-sm text-emerald-200 bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-4 leading-relaxed">${escapeHtml(plan.finalNote)}</p>` : ''}
+        `;
+      }
+
+      function renderMethodologyPage() {
+        const student = getActiveStudent();
+        const exs = sortedStudentExercises(student);
+        dom.methodologyExercisesTitle.textContent = `Ejercicios Realizados — ${student.person.name || 'Alumno'}`;
+        dom.methodologyExercisesCount.textContent = `${exs.length} ${exs.length === 1 ? 'registro' : 'registros'}`;
+
+        if (!exs.length) {
+          dom.methodologyExercisesGrid.innerHTML = `
+            <div class="md:col-span-2 rounded-xl bg-slate-950/80 border border-slate-800 p-4 text-xs text-slate-400">
+              Aún no hay ejercicios registrados para ${escapeHtml(student.person.name || 'este alumno')}. Agrega registros desde <strong>Cargar Medidas (Privado)</strong>.
+            </div>`;
+          return;
+        }
+
+        dom.methodologyExercisesGrid.innerHTML = exs
+          .map((ex) => `
+            <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                  ${escapeHtml(ex.method)}
+                </span>
+                <span class="text-xs font-mono text-slate-400">${escapeHtml(formatDateEs(ex.date))}</span>
+              </div>
+              <p class="text-sm font-bold text-white">${escapeHtml(ex.name)}</p>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                <strong class="text-cyan-300">Postura, peso, posición y cuidado articular:</strong> ${escapeHtml(ex.biomechanics)}
+              </p>
+            </div>`)
+          .join('');
+      }
+
       function renderEditor() {
         dom.lockedBanner.classList.toggle('hidden', state.isUnlocked);
         dom.editorWorkspace.classList.toggle('hidden', !state.isUnlocked);
         if (!state.isUnlocked) return;
 
-        dom.personName.value = state.person.name;
-        dom.personAge.value = state.person.age;
-        dom.personHeight.value = state.person.height;
-        dom.personTargetWeight.value = state.person.targetWeight;
-        dom.newAdminPin.value = '';
+        const student = getActiveStudent();
+        const person = student.person || {};
 
-        const list = [...sortedRecords()].reverse();
-        if (!list.length) {
-          dom.adminRecordsList.innerHTML = '<p class="text-xs text-slate-400">Aún no hay registros guardados.</p>';
-          return;
-        }
-
-        dom.adminRecordsList.innerHTML = list
-          .map((r) => `
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-2.5 text-xs">
-              <div class="space-y-0.5 tabular-nums">
-                <p class="font-semibold text-white">${escapeHtml(formatDateEs(r.date))} · <span class="text-emerald-300">${fmt1(r.weight)} kg</span></p>
-                <p class="text-slate-400">
-                  Cintura ${fmt1(r.waist)} · Cadera ${fmt1(r.hip)} ·
-                  Brazos ${fmt1(r.armLeft)}/${fmt1(r.armRight)} ·
-                  Piernas ${fmt1(r.legLeft)}/${fmt1(r.legRight)} cm
-                </p>
-              </div>
-              <div class="flex items-center gap-2 self-end sm:self-center">
-                <button type="button" data-edit="${escapeHtml(r.id)}" class="btn-secondary px-2.5 py-1 rounded-lg">Editar</button>
-                <button type="button" data-del="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">Borrar</button>
-              </div>
-            </div>`)
+        dom.editorStudentSelect.innerHTML = state.students
+          .map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === student.id ? 'selected' : ''}>${escapeHtml(s.person.name || 'Alumno')} (${(s.records || []).length} tomas)</option>`)
           .join('');
 
-        dom.adminRecordsList.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => startEditMeasure(b.getAttribute('data-edit'))));
-        dom.adminRecordsList.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => deleteMeasure(b.getAttribute('data-del'))));
+        dom.personName.value = person.name || '';
+        dom.personAge.value = person.age || '';
+        dom.personHeight.value = person.height || '';
+        dom.personTargetWeight.value = person.targetWeight || '';
+        dom.personPostureFocus.value = person.postureFocus || '';
+        dom.newAdminPin.value = '';
+
+        const plan = student.nutritionPlan || createEmptyNutrition();
+        dom.nutritionEditorTitle.textContent = `Apartado Nutricional — ${person.name || 'Alumno'}`;
+        dom.nutTitle.value = plan.title || '';
+        dom.nutCalories.value = plan.calories || plan.targets?.calories || '';
+        dom.nutMacros.value = plan.macros || (
+          plan.targets
+            ? `P: ${plan.targets.protein || '--'} · C: ${plan.targets.carbs || '--'} · G: ${plan.targets.fats || '--'}`
+            : ''
+        );
+        dom.nutStructure.value = plan.structure || plan.targets?.structure || '';
+        dom.nutSummary.value = plan.summary || '';
+
+        const extras = {};
+        if (Array.isArray(plan.blocks) && plan.blocks.length) extras.blocks = plan.blocks;
+        if (Array.isArray(plan.habits) && plan.habits.length) extras.habits = plan.habits;
+        if (Array.isArray(plan.shoppingList) && plan.shoppingList.length) extras.shoppingList = plan.shoppingList;
+        if (Array.isArray(plan.supplements) && plan.supplements.length) extras.supplements = plan.supplements;
+        if (plan.finalNote) extras.finalNote = plan.finalNote;
+        dom.nutBlocksJson.value = Object.keys(extras).length ? JSON.stringify(extras, null, 2) : '';
+
+        const recs = [...sortedStudentRecords(student)].reverse();
+        if (!recs.length) {
+          dom.adminRecordsList.innerHTML = '<p class="text-xs text-slate-400">Aún no hay mediciones guardadas para este alumno.</p>';
+        } else {
+          dom.adminRecordsList.innerHTML = recs
+            .map((r) => `
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-2.5 text-xs">
+                <div class="space-y-0.5 tabular-nums">
+                  <p class="font-semibold text-white">${escapeHtml(formatDateEs(r.date))} · <span class="text-emerald-300">${fmt1(r.weight)} kg</span></p>
+                  <p class="text-slate-400">
+                    Cintura ${fmt1(r.waist)} · Cadera ${fmt1(r.hip)} ·
+                    Brazos ${fmt1(r.armLeft)}/${fmt1(r.armRight)} ·
+                    Piernas ${fmt1(r.legLeft)}/${fmt1(r.legRight)} cm
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                  <button type="button" data-edit-rec="${escapeHtml(r.id)}" class="btn-secondary px-2.5 py-1 rounded-lg">Editar</button>
+                  <button type="button" data-del-rec="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">Borrar</button>
+                </div>
+              </div>`)
+            .join('');
+
+          dom.adminRecordsList.querySelectorAll('[data-edit-rec]').forEach((b) => b.addEventListener('click', () => startEditMeasure(b.getAttribute('data-edit-rec'))));
+          dom.adminRecordsList.querySelectorAll('[data-del-rec]').forEach((b) => b.addEventListener('click', () => deleteMeasure(b.getAttribute('data-del-rec'))));
+        }
+
+        const exs = sortedStudentExercises(student);
+        if (!exs.length) {
+          dom.adminExercisesList.innerHTML = '<p class="md:col-span-2 text-xs text-slate-400">Aún no hay ejercicios registrados para este alumno.</p>';
+        } else {
+          dom.adminExercisesList.innerHTML = exs
+            .map((ex) => `
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-xs space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-emerald-300">${escapeHtml(ex.method)}</span>
+                  <span class="font-mono text-slate-400">${escapeHtml(formatDateEs(ex.date))}</span>
+                </div>
+                <p class="font-semibold text-white">${escapeHtml(ex.name)}</p>
+                <p class="text-slate-400">${escapeHtml(ex.biomechanics)}</p>
+                <div class="flex justify-end gap-2 pt-1">
+                  <button type="button" data-edit-ex="${escapeHtml(ex.id)}" class="btn-secondary px-2.5 py-1 rounded-lg">Editar</button>
+                  <button type="button" data-del-ex="${escapeHtml(ex.id)}" class="px-2.5 py-1 rounded-lg font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35">Borrar</button>
+                </div>
+              </div>`)
+            .join('');
+
+          dom.adminExercisesList.querySelectorAll('[data-edit-ex]').forEach((b) => b.addEventListener('click', () => startEditExercise(b.getAttribute('data-edit-ex'))));
+          dom.adminExercisesList.querySelectorAll('[data-del-ex]').forEach((b) => b.addEventListener('click', () => deleteExercise(b.getAttribute('data-del-ex'))));
+        }
       }
 
       function renderAll() {
         renderChrome();
         if (state.activePage === 'report') renderReportPage();
+        else if (state.activePage === 'students') renderStudentsPage();
+        else if (state.activePage === 'methodology') renderMethodologyPage();
         else renderEditor();
       }
 
-      // Wire up UI event listeners
+      const copyText = async (val, msg) => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(val);
+            showToast('success', 'Copiado', msg);
+            return;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = val;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('success', 'Copiado', msg);
+        } catch (_) {
+          showToast('info', 'Copia manual', 'Selecciona y copia el texto.');
+        }
+      };
+
+      // Wire up UI event handlers
       dom.toastClose.addEventListener('click', () => dom.toastBanner.classList.add('hidden'));
       dom.tabReportBtn.addEventListener('click', () => setPage('report'));
+      dom.tabStudentsBtn.addEventListener('click', () => setPage('students'));
+      dom.tabMethodologyBtn.addEventListener('click', () => setPage('methodology'));
       dom.tabEditorBtn.addEventListener('click', () => {
         setPage('editor');
         if (!state.isUnlocked) openAuthModal();
       });
 
+      dom.quickStudentSelect.addEventListener('change', (e) => selectStudent(e.target.value));
+      dom.editorStudentSelect.addEventListener('change', (e) => selectStudent(e.target.value));
+
+      dom.jumpToNutritionBtn.addEventListener('click', () => {
+        setPage('students');
+        setTimeout(() => {
+          document.getElementById('individualNutritionPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 40);
+      });
+
+      dom.openAddStudentFromTabBtn.addEventListener('click', () => {
+        setPage('editor');
+        if (!state.isUnlocked) openAuthModal();
+      });
+
+      dom.copyObservationBtn.addEventListener('click', () => {
+        copyText(CONTROL_OBS_TEXT, 'Observación estándar de control tras biseries + cardio de aceleración copiada.');
+      });
+
+      dom.insertControlObsBtn.addEventListener('click', () => {
+        dom.mNotes.value = CONTROL_OBS_TEXT;
+        showToast('success', 'Observación insertada', 'Se añadió la observación de control tras biseries + cardio de aceleración.');
+      });
+
+      dom.newStudentForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.isUnlocked) return;
+        const name = dom.newStudentNameInput.value.trim();
+        if (!name) return;
+
+        const created = sanitizeStudent({
+          id: `stu_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          person: {
+            name,
+            age: '',
+            height: '',
+            targetWeight: '',
+            postureFocus: 'Análisis de postura, peso y posición para proteger articulaciones.',
+          },
+          records: [],
+          exercises: [
+            {
+              id: `ex_${Date.now()}`,
+              date: todayIso(),
+              method: 'Biseries + Cardio de aceleración',
+              name: 'Biserie metabólica + Cardio de aceleración',
+              biomechanics: 'Ejercicios elegidos según postura, peso y posición sin afectar articulaciones.',
+            },
+          ],
+          nutritionPlan: isDonaAyda(name) ? cloneObj(DONA_AYDA_NUTRITION_PLAN) : createEmptyNutrition(),
+        }, state.students.length);
+
+        state.students.push(created);
+        state.activeStudentId = created.id;
+        state.selectedSideRecordId = null;
+        dom.newStudentNameInput.value = '';
+        resetMeasureForm();
+        resetExerciseForm();
+        await persistChanges(true, Boolean(state.cloudUrl));
+        showToast('success', 'Alumno creado', `${name} cuenta con su historial y apartado nutricional independiente.`);
+      });
+
+      dom.deleteActiveStudentBtn.addEventListener('click', async () => {
+        if (!state.isUnlocked) return;
+        if (state.students.length <= 1) {
+          showToast('info', 'Mínimo un alumno', 'Debe mantenerse al menos un alumno registrado.');
+          return;
+        }
+        const current = getActiveStudent();
+        state.students = state.students.filter((s) => s.id !== current.id);
+        state.activeStudentId = state.students[0].id;
+        state.selectedSideRecordId = null;
+        resetMeasureForm();
+        resetExerciseForm();
+        await persistChanges(true, Boolean(state.cloudUrl));
+        showToast('info', 'Alumno eliminado', `Se eliminó el perfil de ${current.person.name || 'alumno'}.`);
+      });
+
       dom.syncNowBtn.addEventListener('click', () => {
         if (!state.cloudUrl) {
-          showToast('info', 'Sin URL en la nube', 'Configura tu endpoint en "Enlace / Respaldo" para sincronizar en línea.');
+          showToast('info', 'Sin URL en la nube', 'Configura tu endpoint en "Enlace / Respaldo" para sincronizar.');
           return;
         }
         pullFromCloud(true);
@@ -1506,6 +2986,7 @@
         if (state.isUnlocked) {
           state.isUnlocked = false;
           resetMeasureForm();
+          resetExerciseForm();
           showToast('info', 'Carga bloqueada', 'Se cerró el modo de edición.');
           renderAll();
         } else {
@@ -1517,6 +2998,7 @@
       dom.lockEditorBtn.addEventListener('click', () => {
         state.isUnlocked = false;
         resetMeasureForm();
+        resetExerciseForm();
         renderAll();
       });
 
@@ -1530,14 +3012,14 @@
           state.isUnlocked = true;
           closeAuthModal();
           setPage('editor');
-          showToast('success', 'Acceso concedido', 'Ya puedes llenar los datos y mediciones.');
+          showToast('success', 'Acceso concedido', 'Ya puedes editar alumnos, mediciones, ejercicios y planes nutricionales.');
         } else {
           showToast('error', 'Clave incorrecta', 'Verifica la clave e inténtalo de nuevo.');
         }
       });
 
       dom.openShareBtn.addEventListener('click', () => {
-        const payload = { person: state.person, records: sortedRecords() };
+        const payload = exportPayload();
         dom.cloudEndpointInput.value = state.cloudUrl;
         dom.shareUrlInput.value = `${window.location.origin}${window.location.pathname}#data=${encodeB64Url(payload)}`;
         dom.shareJsonArea.value = JSON.stringify(payload, null, 2);
@@ -1560,7 +3042,7 @@
       dom.saveCloudEndpointBtn.addEventListener('click', async () => {
         const nextUrl = dom.cloudEndpointInput.value.trim();
         if (nextUrl && !/^https?:\/\//i.test(nextUrl)) {
-          showToast('error', 'URL inválida', 'La dirección del endpoint debe empezar con http:// o https://.');
+          showToast('error', 'URL inválida', 'La dirección del endpoint debe iniciar con http:// o https://.');
           return;
         }
         saveCloudUrl(nextUrl);
@@ -1570,11 +3052,8 @@
           return;
         }
         const pulled = await pullFromCloud(false);
-        if (!pulled) {
-          await pushToCloud(true);
-        } else {
-          showToast('success', 'Nube conectada', 'Sincronización activa con el endpoint.');
-        }
+        if (!pulled) await pushToCloud(true);
+        else showToast('success', 'Nube conectada', 'Sincronización activa con el endpoint.');
       });
 
       dom.clearCloudEndpointBtn.addEventListener('click', () => {
@@ -1584,29 +3063,8 @@
         showToast('info', 'Modo local', 'Se quitó la URL de la nube.');
       });
 
-      const copyVal = async (val, msg) => {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(val);
-            showToast('success', 'Copiado', msg);
-            return;
-          }
-        } catch (_) {}
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = val;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-          showToast('success', 'Copiado', msg);
-        } catch (_) {
-          showToast('info', 'Copia manual', 'Selecciona y copia el texto.');
-        }
-      };
-
-      dom.copyShareUrlBtn.addEventListener('click', () => copyVal(dom.shareUrlInput.value, 'Enlace copiado.'));
-      dom.copyShareJsonBtn.addEventListener('click', () => copyVal(dom.shareJsonArea.value, 'JSON copiado.'));
+      dom.copyShareUrlBtn.addEventListener('click', () => copyText(dom.shareUrlInput.value, 'Enlace copiado.'));
+      dom.copyShareJsonBtn.addEventListener('click', () => copyText(dom.shareJsonArea.value, 'JSON copiado.'));
 
       dom.importShareJsonBtn.addEventListener('click', async () => {
         if (!state.isUnlocked) {
@@ -1615,12 +3073,12 @@
         }
         try {
           const parsed = JSON.parse(dom.shareJsonArea.value);
-          if (parsed.person && typeof parsed.person === 'object') {
-            state.person = sanitizePerson(parsed.person);
-          }
-          if (Array.isArray(parsed.records)) {
-            state.records = parsed.records.map(sanitizeRecord).filter(Boolean);
-          }
+          const norm = normalizeDataset(parsed);
+          state.students = norm.students;
+          state.activeStudentId = norm.activeStudentId;
+          state.selectedSideRecordId = null;
+          resetMeasureForm();
+          resetExerciseForm();
           dom.shareModal.classList.add('hidden');
           dom.shareModal.classList.remove('flex');
           await persistChanges(true, Boolean(state.cloudUrl));
@@ -1632,12 +3090,20 @@
       dom.personForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!state.isUnlocked) return;
-        state.person = {
+        const student = getActiveStudent();
+        const prevName = student.person.name || '';
+        student.person = sanitizePerson({
           name: dom.personName.value.trim(),
           age: dom.personAge.value.trim(),
           height: dom.personHeight.value.trim(),
           targetWeight: dom.personTargetWeight.value.trim(),
-        };
+          postureFocus: dom.personPostureFocus.value.trim(),
+        }, prevName || 'Alumno');
+
+        if (isDonaAyda(student.person.name) && !hasNutritionData(student.nutritionPlan)) {
+          student.nutritionPlan = cloneObj(DONA_AYDA_NUTRITION_PLAN);
+        }
+
         const nextPin = dom.newAdminPin.value.trim();
         if (nextPin) {
           state.pin = nextPin;
@@ -1646,11 +3112,58 @@
         await persistChanges(true, Boolean(state.cloudUrl));
       });
 
+      dom.nutritionForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.isUnlocked) return;
+        const student = getActiveStudent();
+        let extras = {};
+        const rawJson = dom.nutBlocksJson.value.trim();
+        if (rawJson) {
+          try {
+            const parsed = JSON.parse(rawJson);
+            if (parsed && typeof parsed === 'object') extras = parsed;
+          } catch (_) {
+            showToast('error', 'JSON inválido', 'Revisa el JSON en bloques/extras o déjalo vacío.');
+            return;
+          }
+        }
+
+        const existing = student.nutritionPlan || createEmptyNutrition();
+        student.nutritionPlan = {
+          ...createEmptyNutrition(),
+          subtitle: existing.subtitle || '',
+          clinicalProfile: existing.clinicalProfile || '',
+          mindset: existing.mindset || '',
+          title: dom.nutTitle.value.trim(),
+          calories: dom.nutCalories.value.trim(),
+          macros: dom.nutMacros.value.trim(),
+          structure: dom.nutStructure.value.trim(),
+          summary: dom.nutSummary.value.trim(),
+          blocks: Array.isArray(extras.blocks) ? extras.blocks : (rawJson ? [] : (existing.blocks || [])),
+          habits: Array.isArray(extras.habits) ? extras.habits : (rawJson ? [] : (existing.habits || [])),
+          shoppingList: Array.isArray(extras.shoppingList) ? extras.shoppingList : (rawJson ? [] : (existing.shoppingList || [])),
+          supplements: Array.isArray(extras.supplements) ? extras.supplements : (rawJson ? [] : (existing.supplements || [])),
+          finalNote: typeof extras.finalNote === 'string' ? extras.finalNote : (rawJson ? '' : (existing.finalNote || '')),
+        };
+
+        await persistChanges(true, Boolean(state.cloudUrl));
+        showToast('success', 'Apartado guardado', `Actualizado para ${student.person.name || 'el alumno'}.`);
+      });
+
+      dom.clearStudentNutritionBtn.addEventListener('click', async () => {
+        if (!state.isUnlocked) return;
+        const student = getActiveStudent();
+        student.nutritionPlan = createEmptyNutrition();
+        await persistChanges(true, Boolean(state.cloudUrl));
+        showToast('info', 'Apartado limpiado', `Se vació el apartado nutricional de ${student.person.name || 'el alumno'}.`);
+      });
+
       dom.downloadHtmlBtn.addEventListener('click', downloadUpdatedHtml);
 
       dom.clearAllBtn.addEventListener('click', async () => {
         if (!state.isUnlocked) return;
-        state.records = [];
+        const student = getActiveStudent();
+        student.records = [];
         state.selectedSideRecordId = null;
         resetMeasureForm();
         await persistChanges(true, Boolean(state.cloudUrl));
@@ -1661,9 +3174,9 @@
       dom.measureForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!state.isUnlocked) return;
-
+        const student = getActiveStudent();
         const rec = sanitizeRecord({
-          id: dom.editMeasureId.value || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          id: dom.editMeasureId.value || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           date: dom.mDate.value,
           weight: dom.mWeight.value,
           waist: dom.mWaist.value,
@@ -1680,33 +3193,116 @@
           return;
         }
 
-        const idx = state.records.findIndex((r) => r.id === rec.id);
-        if (idx >= 0) state.records[idx] = rec;
-        else state.records.push(rec);
+        student.records = student.records || [];
+        const idx = student.records.findIndex((r) => r.id === rec.id);
+        if (idx >= 0) student.records[idx] = rec;
+        else student.records.push(rec);
 
         state.selectedSideRecordId = rec.id;
         resetMeasureForm();
         await persistChanges(true, Boolean(state.cloudUrl));
       });
 
+      dom.cancelEditExerciseBtn.addEventListener('click', resetExerciseForm);
+
+      dom.exerciseForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.isUnlocked) return;
+        const student = getActiveStudent();
+        const ex = sanitizeExercise({
+          id: dom.editExerciseId.value || `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          date: dom.exDate.value,
+          method: dom.exMethod.value,
+          name: dom.exName.value,
+          biomechanics: dom.exBiomechanics.value,
+        });
+
+        if (!ex) {
+          showToast('error', 'Ejercicio incompleto', 'Indica los ejercicios realizados.');
+          return;
+        }
+
+        student.exercises = student.exercises || [];
+        const idx = student.exercises.findIndex((x) => x.id === ex.id);
+        if (idx >= 0) student.exercises[idx] = ex;
+        else student.exercises.push(ex);
+
+        resetExerciseForm();
+        await persistChanges(true, Boolean(state.cloudUrl));
+        showToast('success', 'Ejercicio guardado', `Registrado para ${student.person.name || 'el alumno'}.`);
+      });
+
       dom.reportTrendMetric.addEventListener('change', (e) => {
         state.trendMetric = e.target.value;
-        renderTrendSvg(sortedRecords());
+        renderTrend3D(sortedStudentRecords());
       });
 
       dom.sideCompareSelect.addEventListener('change', (e) => {
         state.selectedSideRecordId = e.target.value;
-        const rec = state.records.find((r) => r.id === state.selectedSideRecordId) || null;
-        renderSideCompareSvg(rec);
+        const list = sortedStudentRecords();
+        const rec = (getActiveStudent().records || []).find((r) => r.id === state.selectedSideRecordId) || null;
+        renderSide3D(list, rec);
       });
 
-      // Initialize app state, render immediately, and sync with cloud if configured
+      // 3D Camera Angle Controls
+      dom.angleTrendIsoBtn.addEventListener('click', () => {
+        state.rot3d.trend = { yaw: 0.56, pitch: 0.42 };
+        renderTrend3D(sortedStudentRecords());
+      });
+      dom.angleTrendFrontBtn.addEventListener('click', () => {
+        state.rot3d.trend = { yaw: 0.08, pitch: 0.22 };
+        renderTrend3D(sortedStudentRecords());
+      });
+      dom.resetTrend3dBtn.addEventListener('click', () => {
+        state.rot3d.trend = { yaw: 0.56, pitch: 0.42 };
+        renderTrend3D(sortedStudentRecords());
+      });
+
+      dom.angleStartIsoBtn.addEventListener('click', () => {
+        state.rot3d.start = { yaw: 0.56, pitch: 0.42 };
+        renderStart3D(sortedStudentRecords());
+      });
+      dom.angleStartFrontBtn.addEventListener('click', () => {
+        state.rot3d.start = { yaw: 0.08, pitch: 0.22 };
+        renderStart3D(sortedStudentRecords());
+      });
+      dom.resetStart3dBtn.addEventListener('click', () => {
+        state.rot3d.start = { yaw: 0.56, pitch: 0.42 };
+        renderStart3D(sortedStudentRecords());
+      });
+
+      dom.angleSideIsoBtn.addEventListener('click', () => {
+        state.rot3d.side = { yaw: 0.56, pitch: 0.42 };
+        const list = sortedStudentRecords();
+        const rec = (getActiveStudent().records || []).find((r) => r.id === state.selectedSideRecordId) || list[list.length - 1] || null;
+        renderSide3D(list, rec);
+      });
+      dom.angleSideFrontBtn.addEventListener('click', () => {
+        state.rot3d.side = { yaw: 0.08, pitch: 0.22 };
+        const list = sortedStudentRecords();
+        const rec = (getActiveStudent().records || []).find((r) => r.id === state.selectedSideRecordId) || list[list.length - 1] || null;
+        renderSide3D(list, rec);
+      });
+      dom.resetSide3dBtn.addEventListener('click', () => {
+        state.rot3d.side = { yaw: 0.56, pitch: 0.42 };
+        const list = sortedStudentRecords();
+        const rec = (getActiveStudent().records || []).find((r) => r.id === state.selectedSideRecordId) || list[list.length - 1] || null;
+        renderSide3D(list, rec);
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.activePage === 'report') renderAll3DCharts();
+      });
+
+      bind3DCanvasInteractions(dom.trend3dCanvas, dom.trend3dTip, 'trend', 'trend');
+      bind3DCanvasInteractions(dom.start3dCanvas, dom.start3dTip, 'start', 'start');
+      bind3DCanvasInteractions(dom.side3dCanvas, dom.side3dTip, 'side', 'side');
+
       loadInitialData();
       resetMeasureForm();
+      resetExerciseForm();
       renderAll();
-      if (state.cloudUrl) {
-        pullFromCloud(false);
-      }
+      if (state.cloudUrl) pullFromCloud(false);
       startCloudPolling();
     })();
   </script>
