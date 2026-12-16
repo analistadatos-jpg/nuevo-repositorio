@@ -1068,27 +1068,39 @@
             },
             records: [
               {
-                id: 'seed_2026_11_26',
-                date: '2026-11-26',
+                id: 'rec_2026_11_16',
+                date: '2026-11-16',
                 weight: 70.0,
-                waist: 86.0,
-                hip: 106.0,
+                waist: 88.0,
+                hip: 101.0,
                 armLeft: 36.0,
-                armRight: 35.0,
+                armRight: 36.0,
                 legLeft: 50.0,
-                legRight: 50.5,
+                legRight: 50.0,
                 notes: 'Medición inicial',
               },
               {
-                id: 'seed_2026_12_08',
-                date: '2026-12-08',
+                id: 'rec_2026_12_09',
+                date: '2026-12-09',
                 weight: 67.7,
                 waist: 84.0,
-                hip: 92.0,
+                hip: 105.0,
                 armLeft: 35.0,
                 armRight: 35.0,
-                legLeft: 51.0,
-                legRight: 49.0,
+                legLeft: 50.0,
+                legRight: 50.0,
+                notes: 'Control tras biseries + cardio de aceleración',
+              },
+              {
+                id: 'rec_2026_12_15',
+                date: '2026-12-15',
+                weight: 67.3,
+                waist: 82.0,
+                hip: 107.0,
+                armLeft: 34.5,
+                armRight: 34.0,
+                legLeft: 50.0,
+                legRight: 50.0,
                 notes: 'Control tras biseries + cardio de aceleración',
               },
             ],
@@ -1699,7 +1711,8 @@
           const extracted = extractCloudDataset(parsed);
           if (extracted && extracted.dataset) {
             const remoteRev = extracted.rev;
-            if (!remoteRev || remoteRev >= lastUpdatedAt || !localStorage.getItem(STORAGE_KEY)) {
+            const hadLocal = Boolean(localStorage.getItem(STORAGE_KEY));
+            if (!remoteRev || remoteRev > lastUpdatedAt || !hadLocal || notifyOnSuccess) {
               const norm = normalizeDataset(extracted.dataset);
               state.students = norm.students;
               state.activeStudentId = norm.activeStudentId;
