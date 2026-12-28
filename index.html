@@ -1080,27 +1080,6 @@
             ],
             nutritionPlan: cloneObj(DONA_AYDA_NUTRITION_PLAN),
           },
-          {
-            id: 'stu_companero_2',
-            person: {
-              name: 'Alumno / Compañero 2',
-              age: '',
-              height: '',
-              targetWeight: '',
-              postureFocus: 'Selección de ejercicios según postura, peso y posición sin afectar articulaciones en biseries + cardio de aceleración.',
-            },
-            records: [],
-            exercises: [
-              {
-                id: 'ex_stu2_1',
-                date: '2026-12-08',
-                method: 'Biseries + Cardio de aceleración',
-                name: 'Biserie metabólica + Cardio de aceleración',
-                biomechanics: 'Postura, peso y posición regulados sin afectar articulaciones.',
-              },
-            ],
-            nutritionPlan: createEmptyNutrition(),
-          },
         ],
       };
       // /* SEED_END */
@@ -1513,8 +1492,13 @@
         });
       }
 
+      let isSavingCloud = false;
+      let lastLocalMutationAt = 0;
+      let lastCloudUpdatedAt = 0;
+
       function exportPayload() {
         return {
+          updatedAt: lastLocalMutationAt || Date.now(),
           activeStudentId: getActiveStudent().id,
           students: state.students.map((s) => ({
             id: s.id,
@@ -1546,6 +1530,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             pin: state.pin,
+            updatedAt: lastLocalMutationAt || Date.now(),
             ...exportPayload(),
           }));
           if (!state.cloudUrl) {
@@ -1570,14 +1555,17 @@
           setSyncStatus('local', 'Modo local / sin URL en la nube');
           return false;
         }
+        isSavingCloud = true;
         setSyncStatus('syncing', 'Sincronizando...');
         try {
+          const payload = exportPayload();
           const res = await fetch(state.cloudUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ accion: 'guardar_estado', ...exportPayload() }),
+            body: JSON.stringify({ accion: 'guardar_estado', ...payload }),
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          lastCloudUpdatedAt = Math.max(lastCloudUpdatedAt, payload.updatedAt || Date.now());
           setSyncStatus('synced', 'Sincronizado en la nube');
           if (showSuccessToast) showToast('success', 'Sincronizado', 'Datos enviados a la nube.');
           return true;
@@ -1585,6 +1573,8 @@
           setSyncStatus('error', 'Error de nube (guardado local)');
           if (showSuccessToast) showToast('error', 'Sin conexión a la nube', 'Se guardó localmente.');
           return false;
+        } finally {
+          isSavingCloud = false;
         }
       }
 
@@ -1593,6 +1583,14 @@
           setSyncStatus('local', 'Modo local / sin URL en la nube');
           return false;
         }
+        if (isSavingCloud) return false;
+
+        const isEditingNow =
+          state.isUnlocked &&
+          dom.editorWorkspace &&
+          dom.editorWorkspace.contains(document.activeElement);
+        if (isEditingNow && !notifyOnSuccess) return false;
+
         setSyncStatus('syncing', 'Sincronizando...');
         try {
           const sep = state.cloudUrl.includes('?') ? '&' : '?';
@@ -1602,12 +1600,27 @@
           const candidate = data && typeof data === 'object' && data.data && typeof data.data === 'object'
             ? data.data
             : data;
-          if (candidate && typeof candidate === 'object' && (Array.isArray(candidate.students) || candidate.person || Array.isArray(candidate.records))) {
+
+          const remoteUpdatedAt = Number(candidate?.updatedAt || data?.updatedAt || 0);
+          const hasLocalPending = lastLocalMutationAt > lastCloudUpdatedAt;
+
+          if (
+            candidate &&
+            typeof candidate === 'object' &&
+            (Array.isArray(candidate.students) || candidate.person || Array.isArray(candidate.records))
+          ) {
+            if (hasLocalPending && !notifyOnSuccess && remoteUpdatedAt <= lastCloudUpdatedAt) {
+              setSyncStatus('local', 'Cambios locales pendientes');
+              return true;
+            }
             const norm = normalizeDataset(candidate);
-            state.students = norm.students;
-            state.activeStudentId = norm.activeStudentId;
-            state.selectedSideRecordId = null;
-            saveToLocal(false);
+            if (norm.students.length > 0) {
+              state.students = norm.students;
+              state.activeStudentId = norm.activeStudentId;
+              state.selectedSideRecordId = null;
+              lastCloudUpdatedAt = Math.max(lastCloudUpdatedAt, remoteUpdatedAt || Date.now());
+              saveToLocal(false);
+            }
           }
           setSyncStatus('synced', 'Sincronizado en la nube');
           renderAll();
@@ -1621,6 +1634,7 @@
       }
 
       async function persistChanges(notifyLocal = true, notifyCloud = false) {
+        lastLocalMutationAt = Date.now();
         saveToLocal(notifyLocal);
         renderAll();
         if (state.cloudUrl) {
@@ -1657,6 +1671,7 @@
         const src = fromUrl || fromLocal;
         if (src && typeof src === 'object') {
           if (typeof src.pin === 'string' && src.pin.trim()) state.pin = src.pin.trim();
+          lastLocalMutationAt = Number(src.updatedAt || 0);
           const norm = normalizeDataset(src);
           state.students = norm.students;
           state.activeStudentId = norm.activeStudentId;
@@ -1675,10 +1690,10 @@
       function startCloudPolling() {
         clearInterval(pollTimer);
         pollTimer = setInterval(() => {
-          if (state.cloudUrl && state.syncMode !== 'syncing') {
+          if (state.cloudUrl && state.syncMode !== 'syncing' && !isSavingCloud) {
             pullFromCloud(false);
           }
-        }, 8000);
+        }, 15000);
       }
 
       function downloadUpdatedHtml() {
